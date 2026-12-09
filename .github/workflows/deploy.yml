@@ -5,7 +5,13 @@
 #  2. il branch principale deve chiamarsi main (o master): è quello che questo
 #     workflow ascolta. Da un altro branch si può comunque lanciare a mano con
 #     Actions -> Pubblica su GitHub Pages -> Run workflow.
-# Da quel momento ogni push sul branch principale ricostruisce e pubblica l'app.
+# Da quel momento ogni push sul branch principale ricostruisce e pubblica.
+#
+# Nel repository vivono due app, con due build separate e due service worker:
+#   /Semagnaa/           Semagnaa, l'app di cucina (cartella radice)
+#   /Semagnaa/giornata/  Giornata, l'app della giornata (cartella giornata/)
+# La seconda viene costruita dentro `dist/giornata/`, così Pages pubblica
+# entrambe in un colpo solo. Ognuna resta installabile per conto suo.
 name: Pubblica su GitHub Pages
 
 on:
@@ -35,10 +41,22 @@ jobs:
 
       - run: npm ci
 
+      - name: Installa Giornata
+        run: npm ci
+        working-directory: giornata
+
       - name: Controlli
         run: |
           npm run check
           npm test
+
+      - name: Controlli Giornata
+        working-directory: giornata
+        run: |
+          npm run check
+          npm test
+          npm run verifica:storage
+          npm run verifica:dipendenze
 
       - name: Build
         # BASE_PATH deve corrispondere al nome del repository.
@@ -47,6 +65,17 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           SITE_URL: https://${{ github.repository_owner }}.github.io
         run: npm run build
+
+      - name: Build Giornata
+        # Esce dentro `dist/giornata/` della build principale: l'ordine conta,
+        # perché `astro build` svuota la propria cartella di uscita.
+        working-directory: giornata
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/giornata/
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+        run: |
+          npx astro build --outDir ../dist/giornata
+          node scripts/gen-precache.mjs ../dist/giornata
 
       - uses: actions/configure-pages@v5
 

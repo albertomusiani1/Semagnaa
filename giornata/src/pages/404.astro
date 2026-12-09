@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { T } from '../i18n';
+import { PERCORSI } from '../lib/percorsi';
+---
+
+<Base titolo="404">
+  <div class="vuoto">
+    <h1>404</h1>
+    <p>{T.stati.nessunDato}</p>
+    <a class="bottone bottone--grande" href={PERCORSI.home}>{T.nav.home}</a>
+  </div>
+</Base>

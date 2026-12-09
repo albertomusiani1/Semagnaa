@@ -1,0 +1,1560 @@
+/* ==========================================================================
+   Giornata — foglio di stile unico.
+   CSS puro con custom properties: niente framework, niente preprocessori.
+   Per cambiare l'aspetto dell'app si toccano quasi solo le variabili
+   nel blocco :root qui sotto.
+   ========================================================================== */
+
+/* I font sono self-hosted e dichiarati nel layout (`src/layouts/Base.astro`),
+   dove il percorso si costruisce dalla base di Astro: in un file CSS un
+   `url('/fonts/...')` assoluto si romperebbe sotto `/Semagnaa/giornata/`. */
+/* --- 2. Variabili di progetto -------------------------------------------- */
+
+:root {
+  color-scheme: light dark;
+
+  /* Palette luminosa: un blu profondo per le azioni, un ambra caldo come
+     accento (cronometro in corso, cose a cui pensare). Tutti i contrasti
+     testo/fondo restano sopra 4.5:1. */
+  --colore-primario: #2b5a87;
+  --colore-primario-chiaro: #3a73a8;
+  --colore-accento: #b4651b;
+  --colore-accento-scuro: #8a4a10;
+
+  --fondo: #fcfcfb;
+  --fondo-alternato: #f2f4f6;
+  --superficie: #ffffff;
+  --superficie-scura: #eceff3;
+  --bordo: #dde1e6;
+  --testo: #1b2026;
+  --testo-tenue: #596270;
+  --testo-inverso: #ffffff;
+  --ok: #1f7a4d;
+  --errore: #b02a20;
+
+  /* Tipografia: due famiglie, scala 1.2 arrotondata. */
+  --font-testo: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-titoli: 'Lora', Georgia, 'Times New Roman', serif;
+  --testo-xs: 0.8125rem;
+  --testo-s: 0.9375rem;
+  --testo-base: 1.0625rem;
+  --testo-m: 1.1875rem;
+  --testo-l: 1.4375rem;
+  --testo-xl: 1.75rem;
+  --testo-xxl: 2.125rem;
+  --interlinea: 1.6;
+  --interlinea-titoli: 1.2;
+  --larghezza-testo: 68ch;
+
+  /* Spaziatura: scala unica, niente valori improvvisati. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --raggio: 12px;
+  --raggio-grande: 18px;
+  --ombra: 0 1px 2px rgb(27 32 38 / 5%), 0 4px 12px rgb(27 32 38 / 4%);
+  --tocco: 44px;
+  --tocco-grande: 56px;
+  --transizione: 120ms ease-out;
+  --barra-altezza: 60px;
+}
+
+/* Tema scuro di sistema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='chiaro']) {
+    --colore-primario: #9fc6ea;
+    --colore-primario-chiaro: #bedbf5;
+    --colore-accento: #f0b878;
+    --colore-accento-scuro: #f6cd9c;
+    --fondo: #171a1e;
+    --fondo-alternato: #1f2329;
+    --superficie: #242931;
+    --superficie-scura: #2f353e;
+    --bordo: #3d454f;
+    --testo: #eef1f4;
+    --testo-tenue: #b7c0cb;
+    --testo-inverso: #10141a;
+    --ok: #8fd6ab;
+    --errore: #f5a9a2;
+  }
+}
+
+/* Tema scuro forzato dalle impostazioni. */
+:root[data-tema='scuro'] {
+  --colore-primario: #9fc6ea;
+  --colore-primario-chiaro: #bedbf5;
+  --colore-accento: #f0b878;
+  --colore-accento-scuro: #f6cd9c;
+  --fondo: #171a1e;
+  --fondo-alternato: #1f2329;
+  --superficie: #242931;
+  --superficie-scura: #2f353e;
+  --bordo: #3d454f;
+  --testo: #eef1f4;
+  --testo-tenue: #b7c0cb;
+  --testo-inverso: #10141a;
+  --ok: #8fd6ab;
+  --errore: #f5a9a2;
+}
+
+/* --- 3. Reset misurato --------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fondo);
+  color: var(--testo);
+  font-family: var(--font-testo);
+  font-size: var(--testo-base);
+  line-height: var(--interlinea);
+  overflow-wrap: break-word;
+  padding-bottom: calc(var(--barra-altezza) + env(safe-area-inset-bottom));
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-titoli);
+  line-height: var(--interlinea-titoli);
+  margin: 0 0 var(--space-3);
+  color: var(--testo);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--testo-xl);
+}
+h2 {
+  font-size: var(--testo-l);
+}
+h3 {
+  font-size: var(--testo-m);
+}
+h4 {
+  font-size: var(--testo-base);
+  font-family: var(--font-testo);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--space-4);
+}
+
+p {
+  max-width: var(--larghezza-testo);
+}
+
+a {
+  color: var(--colore-accento-scuro);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--colore-accento);
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--colore-accento);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- 4. Struttura ------------------------------------------------------- */
+
+.salta-contenuto {
+  position: absolute;
+  left: var(--space-3);
+  top: calc(-1 * var(--space-8));
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  background: var(--superficie);
+  color: var(--testo);
+  border: 2px solid var(--colore-accento);
+  border-radius: var(--raggio);
+  transition: top var(--transizione);
+}
+
+.salta-contenuto:focus {
+  top: var(--space-3);
+}
+
+.intestazione {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  padding-top: calc(var(--space-4) + env(safe-area-inset-top));
+  max-width: 1024px;
+  margin: 0 auto;
+}
+
+.intestazione__marchio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-titoli);
+  font-size: var(--testo-m);
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.intestazione__marchio svg {
+  width: 28px;
+  height: 28px;
+}
+
+.intestazione__azioni {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.contenuto {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4) var(--space-7);
+}
+
+.sezione {
+  margin-bottom: var(--space-6);
+}
+
+.sezione__intestazione {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.sezione__intestazione h2 {
+  margin: 0;
+}
+
+.tenue {
+  color: var(--testo-tenue);
+}
+
+.piccolo {
+  font-size: var(--testo-s);
+}
+
+.solo-lettori-schermo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- 5. Navigazione a barra inferiore ------------------------------------ */
+
+.barra-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--superficie);
+  border-top: 1px solid var(--bordo);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.barra-nav__lista {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.barra-nav__voce a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--barra-altezza);
+  padding: var(--space-1) 1px;
+  /* Sei voci su 360 px: 60 px ciascuna, etichette corte e testo piccolo. */
+  font-size: 0.7rem;
+  line-height: 1.1;
+  text-align: center;
+  hyphens: auto;
+  color: var(--testo-tenue);
+  text-decoration: none;
+  transition: color var(--transizione), background var(--transizione);
+}
+
+.barra-nav__voce a:hover {
+  background: var(--fondo-alternato);
+}
+
+.barra-nav__voce a[aria-current='page'] {
+  color: var(--colore-accento-scuro);
+  font-weight: 700;
+}
+
+.barra-nav__voce svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* --- 6. Bottoni e controlli --------------------------------------------- */
+
+.bottone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tocco);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--colore-primario);
+  border-radius: var(--raggio);
+  background: var(--colore-primario);
+  color: var(--testo-inverso);
+  font-size: var(--testo-base);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--transizione), border-color var(--transizione), transform var(--transizione);
+}
+
+.bottone:hover {
+  background: var(--colore-primario-chiaro);
+  border-color: var(--colore-primario-chiaro);
+}
+
+.bottone:active {
+  transform: translateY(1px);
+}
+
+.bottone--accento {
+  background: var(--colore-accento-scuro);
+  border-color: var(--colore-accento-scuro);
+}
+
+.bottone--accento:hover {
+  background: var(--colore-accento);
+  border-color: var(--colore-accento);
+}
+
+.bottone--secondario {
+  background: transparent;
+  color: var(--testo);
+  border-color: var(--bordo);
+}
+
+.bottone--secondario:hover {
+  background: var(--fondo-alternato);
+  border-color: var(--colore-primario);
+}
+
+.bottone--pericolo {
+  background: transparent;
+  color: var(--errore);
+  border-color: var(--errore);
+}
+
+.bottone--pericolo:hover {
+  background: var(--errore);
+  color: var(--testo-inverso);
+}
+
+.bottone--largo {
+  width: 100%;
+}
+
+.bottone--grande {
+  min-height: var(--tocco-grande);
+  font-size: var(--testo-m);
+}
+
+.bottone--icona {
+  min-width: var(--tocco);
+  padding: var(--space-2);
+}
+
+.bottone[disabled],
+.bottone[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gruppo-bottoni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* --- 7. Schede ricetta -------------------------------------------------- */
+
+.griglia {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .griglia {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .griglia {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.scheda {
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  overflow: hidden;
+  box-shadow: var(--ombra);
+}
+
+.scheda__corpo {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.scheda__titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--testo-l);
+  line-height: var(--interlinea-titoli);
+  margin: 0;
+}
+
+.scheda__titolo a {
+  color: var(--testo);
+  text-decoration: none;
+}
+
+.scheda__titolo a:hover {
+  text-decoration: underline;
+}
+
+.scheda__meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--testo-xs);
+  color: var(--testo-tenue);
+}
+
+.etichetta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--superficie-scura);
+  color: var(--testo-tenue);
+  font-size: var(--testo-xs);
+  white-space: nowrap;
+}
+
+.etichetta-passaggio {
+  margin-left: var(--space-2);
+}
+
+.etichetta--accento {
+  background: var(--colore-accento-scuro);
+  color: var(--testo-inverso);
+}
+
+/* --- 8. Filtri (pannello richiudibile) ---------------------------------- */
+
+.pannello-filtri {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+}
+
+.pannello-filtri > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tocco);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pannello-filtri > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Freccia che gira all'apertura, senza JS. */
+.pannello-filtri > summary::after {
+  content: '';
+  margin-left: auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--testo-tenue);
+  border-bottom: 2px solid var(--testo-tenue);
+  transform: rotate(45deg);
+  transition: transform var(--transizione);
+}
+
+.pannello-filtri[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.pannello-filtri__conteggio {
+  font-weight: 400;
+  font-size: var(--testo-s);
+  color: var(--testo-tenue);
+}
+
+.pannello-filtri__corpo {
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: 1px solid var(--bordo);
+  padding-top: var(--space-4);
+}
+
+.gruppo-filtro {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+
+.gruppo-filtro legend {
+  padding: 0;
+  font-size: var(--testo-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--testo-tenue);
+  margin-bottom: var(--space-2);
+}
+
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filtri__voce {
+  flex: 0 0 auto;
+  min-height: var(--tocco);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--bordo);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--testo);
+  text-decoration: none;
+  font-size: var(--testo-s);
+  cursor: pointer;
+}
+
+.filtri__voce input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.filtri__voce:hover {
+  border-color: var(--colore-primario);
+  background: var(--fondo-alternato);
+}
+
+.filtri__voce[aria-current='true'],
+.filtri__voce:has(input:checked) {
+  background: var(--colore-primario);
+  border-color: var(--colore-primario);
+  color: var(--testo-inverso);
+  font-weight: 700;
+}
+
+.filtri__voce:has(input:focus-visible) {
+  outline: 3px solid var(--colore-accento);
+  outline-offset: 2px;
+}
+
+/* --- 9. Moduli ---------------------------------------------------------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.campo > label,
+.campo__etichetta {
+  font-size: var(--testo-s);
+  font-weight: 700;
+}
+
+.campo__aiuto {
+  font-size: var(--testo-xs);
+  color: var(--testo-tenue);
+}
+
+input[type='text'],
+input[type='number'],
+input[type='search'],
+input[type='file'],
+select,
+textarea {
+  width: 100%;
+  min-height: var(--tocco);
+  padding: var(--space-2) var(--space-3);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+}
+
+textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+/* Campo file nascosto dietro un'etichetta-bottone: resta raggiungibile dalla
+   tastiera, ma non deve occupare spazio. Senza questa riga la regola
+   `input[type='file'] { width: 100% }` qui sopra vince sulla classe di
+   utilità e il campo sborda dalla pagina. */
+input.solo-lettori-schermo {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.riga-campi {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.interruttore {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tocco);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--colore-accento-scuro);
+  flex: 0 0 auto;
+}
+
+.messaggio {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--raggio);
+  border: 1px solid var(--ok);
+  background: var(--superficie);
+  color: var(--testo);
+  margin-bottom: var(--space-4);
+}
+
+.messaggio[data-tipo='errore'] {
+  border-color: var(--errore);
+  color: var(--errore);
+}
+
+.vuoto {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  border: 1px dashed var(--bordo);
+  border-radius: var(--raggio-grande);
+  color: var(--testo-tenue);
+}
+
+.vuoto p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --- 10. Dettaglio ricetta ---------------------------------------------- */
+
+.azioni-fisse {
+  position: sticky;
+  bottom: calc(var(--barra-altezza) + env(safe-area-inset-bottom));
+  background: var(--fondo);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--bordo);
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.azioni-fisse .bottone {
+  flex: 1 1 12rem;
+}
+
+/* --- 13. Dialoghi e banner --------------------------------------------- */
+
+dialog {
+  max-width: min(30rem, calc(100vw - 2 * var(--space-4)));
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  background: var(--superficie);
+  color: var(--testo);
+  padding: var(--space-5);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.banner-aggiornamento {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--barra-altezza) + var(--space-3) + env(safe-area-inset-bottom));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--colore-primario);
+  color: var(--testo-inverso);
+  border-radius: var(--raggio);
+  box-shadow: var(--ombra);
+  font-size: var(--testo-s);
+}
+
+.banner-aggiornamento .bottone {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--testo-inverso);
+  color: var(--colore-primario);
+  border-color: var(--testo-inverso);
+}
+
+/* --- 13b. Cantina (vini) ------------------------------------------------ */
+
+/* Blocchi di campi del modulo: il fieldset serve per il gruppo accessibile,
+   non per la cornice. */
+.gruppo-campi {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-6);
+}
+
+.spazio-sopra {
+  margin-top: var(--space-4);
+}
+
+.spazio-sotto {
+  margin-bottom: var(--space-5);
+}
+
+.spazio-sotto-corto {
+  margin-bottom: var(--space-4);
+}
+
+.solo-desktop {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .solo-desktop {
+    display: initial;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --- 14. Oggi (home) ---------------------------------------------------- */
+
+.testata-oggi {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  box-shadow: var(--ombra);
+}
+
+.testata-oggi__data {
+  font-family: var(--font-titoli);
+  font-size: var(--testo-l);
+  margin: 0;
+}
+
+/* `mercoledì 9 dicembre` -> `Mercoledì 9 dicembre`: in italiano il mese
+   resta minuscolo, quindi niente `text-transform: capitalize`. */
+.testata-oggi__data::first-letter {
+  text-transform: uppercase;
+}
+
+.testata-oggi__riga {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-top: var(--space-2);
+  color: var(--testo-tenue);
+  font-size: var(--testo-s);
+}
+
+.blocco {
+  margin-bottom: var(--space-6);
+}
+
+.blocco__titolo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.blocco__titolo h2 {
+  margin: 0;
+}
+
+/* Un pasto della giornata: nome del pasto, piatto, spunta e alternative. */
+.pasti {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pasto {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: var(--space-3) var(--space-4);
+}
+
+.pasto[data-fatto='si'] {
+  background: var(--fondo-alternato);
+}
+
+.pasto__riga {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.pasto__testo {
+  flex: 1;
+  min-width: 0;
+}
+
+.pasto__nome {
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--testo-tenue);
+  margin: 0;
+}
+
+.pasto__piatto {
+  margin: 0;
+  font-size: var(--testo-m);
+  font-family: var(--font-titoli);
+}
+
+.pasto[data-fatto='si'] .pasto__piatto {
+  text-decoration: line-through;
+  color: var(--testo-tenue);
+}
+
+.pasto__nota {
+  margin: var(--space-1) 0 0;
+  font-size: var(--testo-s);
+  color: var(--testo-tenue);
+}
+
+.pasto__spunta {
+  flex: 0 0 auto;
+  min-width: var(--tocco);
+  min-height: var(--tocco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alternative {
+  margin-top: var(--space-3);
+  border-top: 1px dashed var(--bordo);
+  padding-top: var(--space-2);
+}
+
+.alternative > summary {
+  cursor: pointer;
+  font-size: var(--testo-s);
+  color: var(--colore-primario);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.alternative__elenco {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.alternative__elenco button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* Pensiero del giorno: l'unica cosa accesa di accento nella home. */
+.pensiero {
+  background: var(--superficie);
+  border: 1px solid var(--colore-accento);
+  border-left-width: 4px;
+  border-radius: var(--raggio);
+  padding: var(--space-4);
+}
+
+.pensiero__titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--testo-m);
+  margin: 0 0 var(--space-1);
+}
+
+.pensiero__voce {
+  margin: 0 0 var(--space-3);
+  color: var(--testo-tenue);
+}
+
+.pensiero__azioni {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* --- 15. Dieta ---------------------------------------------------------- */
+
+.passi-dieta {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.passo-dieta {
+  display: block;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: var(--space-4);
+  text-decoration: none;
+  color: inherit;
+}
+
+.passo-dieta:hover {
+  border-color: var(--colore-primario);
+  text-decoration: none;
+}
+
+.passo-dieta__numero {
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colore-primario);
+}
+
+.passo-dieta h2 {
+  font-size: var(--testo-m);
+  margin: var(--space-1) 0;
+}
+
+.passo-dieta p {
+  margin: 0;
+  color: var(--testo-tenue);
+  font-size: var(--testo-s);
+}
+
+.gruppo-ingredienti {
+  margin-bottom: var(--space-5);
+}
+
+.gruppo-ingredienti__testa {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--bordo);
+  padding-bottom: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.gruppo-ingredienti__testa h2 {
+  font-size: var(--testo-m);
+  margin: 0;
+}
+
+.ingredienti {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ingrediente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: var(--space-2) var(--space-3);
+}
+
+.ingrediente__nome {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Le quattro stagioni come quattro interruttori quadrati. */
+.stagioni-toggle {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.stagioni-toggle button {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--bordo);
+  background: var(--fondo-alternato);
+  color: var(--testo-tenue);
+  font-size: var(--testo-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stagioni-toggle button[aria-pressed='true'] {
+  background: var(--colore-primario);
+  border-color: var(--colore-primario);
+  color: var(--testo-inverso);
+}
+
+.stagioni-toggle button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* --- 16. Menù della settimana ------------------------------------------- */
+
+.giorni-menu {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.giorno-menu {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  overflow: hidden;
+}
+
+.giorno-menu > summary {
+  cursor: pointer;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-titoli);
+  font-size: var(--testo-m);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tocco);
+}
+
+.giorno-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.giorno-menu[data-oggi='si'] {
+  border-color: var(--colore-primario);
+}
+
+.giorno-menu__oggi {
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--colore-primario);
+}
+
+.giorno-menu__corpo {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.riga-menu {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--bordo);
+}
+
+.riga-menu__pasto {
+  flex: 0 0 5.5rem;
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--testo-tenue);
+  padding-top: 3px;
+}
+
+.riga-menu__piatto {
+  flex: 1;
+}
+
+.riga-menu__alternative {
+  margin: var(--space-1) 0 0;
+  font-size: var(--testo-s);
+  color: var(--testo-tenue);
+}
+
+/* --- 17. Allenamenti ---------------------------------------------------- */
+
+.settimana {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.giorno-piano {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: var(--space-2);
+  text-align: center;
+  cursor: pointer;
+  min-height: 76px;
+}
+
+.giorno-piano[data-oggi='si'] {
+  border-color: var(--colore-primario);
+  border-width: 2px;
+}
+
+.giorno-piano[data-vuoto='si'] {
+  background: var(--fondo-alternato);
+  color: var(--testo-tenue);
+}
+
+.giorno-piano__nome {
+  display: block;
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--testo-tenue);
+}
+
+.giorno-piano__impegno {
+  display: block;
+  font-size: var(--testo-s);
+  font-weight: 700;
+  margin-top: var(--space-1);
+}
+
+.giorno-piano__fatto {
+  display: block;
+  font-size: var(--testo-xs);
+  color: var(--ok);
+}
+
+.schede {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheda-allenamento {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  padding: var(--space-4);
+}
+
+.scheda-allenamento h2 {
+  margin: 0;
+  font-size: var(--testo-m);
+}
+
+.scheda-allenamento__meta {
+  color: var(--testo-tenue);
+  font-size: var(--testo-s);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.scheda-allenamento__azioni {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.blocchi {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blocco-esercizi {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: var(--space-4);
+}
+
+.blocco-esercizi__testa {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.blocco-esercizi__testa h3 {
+  margin: 0;
+  font-size: var(--testo-base);
+}
+
+.esercizi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.esercizio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--bordo);
+}
+
+.esercizio__testo {
+  flex: 1;
+  min-width: 0;
+}
+
+.esercizio__nome {
+  margin: 0;
+}
+
+.esercizio__carico {
+  margin: 0;
+  font-size: var(--testo-s);
+  color: var(--testo-tenue);
+}
+
+/* --- 18. Sessione guidata a schermo pieno ------------------------------- */
+
+body.in-sessione {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.sessione {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+}
+
+.sessione__testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + var(--space-3)) var(--space-4) var(--space-2);
+}
+
+.sessione__progresso {
+  height: 4px;
+  background: var(--superficie-scura);
+}
+
+.sessione__progresso div {
+  height: 100%;
+  background: var(--colore-primario);
+  transition: width var(--transizione);
+}
+
+.sessione__corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-5) var(--space-4);
+  gap: var(--space-3);
+}
+
+.sessione__blocco {
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--testo-tenue);
+  margin: 0;
+}
+
+.sessione__nome {
+  font-family: var(--font-titoli);
+  font-size: var(--testo-xxl);
+  margin: 0;
+}
+
+.sessione__carico {
+  font-size: var(--testo-l);
+  margin: 0;
+  color: var(--colore-primario);
+}
+
+.sessione__nota {
+  color: var(--testo-tenue);
+  margin: 0;
+  max-width: 28ch;
+}
+
+.cronometro {
+  font-variant-numeric: tabular-nums;
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 700;
+  margin: var(--space-3) 0;
+}
+
+.sessione[data-fase='riposo'] .cronometro {
+  color: var(--colore-accento);
+}
+
+.sessione[data-fase='riposo'] .sessione__nome {
+  color: var(--testo-tenue);
+}
+
+.sessione__piede {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+}
+
+.sessione__piede .bottone {
+  flex: 1;
+}
+
+.sessione__piede .bottone--grande {
+  flex: 2;
+}
+
+/* --- 19. Da fare -------------------------------------------------------- */
+
+.progetti {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.progetto {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  overflow: hidden;
+}
+
+.progetto[data-archiviato='si'] {
+  opacity: 0.6;
+}
+
+.progetto > summary {
+  cursor: pointer;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tocco);
+}
+
+.progetto > summary::-webkit-details-marker {
+  display: none;
+}
+
+.progetto__titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--testo-m);
+  margin: 0;
+}
+
+.progetto__meta {
+  font-size: var(--testo-xs);
+  color: var(--testo-tenue);
+  white-space: nowrap;
+}
+
+.progetto__corpo {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.voci {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.voce-fare {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--bordo);
+}
+
+.voce-fare label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tocco);
+  cursor: pointer;
+}
+
+.voce-fare[data-fatta='si'] span {
+  text-decoration: line-through;
+  color: var(--testo-tenue);
+}
+
+.barra-avanzamento {
+  height: 6px;
+  background: var(--superficie-scura);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: var(--space-3);
+}
+
+.barra-avanzamento div {
+  height: 100%;
+  background: var(--colore-primario);
+}
+
+.riga-azioni {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* --- 20. Utilità -------------------------------------------------------- */
+
+.pastiglia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fondo-alternato);
+  border: 1px solid var(--bordo);
+  font-size: var(--testo-xs);
+}
+
+.pastiglia--accento {
+  background: color-mix(in srgb, var(--colore-accento) 14%, transparent);
+  border-color: var(--colore-accento);
+  color: var(--colore-accento-scuro);
+}
+
+.riga-scelta {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}

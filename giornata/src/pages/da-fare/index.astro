@@ -1,0 +1,257 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icona from '../../components/Icona.astro';
+import { T } from '../../i18n';
+---
+
+<Base titolo={T.daFare.titolo}>
+  <div class="sezione__intestazione">
+    <h1>{T.daFare.titolo}</h1>
+    <button class="bottone" type="button" id="apri-nuovo">
+      <Icona nome="piu" dimensione={18} />
+      {T.daFare.aggiungi}
+    </button>
+  </div>
+  <p class="tenue">{T.daFare.sottotitolo}</p>
+
+  <label class="interruttore spazio-sotto-corto">
+    <input type="checkbox" id="mostra-archiviati" />
+    <span>{T.daFare.mostraArchiviati}</span>
+  </label>
+
+  <p class="tenue piccolo" id="conteggio" aria-live="polite"></p>
+  <div id="elenco"><p class="tenue">{T.stati.caricamento}</p></div>
+
+  <p class="messaggio" id="messaggio" role="status" aria-live="polite" hidden></p>
+
+  <dialog id="dialogo-nuovo">
+    <form method="dialog" id="modulo-nuovo">
+      <h2 id="titolo-dialogo">{T.daFare.aggiungi}</h2>
+      <div class="campo">
+        <label for="nuovo-titolo">{T.daFare.titoloCampo}</label>
+        <input type="text" id="nuovo-titolo" required maxlength="80" />
+      </div>
+      <div class="campo">
+        <label for="nuovo-periodo">{T.daFare.periodoCampo}</label>
+        <input type="text" id="nuovo-periodo" maxlength="40" />
+        <p class="campo__aiuto">{T.daFare.periodoAiuto}</p>
+      </div>
+      <div class="campo">
+        <label for="nuova-nota">{T.daFare.notaCampo}</label>
+        <textarea id="nuova-nota" rows="3" maxlength="400"></textarea>
+      </div>
+      <label class="interruttore">
+        <input type="checkbox" id="nuovo-pensiero" checked />
+        <span>{T.daFare.pensieroCampo}</span>
+      </label>
+      <div class="gruppo-bottoni spazio-sopra">
+        <button class="bottone" value="salva" type="submit">{T.stati.salva}</button>
+        <button class="bottone bottone--secondario" value="annulla" type="submit" formnovalidate>
+          {T.stati.annulla}
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-elimina">
+    <h2 id="elimina-titolo"></h2>
+    <p class="tenue">{T.daFare.confermaEliminaAiuto}</p>
+    <div class="gruppo-bottoni">
+      <button class="bottone bottone--pericolo" type="button" id="elimina-conferma">{T.stati.elimina}</button>
+      <button class="bottone bottone--secondario" type="button" id="elimina-annulla">{T.stati.annulla}</button>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { T, interpola } from '../../i18n';
+  import { archivio } from '../../lib/archivio';
+  import { annuncia, el, nuovoId, svuota, trova } from '../../lib/dom';
+  import { barra, messaggioVuoto } from '../../lib/viste';
+  import { pulisci } from '../../lib/testo';
+  import { aggiungiVoce, aperte, avanzamento, commutaVoce, ordinaProgetti, rimuoviVoce } from '../../lib/progetti';
+  import type { Progetto } from '../../lib/tipi';
+
+  const messaggio = trova('#messaggio');
+  const elenco = trova('#elenco');
+  const conteggio = trova('#conteggio');
+  const mostraArchiviati = trova<HTMLInputElement>('#mostra-archiviati');
+  const dialogo = trova<HTMLDialogElement>('#dialogo-nuovo');
+  const dialogoElimina = trova<HTMLDialogElement>('#dialogo-elimina');
+
+  const esito = await archivio.leggiProgetti();
+  let progetti: Progetto[] = esito.ok ? esito.dato : [];
+  let daEliminare: Progetto | null = null;
+  const adesso = (): string => new Date().toISOString();
+  /** Progetti aperti a schermo: si ricordano fra un ridisegno e l'altro. */
+  const aperti = new Set<string>(location.hash === '' ? [] : [location.hash.slice(1)]);
+
+  async function salva(progetto: Progetto): Promise<void> {
+    await archivio.salvaProgetto(progetto);
+    progetti = progetti.map((p) => (p.id === progetto.id ? progetto : p));
+    disegna();
+  }
+
+  function rigaVoce(progetto: Progetto, idVoce: string, testo: string, fatta: boolean): HTMLLIElement {
+    const casella = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    casella.checked = fatta;
+    casella.addEventListener('change', () => void salva(commutaVoce(progetto, idVoce, adesso())));
+
+    const togli = el(
+      'button',
+      { type: 'button', class: 'bottone bottone--secondario bottone--icona', 'aria-label': T.stati.elimina },
+      ['×'],
+    );
+    togli.addEventListener('click', () => void salva(rimuoviVoce(progetto, idVoce, adesso())));
+
+    return el('li', { class: 'voce-fare', 'data-fatta': fatta ? 'si' : 'no' }, [
+      el('label', {}, [casella, el('span', {}, [testo])]),
+      togli,
+    ]) as HTMLLIElement;
+  }
+
+  function scheda(progetto: Progetto): HTMLLIElement {
+    const quante = aperte(progetto);
+    const dettagli = el('details', {
+      class: 'progetto',
+      id: progetto.id,
+      'data-archiviato': progetto.archiviato ? 'si' : 'no',
+      open: aperti.has(progetto.id),
+    });
+
+    dettagli.addEventListener('toggle', () => {
+      if ((dettagli as HTMLDetailsElement).open) aperti.add(progetto.id);
+      else aperti.delete(progetto.id);
+    });
+
+    dettagli.append(
+      el('summary', {}, [
+        el('span', {}, [
+          el('span', { class: 'progetto__titolo' }, [progetto.titolo]),
+          progetto.periodo === undefined ? null : el('span', { class: 'pastiglia' }, [progetto.periodo]),
+        ]),
+        el('span', { class: 'progetto__meta' }, [
+          quante === 0 ? T.daFare.tutteFatte : interpola(T.daFare.aperte, { n: quante }),
+        ]),
+      ]),
+    );
+
+    const nuovaVoce = el('input', {
+      type: 'text',
+      placeholder: T.daFare.testoVoce,
+      'aria-label': T.daFare.testoVoce,
+      maxlength: 120,
+    }) as HTMLInputElement;
+    const aggiungi = el('button', { type: 'button', class: 'bottone bottone--secondario' }, [T.daFare.nuovaVoce]);
+    const inserisci = (): void => {
+      const testo = pulisci(nuovaVoce.value);
+      if (testo === '') return;
+      nuovaVoce.value = '';
+      aperti.add(progetto.id);
+      void salva(aggiungiVoce(progetto, { id: nuovoId('voce'), testo, fatta: false }, adesso()));
+    };
+    aggiungi.addEventListener('click', inserisci);
+    nuovaVoce.addEventListener('keydown', (evento) => {
+      if ((evento as KeyboardEvent).key === 'Enter') {
+        evento.preventDefault();
+        inserisci();
+      }
+    });
+
+    const archivia = el('button', { type: 'button', class: 'bottone bottone--secondario' }, [
+      progetto.archiviato ? T.daFare.disarchivia : T.daFare.archivia,
+    ]);
+    archivia.addEventListener('click', () =>
+      void salva({ ...progetto, archiviato: !progetto.archiviato, aggiornatoIl: adesso() }),
+    );
+
+    const pensiero = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    pensiero.checked = progetto.pensiero;
+    pensiero.addEventListener('change', () =>
+      void salva({ ...progetto, pensiero: pensiero.checked, aggiornatoIl: adesso() }),
+    );
+
+    const elimina = el('button', { type: 'button', class: 'bottone bottone--pericolo' }, [T.stati.elimina]);
+    elimina.addEventListener('click', () => {
+      daEliminare = progetto;
+      trova('#elimina-titolo').textContent = interpola(T.daFare.confermaElimina, { titolo: progetto.titolo });
+      dialogoElimina.showModal();
+    });
+
+    dettagli.append(
+      el('div', { class: 'progetto__corpo' }, [
+        progetto.nota === undefined ? null : el('p', { class: 'tenue' }, [progetto.nota]),
+        progetto.voci.length === 0 ? null : barra(avanzamento(progetto)),
+        el(
+          'ul',
+          { class: 'voci' },
+          progetto.voci.map((voce) => rigaVoce(progetto, voce.id, voce.testo, voce.fatta)),
+        ),
+        el('div', { class: 'riga-campi' }, [nuovaVoce, aggiungi]),
+        el('label', { class: 'interruttore spazio-sopra' }, [pensiero, el('span', {}, [T.daFare.pensieroCampo])]),
+        el('div', { class: 'riga-azioni spazio-sopra' }, [archivia, elimina]),
+      ]),
+    );
+
+    return el('li', {}, [dettagli]) as HTMLLIElement;
+  }
+
+  function disegna(): void {
+    svuota(elenco);
+    const ordinati = ordinaProgetti(progetti).filter(
+      (progetto) => mostraArchiviati.checked || !progetto.archiviato,
+    );
+    conteggio.textContent = interpola(T.daFare.conta, { n: ordinati.length });
+
+    if (ordinati.length === 0) {
+      elenco.append(messaggioVuoto(T.daFare.vuoto, T.daFare.vuotoAiuto));
+      return;
+    }
+    elenco.append(el('ul', { class: 'progetti' }, ordinati.map((progetto) => scheda(progetto))));
+  }
+
+  mostraArchiviati.addEventListener('change', disegna);
+  trova('#apri-nuovo').addEventListener('click', () => dialogo.showModal());
+
+  trova('#modulo-nuovo').addEventListener('submit', async (evento) => {
+    if ((evento.submitter as HTMLButtonElement | null)?.value !== 'salva') return;
+    const titolo = pulisci(trova<HTMLInputElement>('#nuovo-titolo').value);
+    if (titolo === '') return;
+    const periodo = pulisci(trova<HTMLInputElement>('#nuovo-periodo').value);
+    const nota = pulisci(trova<HTMLTextAreaElement>('#nuova-nota').value);
+    const quando = adesso();
+
+    const progetto: Progetto = {
+      id: nuovoId('cosa'),
+      titolo,
+      pensiero: trova<HTMLInputElement>('#nuovo-pensiero').checked,
+      archiviato: false,
+      voci: [],
+      creatoIl: quando,
+      aggiornatoIl: quando,
+      ...(periodo === '' ? {} : { periodo }),
+      ...(nota === '' ? {} : { nota }),
+    };
+
+    await archivio.salvaProgetto(progetto);
+    progetti = [...progetti, progetto];
+    aperti.add(progetto.id);
+    trova<HTMLInputElement>('#nuovo-titolo').value = '';
+    trova<HTMLInputElement>('#nuovo-periodo').value = '';
+    trova<HTMLTextAreaElement>('#nuova-nota').value = '';
+    disegna();
+    annuncia(messaggio, T.daFare.salvata);
+  });
+
+  trova('#elimina-annulla').addEventListener('click', () => dialogoElimina.close());
+  trova('#elimina-conferma').addEventListener('click', async () => {
+    if (daEliminare === null) return;
+    await archivio.cancellaProgetto(daEliminare.id);
+    progetti = progetti.filter((progetto) => progetto.id !== daEliminare?.id);
+    daEliminare = null;
+    dialogoElimina.close();
+    disegna();
+  });
+
+  disegna();
+</script>

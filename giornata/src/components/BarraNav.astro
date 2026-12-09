@@ -1,0 +1,40 @@
+---
+/**
+ * Barra di navigazione inferiore, stile app. Le etichette arrivano da i18n.
+ */
+import Icona from './Icona.astro';
+import { T } from '../i18n';
+import { PERCORSI } from '../lib/percorsi';
+
+const voci = [
+  { href: PERCORSI.home, etichetta: T.nav.home, icona: 'sole' as const },
+  { href: PERCORSI.dieta, etichetta: T.nav.dieta, icona: 'piatto' as const },
+  { href: PERCORSI.allenamenti, etichetta: T.nav.allenamenti, icona: 'manubrio' as const },
+  { href: PERCORSI.daFare, etichetta: T.nav.daFare, icona: 'lista' as const },
+  { href: PERCORSI.impostazioni, etichetta: T.nav.impostazioni, icona: 'ingranaggio' as const },
+];
+
+const attuale = Astro.url.pathname;
+function eAttiva(href: string): boolean {
+  if (href === PERCORSI.home) return attuale === PERCORSI.home;
+  // La sessione e la modifica stanno sotto /allenamento/: resta acceso "Allenamenti".
+  if (href === PERCORSI.allenamenti) {
+    return attuale.startsWith(PERCORSI.allenamenti) || attuale.startsWith(PERCORSI.allenamento);
+  }
+  return attuale.startsWith(href);
+}
+---
+<nav class="barra-nav" aria-label={T.nav.principale}>
+  <ul class="barra-nav__lista">
+    {
+      voci.map((voce) => (
+        <li class="barra-nav__voce">
+          <a href={voce.href} aria-current={eAttiva(voce.href) ? 'page' : undefined}>
+            <Icona nome={voce.icona} dimensione={22} />
+            <span>{voce.etichetta}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { T } from '../../i18n';
+import { PERCORSI } from '../../lib/percorsi';
+---
+
+<Base titolo={T.dieta.titolo}>
+  <h1>{T.dieta.titolo}</h1>
+  <p class="tenue">{T.dieta.sottotitolo}</p>
+
+  <p class="tenue piccolo" id="riepilogo" aria-live="polite"></p>
+
+  <ul class="passi-dieta spazio-sopra">
+    <li>
+      <a class="passo-dieta" href={PERCORSI.ingredienti}>
+        <span class="passo-dieta__numero">{T.dieta.passo1}</span>
+        <h2>{T.ingredienti.titolo}</h2>
+        <p>{T.dieta.passo1Testo}</p>
+      </a>
+    </li>
+    <li>
+      <a class="passo-dieta" href={PERCORSI.piatti}>
+        <span class="passo-dieta__numero">{T.dieta.passo2}</span>
+        <h2>{T.piatti.titolo}</h2>
+        <p>{T.dieta.passo2Testo}</p>
+      </a>
+    </li>
+    <li>
+      <a class="passo-dieta" href={PERCORSI.menu}>
+        <span class="passo-dieta__numero">{T.dieta.passo3}</span>
+        <h2>{T.menu.titolo}</h2>
+        <p>{T.dieta.passo3Testo}</p>
+      </a>
+    </li>
+  </ul>
+</Base>
+
+<script>
+  import { T, interpola } from '../../i18n';
+  import { trova } from '../../lib/dom';
+  import { contesto } from '../../lib/servizio';
+  import { ingredientiAttivi, piattiDiStagione } from '../../lib/menu';
+
+  const ctx = await contesto();
+  const attivi = ingredientiAttivi(ctx.ingredienti, ctx.stagione, ctx.spenti);
+  const piatti = piattiDiStagione(ctx.piatti, attivi, ctx.piattiEsclusi);
+  const stagione = T.stagioni[ctx.stagione].toLowerCase();
+
+  trova('#riepilogo').textContent = [
+    interpola(T.dieta.attivi, { n: attivi.size, stagione }),
+    interpola(T.dieta.piattiAttivi, { n: piatti.length, stagione }),
+  ].join(' · ');
+</script>

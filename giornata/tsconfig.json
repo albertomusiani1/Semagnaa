@@ -1,0 +1,18 @@
+{
+  // Il percorso è relativo di proposito: `astro/tsconfigs/strict` si risolve
+  // con `astro check` ma non con il resolver del build, e `.json` da solo
+  // fa l'opposto. Così funzionano tutti e due.
+  "extends": "./node_modules/astro/tsconfigs/strict.json",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "public"],
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true
+  }
+}

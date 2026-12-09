@@ -18,6 +18,9 @@ const VERSIONE = '__VERSIONE__';
 const BASE = '__BASE__';
 const PRECACHE = __PRECACHE__;
 const NOME_CACHE = `semagnaa-${VERSIONE}`;
+// Prefisso delle cache di QUESTA app: sulla stessa origine vive anche
+// Giornata, e la pulizia deve toccare solo le proprie cache.
+const PREFISSO_CACHE = 'semagnaa-';
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
@@ -33,7 +36,11 @@ self.addEventListener('activate', (evento) => {
   evento.waitUntil(
     (async () => {
       const nomi = await caches.keys();
-      await Promise.all(nomi.filter((nome) => nome !== NOME_CACHE).map((nome) => caches.delete(nome)));
+      await Promise.all(
+        nomi
+          .filter((nome) => nome.startsWith(PREFISSO_CACHE) && nome !== NOME_CACHE)
+          .map((nome) => caches.delete(nome)),
+      );
       await self.clients.claim();
     })(),
   );

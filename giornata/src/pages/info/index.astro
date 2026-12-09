@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { T, interpola } from '../../i18n';
+import { PERCORSI } from '../../lib/percorsi';
+import { VERSIONE_APP } from '../../lib/versione';
+---
+
+<Base titolo={T.info.titolo}>
+  <h1>{T.info.titolo}</h1>
+  <p class="tenue">{T.info.sottotitolo}</p>
+
+  <ul class="elenco-passaggi spazio-sopra">
+    <li>{T.info.dieta}</li>
+    <li>{T.info.allenamenti}</li>
+    <li>{T.info.daFare}</li>
+    <li>{T.info.offline}</li>
+    <li>{T.info.installa}</li>
+  </ul>
+
+  <p class="tenue piccolo spazio-sopra">{interpola(T.impostazioni.versione, { versione: VERSIONE_APP })}</p>
+  <a class="bottone bottone--secondario" href={PERCORSI.home}>{T.nav.home}</a>
+</Base>

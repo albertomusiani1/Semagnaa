@@ -1,0 +1,18 @@
+---
+/** Logo dell'app: un cerchio-giornata con l'arco delle ore e un punto fermo. */
+interface Props { dimensione?: number }
+const { dimensione = 28 } = Astro.props;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={dimensione}
+  height={dimensione}
+  viewBox="0 0 48 48"
+  role="img"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="24" cy="24" r="22" fill="var(--colore-primario)" />
+  <path d="M24 12v12l8 5" fill="none" stroke="var(--fondo)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="24" cy="24" r="2.6" fill="var(--fondo)" />
+</svg>

@@ -1,0 +1,240 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icona from '../../components/Icona.astro';
+import { T } from '../../i18n';
+import { FAMIGLIE, PASTI, STAGIONI } from '../../lib/tipi';
+---
+
+<Base titolo={T.piatti.titolo}>
+  <div class="sezione__intestazione">
+    <h1>{T.piatti.titolo}</h1>
+    <button class="bottone bottone--secondario" type="button" id="apri-nuovo">
+      <Icona nome="piu" dimensione={18} />
+      {T.stati.aggiungi}
+    </button>
+  </div>
+  <p class="tenue">{T.piatti.sottotitolo}</p>
+
+  <div class="riga-scelta">
+    <label class="campo__etichetta" for="stagione">{T.ingredienti.stagioneMostrata}</label>
+    <select id="stagione">
+      {STAGIONI.map((stagione) => <option value={stagione}>{T.stagioni[stagione]}</option>)}
+    </select>
+  </div>
+
+  <label class="interruttore spazio-sotto-corto">
+    <input type="checkbox" id="mostra-tolti" />
+    <span>{T.piatti.mostraEsclusi}</span>
+  </label>
+
+  <p class="tenue piccolo" id="conteggio" aria-live="polite"></p>
+  <div id="elenco"><p class="tenue">{T.stati.caricamento}</p></div>
+
+  <p class="messaggio" id="messaggio" role="status" aria-live="polite" hidden></p>
+
+  <dialog id="dialogo-nuovo">
+    <form method="dialog" id="modulo-nuovo">
+      <h2>{T.piatti.aggiungi}</h2>
+      <div class="campo">
+        <label for="nuovo-nome">{T.piatti.nome}</label>
+        <input type="text" id="nuovo-nome" required maxlength="80" />
+      </div>
+      <fieldset class="gruppo-filtro">
+        <legend>{T.piatti.pasti}</legend>
+        <div class="filtri">
+          {
+            PASTI.map((pasto) => (
+              <label class="filtri__voce">
+                <input type="checkbox" name="pasto" value={pasto} />
+                <span>{T.pasti[pasto]}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="nuova-famiglia">{T.piatti.famiglia}</label>
+        <select id="nuova-famiglia">
+          {FAMIGLIE.map((famiglia) => <option value={famiglia}>{T.famiglie[famiglia]}</option>)}
+        </select>
+      </div>
+      <div class="campo">
+        <label for="nuovi-ingredienti">{T.piatti.ingredienti}</label>
+        <select id="nuovi-ingredienti" multiple size="6"></select>
+        <p class="campo__aiuto">{T.dieta.passo2Testo}</p>
+      </div>
+      <div class="campo">
+        <label for="nuova-nota">{T.piatti.nota}</label>
+        <input type="text" id="nuova-nota" maxlength="120" />
+      </div>
+      <div class="gruppo-bottoni">
+        <button class="bottone" value="salva" type="submit">{T.stati.salva}</button>
+        <button class="bottone bottone--secondario" value="annulla" type="submit" formnovalidate>
+          {T.stati.annulla}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import { T, interpola } from '../../i18n';
+  import { archivio } from '../../lib/archivio';
+  import { annuncia, el, nuovoId, svuota, trova, tutti } from '../../lib/dom';
+  import { messaggioVuoto } from '../../lib/viste';
+  import { pulisci } from '../../lib/testo';
+  import { ingredientiAttivi, piattoDisponibile } from '../../lib/menu';
+  import { catalogoPiatti, commutaPiattoEscluso, contesto, scartaMenu } from '../../lib/servizio';
+  import { PASTI } from '../../lib/tipi';
+  import type { Famiglia, Pasto, Piatto, Stagione } from '../../lib/tipi';
+
+  const messaggio = trova('#messaggio');
+  const elenco = trova('#elenco');
+  const conteggio = trova('#conteggio');
+  const sceltaStagione = trova<HTMLSelectElement>('#stagione');
+  const mostraTolti = trova<HTMLInputElement>('#mostra-tolti');
+  const dialogo = trova<HTMLDialogElement>('#dialogo-nuovo');
+
+  const ctx = await contesto();
+  let piatti = await catalogoPiatti();
+  let esclusi = ctx.piattiEsclusi;
+  let stagione: Stagione = ctx.stagione;
+  sceltaStagione.value = stagione;
+
+  const nomeIngrediente = new Map(ctx.ingredienti.map((i) => [i.id, i.nome]));
+
+  // Il menù a tendina degli ingredienti del nuovo piatto.
+  const sceltaIngredienti = trova<HTMLSelectElement>('#nuovi-ingredienti');
+  for (const ingrediente of [...ctx.ingredienti].sort((a, b) => a.nome.localeCompare(b.nome, 'it'))) {
+    sceltaIngredienti.append(el('option', { value: ingrediente.id }, [ingrediente.nome]));
+  }
+
+  function mancanti(piatto: Piatto, attivi: ReadonlySet<string>): string[] {
+    return piatto.ingredienti
+      .filter((id) => !attivi.has(id))
+      .map((id) => nomeIngrediente.get(id) ?? id);
+  }
+
+  async function commutaEscluso(piatto: Piatto): Promise<void> {
+    esclusi = await commutaPiattoEscluso(piatto.id, esclusi);
+    await scartaMenu();
+    disegna();
+    annuncia(messaggio, T.ingredienti.avviso);
+  }
+
+  async function eliminaPersonale(piatto: Piatto): Promise<void> {
+    await archivio.cancellaPiattoPersonale(piatto.id);
+    piatti = await catalogoPiatti();
+    await scartaMenu();
+    disegna();
+  }
+
+  function scheda(piatto: Piatto, attivi: ReadonlySet<string>): HTMLLIElement {
+    const fuori = mancanti(piatto, attivi);
+    const tolto = esclusi.includes(piatto.id);
+
+    const azione = el('button', { type: 'button', class: 'bottone bottone--secondario' }, [
+      tolto ? T.piatti.reintegra : T.piatti.escluso,
+    ]);
+    azione.addEventListener('click', () => void commutaEscluso(piatto));
+
+    const voce = el('li', { class: 'ingrediente' }, [
+      el('div', { class: 'ingrediente__nome' }, [
+        el('p', { class: 'esercizio__nome' }, [piatto.nome]),
+        el('p', { class: 'esercizio__carico' }, [
+          piatto.pasti.map((pasto) => T.pasti[pasto]).join(' · '),
+          ' · ',
+          T.famiglie[piatto.famiglia],
+        ]),
+        fuori.length === 0
+          ? null
+          : el('p', { class: 'esercizio__carico' }, [
+              interpola(T.piatti.nonDisponibile, { ingredienti: fuori.join(', ') }),
+            ]),
+        piatto.personale === true ? el('span', { class: 'pastiglia' }, [T.ingredienti.personale]) : null,
+      ]),
+      azione,
+    ]);
+
+    if (piatto.personale === true) {
+      const cestino = el(
+        'button',
+        { type: 'button', class: 'bottone bottone--secondario bottone--icona', 'aria-label': T.stati.elimina },
+        ['×'],
+      );
+      cestino.addEventListener('click', () => void eliminaPersonale(piatto));
+      voce.append(cestino);
+    }
+    return voce as HTMLLIElement;
+  }
+
+  function disegna(): void {
+    const attivi = ingredientiAttivi(ctx.ingredienti, stagione, ctx.spenti);
+    svuota(elenco);
+
+    const diStagione = piatti.filter((piatto) => piattoDisponibile(piatto, attivi));
+    const visibili = mostraTolti.checked ? diStagione : diStagione.filter((p) => !esclusi.includes(p.id));
+    conteggio.textContent = interpola(T.piatti.conta, { n: visibili.length });
+
+    if (visibili.length === 0) {
+      elenco.append(messaggioVuoto(T.menu.vuoto, T.ingredienti.sottotitolo));
+      return;
+    }
+
+    for (const pasto of PASTI) {
+      const delPasto = visibili.filter((piatto) => piatto.pasti.includes(pasto));
+      if (delPasto.length === 0) continue;
+      elenco.append(
+        el('section', { class: 'gruppo-ingredienti' }, [
+          el('div', { class: 'gruppo-ingredienti__testa' }, [
+            el('h2', {}, [T.pasti[pasto]]),
+            el('span', { class: 'tenue piccolo' }, [String(delPasto.length)]),
+          ]),
+          el(
+            'ul',
+            { class: 'ingredienti' },
+            delPasto.map((piatto) => scheda(piatto, attivi)),
+          ),
+        ]),
+      );
+    }
+  }
+
+  sceltaStagione.addEventListener('change', () => {
+    stagione = sceltaStagione.value as Stagione;
+    disegna();
+  });
+  mostraTolti.addEventListener('change', disegna);
+
+  trova('#apri-nuovo').addEventListener('click', () => dialogo.showModal());
+  trova('#modulo-nuovo').addEventListener('submit', async (evento) => {
+    if ((evento.submitter as HTMLButtonElement | null)?.value !== 'salva') return;
+    const nome = pulisci(trova<HTMLInputElement>('#nuovo-nome').value);
+    if (nome === '') return;
+    const pasti = tutti<HTMLInputElement>('input[name="pasto"]')
+      .filter((casella) => casella.checked)
+      .map((casella) => casella.value as Pasto);
+    const ingredienti = [...sceltaIngredienti.selectedOptions].map((opzione) => opzione.value);
+    const nota = pulisci(trova<HTMLInputElement>('#nuova-nota').value);
+
+    const piatto: Piatto = {
+      id: nuovoId('piatto'),
+      nome,
+      pasti: pasti.length > 0 ? pasti : ['cena'],
+      famiglia: trova<HTMLSelectElement>('#nuova-famiglia').value as Famiglia,
+      ingredienti,
+      personale: true,
+      ...(nota === '' ? {} : { nota }),
+    };
+
+    await archivio.salvaPiattoPersonale(piatto);
+    piatti = await catalogoPiatti();
+    await scartaMenu();
+    trova<HTMLInputElement>('#nuovo-nome').value = '';
+    trova<HTMLInputElement>('#nuova-nota').value = '';
+    disegna();
+    annuncia(messaggio, T.stati.salvato);
+  });
+
+  disegna();
+</script>
