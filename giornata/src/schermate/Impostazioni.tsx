@@ -1,0 +1,213 @@
+/**
+ * Impostazioni: aspetto, stagione, pasti da mostrare, e i dati.
+ *
+ * L'esportazione scrive un JSON con tutto dentro; l'importazione lo rilegge
+ * chiave per chiave. È l'unico modo per portare la giornata su un altro
+ * telefono, visto che non c'è nessun server.
+ */
+import { useState } from 'preact/hooks';
+import { T, interpola } from '../i18n';
+import { Fascia } from '../componenti/Fascia.tsx';
+import { Icona } from '../componenti/Icona.tsx';
+import { Pannello } from '../componenti/Pannello.tsx';
+import { indirizzo } from '../rotte.ts';
+import {
+  azzeraTutto,
+  dati,
+  generaPerStagione,
+  impostaPastiAttivi,
+  impostaStagione,
+  impostaTema,
+  istantanea,
+  ripristina,
+} from '../stato/negozio.ts';
+import { PASTI, STAGIONI } from '../dominio/tipi.ts';
+import type { Pasto } from '../dominio/tipi.ts';
+import type { Dati } from '../stato/archivio.ts';
+
+/** Spuntino e merenda si possono spegnere; gli altri tre restano. */
+const SPEGNIBILI: readonly Pasto[] = ['spuntino', 'merenda'];
+
+const VERSIONE = __VERSIONE__;
+
+export function Impostazioni() {
+  const [messaggio, setMessaggio] = useState<string | null>(null);
+  const [confermaAzzera, setConfermaAzzera] = useState(false);
+  const attivi = dati.pastiAttivi.value;
+
+  function esporta(): void {
+    const testo = JSON.stringify(istantanea(), null, 2);
+    const indirizzoFile = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
+    const collegamento = document.createElement('a');
+    collegamento.href = indirizzoFile;
+    collegamento.download = `giornata-${new Date().toISOString().slice(0, 10)}.json`;
+    collegamento.click();
+    URL.revokeObjectURL(indirizzoFile);
+  }
+
+  async function importa(file: File): Promise<void> {
+    try {
+      await ripristina(JSON.parse(await file.text()) as Record<string, unknown>);
+      setMessaggio(T.impostazioni.importato);
+    } catch {
+      setMessaggio(T.impostazioni.importoFallito);
+    }
+  }
+
+  return (
+    <>
+      <Fascia
+        titolo={T.impostazioni.titolo}
+        azione={
+          <a class="fascia__azione" href={indirizzo('oggi')} aria-label={T.stati.indietro}>
+            <Icona nome="indietro" dimensione={20} />
+          </a>
+        }
+      />
+
+      <main class="schermata sale" id="contenuto">
+        <h2 class="titolo-sezione">{T.impostazioni.aspetto}</h2>
+        <label class="campo">
+          <span class="campo__nome">{T.impostazioni.tema}</span>
+          <select
+            value={dati.tema.value}
+            onChange={(e) => void impostaTema((e.target as HTMLSelectElement).value as Dati['tema'])}
+          >
+            <option value="auto">{T.impostazioni.temaAuto}</option>
+            <option value="chiaro">{T.impostazioni.temaChiaro}</option>
+            <option value="scuro">{T.impostazioni.temaScuro}</option>
+          </select>
+        </label>
+
+        <h2 class="titolo-sezione">{T.impostazioni.giornata}</h2>
+        <label class="campo">
+          <span class="campo__nome">{T.impostazioni.stagione}</span>
+          <select
+            value={dati.stagione.value}
+            onChange={(e) => void impostaStagione((e.target as HTMLSelectElement).value as Dati['stagione'])}
+          >
+            <option value="auto">{T.stagioni.auto}</option>
+            {STAGIONI.map((s) => (
+              <option value={s} key={s}>
+                {T.stagioni[s]}
+              </option>
+            ))}
+          </select>
+          <span class="campo__aiuto">{T.impostazioni.stagioneAiuto}</span>
+        </label>
+
+        <p class="campo__nome">{T.impostazioni.pasti}</p>
+        <div class="bottoni">
+          {PASTI.map((pasto) => {
+            const spegnibile = SPEGNIBILI.includes(pasto);
+            return (
+              <button
+                class="btn btn--scelta"
+                style="width:auto"
+                type="button"
+                key={pasto}
+                disabled={!spegnibile}
+                aria-pressed={attivi.includes(pasto)}
+                onClick={() =>
+                  void impostaPastiAttivi(
+                    attivi.includes(pasto)
+                      ? attivi.filter((p) => p !== pasto)
+                      : PASTI.filter((p) => p === pasto || attivi.includes(p)),
+                  )
+                }
+              >
+                {T.pasti[pasto]}
+              </button>
+            );
+          })}
+        </div>
+        <p class="micro">{T.impostazioni.pastiAiuto}</p>
+
+        <button
+          class="btn btn--grande"
+          type="button"
+          onClick={async () => {
+            for (const quale of STAGIONI) {
+              if (dati.menu.value[quale] !== undefined) await generaPerStagione(quale);
+            }
+            setMessaggio(T.impostazioni.menuRigenerati);
+          }}
+        >
+          {T.impostazioni.rigeneraMenu}
+        </button>
+
+        <h2 class="titolo-sezione">{T.impostazioni.dati}</h2>
+        <button class="btn btn--grande" type="button" onClick={esporta}>
+          {T.impostazioni.esporta}
+        </button>
+        <p class="micro">{T.impostazioni.esportaAiuto}</p>
+
+        <label class="campo">
+          <span class="campo__nome">{T.impostazioni.importa}</span>
+          <input
+            type="file"
+            accept="application/json"
+            onChange={(e) => {
+              const file = (e.target as HTMLInputElement).files?.[0];
+              if (file !== undefined) void importa(file);
+            }}
+          />
+        </label>
+
+        <button class="btn btn--grande btn--pericolo" type="button" onClick={() => setConfermaAzzera(true)}>
+          {T.impostazioni.azzera}
+        </button>
+        <p class="micro">{T.impostazioni.azzeraAiuto}</p>
+
+        <h2 class="titolo-sezione">{T.info.titolo}</h2>
+        <ul class="voci">
+          <li class="voce">
+            <p class="voce__sotto">{T.info.offline}</p>
+          </li>
+          <li class="voce">
+            <p class="voce__sotto">{T.info.dieta}</p>
+          </li>
+          <li class="voce">
+            <p class="voce__sotto">{T.info.allenamenti}</p>
+          </li>
+          <li class="voce">
+            <p class="voce__sotto">{T.info.daFare}</p>
+          </li>
+        </ul>
+        <p class="micro">{interpola(T.impostazioni.versione, { versione: VERSIONE })}</p>
+      </main>
+
+      {messaggio !== null && (
+        <div class="avviso" role="status">
+          <p>{messaggio}</p>
+          <button class="btn btn--vuoto" type="button" onClick={() => setMessaggio(null)}>
+            {T.stati.chiudi}
+          </button>
+        </div>
+      )}
+
+      {confermaAzzera && (
+        <Pannello titolo={T.impostazioni.azzera} onChiudi={() => setConfermaAzzera(false)}>
+          <p>{T.impostazioni.confermaAzzera}</p>
+          <p class="micro">{T.impostazioni.azzeraAiuto}</p>
+          <div class="bottoni">
+            <button
+              class="btn btn--grande btn--pericolo"
+              type="button"
+              onClick={async () => {
+                await azzeraTutto();
+                setConfermaAzzera(false);
+                setMessaggio(T.impostazioni.azzerato);
+              }}
+            >
+              {T.impostazioni.azzera}
+            </button>
+            <button class="btn btn--grande" type="button" onClick={() => setConfermaAzzera(false)}>
+              {T.stati.annulla}
+            </button>
+          </div>
+        </Pannello>
+      )}
+    </>
+  );
+}

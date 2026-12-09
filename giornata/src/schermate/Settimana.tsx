@@ -1,0 +1,176 @@
+/**
+ * La settimana: cosa si mangia e cosa si allena, nello stesso posto.
+ *
+ * È il cambio di impianto rispetto alla prima versione: dieta e allenamenti
+ * non sono due sezioni che non si parlano, sono sette giorni visti insieme.
+ */
+import { useEffect, useState } from 'preact/hooks';
+import { T, interpola } from '../i18n';
+import { Fascia } from '../componenti/Fascia.tsx';
+import { Icona } from '../componenti/Icona.tsx';
+import { Pannello } from '../componenti/Pannello.tsx';
+import { indirizzo } from '../rotte.ts';
+import {
+  allenamenti,
+  assicuraMenu,
+  dati,
+  oggi as dataOggi,
+  generaPerStagione,
+  giornoOggi,
+  impostaImpegno,
+  menuDi,
+  piano,
+  piattiPerId,
+  stagione,
+} from '../stato/negozio.ts';
+import { vociDelGiorno } from '../dominio/menu.ts';
+import { dataLunga, giornoDi, ultimiGiorni } from '../dominio/calendario.ts';
+import { eTipoAllenamento } from '../dominio/allenamenti.ts';
+import { GIORNI, IMPEGNI } from '../dominio/tipi.ts';
+import type { Giorno } from '../dominio/tipi.ts';
+
+const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
+
+export function Settimana() {
+  // Dopo un giro in cucina i menù sono scartati: si rifanno aprendo la settimana.
+  useEffect(() => {
+    void assicuraMenu();
+  }, [stagione.value, dati.menu.value[stagione.value] === undefined]);
+
+  const oggi = giornoOggi.value;
+  const [aperto, setAperto] = useState<Giorno>(oggi);
+  const [daCambiare, setDaCambiare] = useState<Giorno | null>(null);
+
+  const menu = menuDi(stagione.value);
+  const piatti = piattiPerId.value;
+  const schede = allenamenti.value;
+  const settimana = piano.value;
+  const sessioni = dati.sessioni.value;
+  // Gli ultimi sette giorni, per dire quali impegni sono già stati fatti.
+  const dateSettimana = new Map(ultimiGiorni(7, dataOggi.value).map((data) => [giornoDi(data), data]));
+
+  const nomeImpegno = (giorno: Giorno): string => {
+    const impegno = settimana[giorno];
+    if (!eTipoAllenamento(impegno)) return T.impegni[impegno];
+    return schede.find((scheda) => scheda.id === impegno)?.nome ?? T.impegni[impegno];
+  };
+
+  return (
+    <>
+      <Fascia
+        titolo={T.settimana.titolo}
+        sotto={
+          menu === undefined
+            ? T.settimana.nessunMenu
+            : interpola(T.settimana.generatoIl, {
+                stagione: T.stagioni[stagione.value].toLowerCase(),
+                data: dataLunga(menu.generatoIl, FORMATO_DATA),
+              })
+        }
+      />
+
+      <main class="schermata sale" id="contenuto">
+        <div class="bottoni" style="margin-bottom:var(--s5)">
+          <button class="btn" type="button" onClick={() => void generaPerStagione(stagione.value)}>
+            <Icona nome="dadi" dimensione={16} />
+            {menu === undefined ? T.settimana.generaOra : T.settimana.rigenera}
+          </button>
+          <a class="btn btn--vuoto" href={indirizzo('cucina')}>
+            <Icona nome="forchetta" dimensione={16} />
+            {T.settimana.cucina}
+          </a>
+        </div>
+
+        <ul class="giorni">
+          {GIORNI.map((giorno) => {
+            const voci = menu === undefined ? [] : vociDelGiorno(menu, giorno);
+            const impegno = settimana[giorno];
+            const data = dateSettimana.get(giorno);
+            const fatto =
+              data !== undefined && sessioni.some((s) => s.impegno === impegno && s.data === data);
+            return (
+              <li class="giorno" key={giorno} data-oggi={giorno === oggi ? 'si' : 'no'}>
+                <button
+                  class="giorno__testa"
+                  type="button"
+                  aria-expanded={aperto === giorno}
+                  onClick={() => setAperto(aperto === giorno ? ('' as Giorno) : giorno)}
+                >
+                  <span>
+                    <span class="giorno__nome">{T.giorni[giorno]}</span>
+                    {giorno === oggi && <span class="pillola pillola--momento" style="margin-left:var(--s2)">{T.settimana.oggiQui}</span>}
+                  </span>
+                  <span class="giorno__impegno" data-riposo={impegno === 'riposo' ? 'si' : 'no'}>
+                    {nomeImpegno(giorno)}
+                    {fatto && impegno !== 'riposo' ? ' ✓' : ''}
+                  </span>
+                </button>
+
+                {aperto === giorno && (
+                  <div class="giorno__corpo">
+                    {voci.length === 0 ? (
+                      <p class="tenue piccolo" style="padding-top:var(--s3)">
+                        {T.settimana.vuoto}
+                      </p>
+                    ) : (
+                      voci.map((voce) => (
+                        <div class="pasto-riga" key={voce.pasto}>
+                          <span class="pasto-riga__nome">{T.pasti[voce.pasto]}</span>
+                          <span class="pasto-riga__piatto">
+                            <span style="font-weight:500">{piatti.get(voce.piattoId)?.nome ?? voce.piattoId}</span>
+                            {voce.alternative.length > 0 && (
+                              <span class="voce__sotto" style="display:block">
+                                {T.settimana.alternative}:{' '}
+                                {voce.alternative.map((id) => piatti.get(id)?.nome ?? id).join(', ')}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      ))
+                    )}
+
+                    <div class="bottoni" style="margin-top:var(--s4)">
+                      <button class="btn btn--vuoto" type="button" onClick={() => setDaCambiare(giorno)}>
+                        <Icona nome="manubrio" dimensione={16} />
+                        {nomeImpegno(giorno)}
+                      </button>
+                      {eTipoAllenamento(impegno) && (
+                        <a class="btn btn--vuoto" href={indirizzo('allenamento', impegno)}>
+                          {T.oggi.vediAllenamento}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </main>
+
+      {daCambiare !== null && (
+        <Pannello
+          titolo={interpola(T.settimana.cambiaImpegno, { giorno: T.giorni[daCambiare].toLowerCase() })}
+          onChiudi={() => setDaCambiare(null)}
+        >
+          <div style="display:grid;gap:var(--s2)">
+            {IMPEGNI.map((impegno) => (
+              <button
+                class="btn btn--scelta"
+                type="button"
+                key={impegno}
+                aria-pressed={settimana[daCambiare] === impegno}
+                onClick={() => {
+                  void impostaImpegno(daCambiare, impegno);
+                  setDaCambiare(null);
+                }}
+              >
+                {T.impegni[impegno]}
+              </button>
+            ))}
+          </div>
+        </Pannello>
+      )}
+    </>
+  );
+}

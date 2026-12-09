@@ -2,17 +2,16 @@
   "app": {
     "nome": "Giornata",
     "tagline": "cosa mangio, cosa alleno, a cosa penso",
-    "descrizione": "App personale per organizzare la giornata: dieta stagionale, allenamenti guidati e cose a cui pensare. Funziona offline, i dati restano sul telefono."
+    "descrizione": "App personale per organizzare la giornata: cosa mangio, cosa alleno, a cosa penso. Funziona offline, i dati restano sul telefono."
   },
   "nav": {
-    "principale": "Navigazione principale",
-    "saltaAlContenuto": "Salta al contenuto",
-    "home": "Oggi",
-    "dieta": "Dieta",
-    "allenamenti": "Allenamenti",
-    "daFare": "Da fare",
+    "oggi": "Oggi",
+    "settimana": "Settimana",
+    "pensieri": "Pensieri",
     "impostazioni": "Impostazioni",
-    "indietro": "Indietro"
+    "indietro": "Indietro",
+    "principale": "Navigazione principale",
+    "saltaAlContenuto": "Salta al contenuto"
   },
   "stati": {
     "caricamento": "Un attimo…",
@@ -24,7 +23,12 @@
     "modifica": "Modifica",
     "aggiungi": "Aggiungi",
     "fatto": "Fatto",
-    "nessunDato": "Qui non c’è ancora niente."
+    "nessunDato": "Qui non c’è ancora niente.",
+    "ricarica": "Ricarica",
+    "piuTardi": "Più tardi",
+    "indietro": "Indietro",
+    "apri": "Apri",
+    "chiudiPannello": "Chiudi"
   },
   "errori": {
     "storageNonDisponibile": "Il telefono non lascia salvare i dati (navigazione privata?).",
@@ -57,7 +61,12 @@
     "vediAllenamento": "Vedi la scheda",
     "fattoOggi": "fatto oggi",
     "settimana": "Questa settimana: {n} su {previsti}",
-    "pastiFatti": "{fatti} pasti su {totale}"
+    "pastiFatti": "{fatti} pasti su {totale}",
+    "filo": "La giornata",
+    "allenamento": "Allenamento",
+    "pensiero": "A cosa pensare",
+    "tuttoFatto": "Giornata completa.",
+    "niente": "Niente da fare qui."
   },
   "pasti": {
     "colazione": "Colazione",
@@ -99,19 +108,6 @@
     "dolce": "Dolce",
     "misto": "Misto"
   },
-  "dieta": {
-    "titolo": "Dieta",
-    "sottotitolo": "Prima si sceglie cosa c’è in stagione, poi nascono i menù.",
-    "passo1": "1. Ingredienti",
-    "passo1Testo": "Il mazzo completo, stagione per stagione. Togli quello che non vuoi vedere.",
-    "passo2": "2. Piatti",
-    "passo2Testo": "Cosa si può mangiare: i piatti restano solo se hanno tutti gli ingredienti attivi.",
-    "passo3": "3. Menù della stagione",
-    "passo3Testo": "Sette giorni, i pasti che hai scelto, alternative sempre pronte.",
-    "attivi": "{n} ingredienti attivi in {stagione}",
-    "piattiAttivi": "{n} piatti disponibili in {stagione}",
-    "vaiAlMenu": "Vedi il menù di {stagione}"
-  },
   "ingredienti": {
     "titolo": "Ingredienti",
     "sottotitolo": "Tocca una stagione per spegnere o riaccendere l’ingrediente lì dentro.",
@@ -146,20 +142,6 @@
     "nota": "Nota",
     "mostraEsclusi": "Mostra anche i piatti tolti",
     "conta": "{n} piatti"
-  },
-  "menu": {
-    "titolo": "Menù della stagione",
-    "breve": "Il menù",
-    "sottotitolo": "Sono linee guida: se un giorno non ti va, cambi con un’alternativa.",
-    "rigenera": "Rigenera",
-    "rigenerato": "Menù rigenerato.",
-    "generatoIl": "Generato il {data}",
-    "nessuno": "Nessun menù per questa stagione.",
-    "nessunoAiuto": "Genera il menù: parte dagli ingredienti che hai lasciato accesi.",
-    "genera": "Genera il menù",
-    "alternativeDi": "Alternative per {pasto}",
-    "scegli": "Scegli",
-    "vuoto": "Nessun piatto disponibile: hai spento troppi ingredienti."
   },
   "allenamenti": {
     "titolo": "Allenamenti",
@@ -228,32 +210,6 @@
     "ripetizioniPronto": "Quando hai finito, tocca Avanti.",
     "tieniSchermo": "Lo schermo resta acceso durante la sessione."
   },
-  "daFare": {
-    "titolo": "Da fare",
-    "sottotitolo": "Le cose a cui pensare, aperte quando servono.",
-    "aggiungi": "Nuova cosa",
-    "titoloCampo": "Di cosa si tratta",
-    "periodoCampo": "Quando (facoltativo)",
-    "periodoAiuto": "«marzo», «prima di Natale», come viene.",
-    "notaCampo": "Nota",
-    "pensieroCampo": "Può uscire nella home come cosa a cui pensare",
-    "vociCampo": "Cose da fare dentro",
-    "nuovaVoce": "Aggiungi una riga",
-    "testoVoce": "Cosa c’è da fare",
-    "vuoto": "Nessuna cosa da fare.",
-    "vuotoAiuto": "Per esempio: dove andare a marzo, regali di Natale, controllare la macchina.",
-    "aperte": "{n} da fare",
-    "tutteFatte": "Tutto fatto",
-    "archivia": "Archivia",
-    "disarchivia": "Rimetti fra le attive",
-    "archiviati": "Archiviate",
-    "mostraArchiviati": "Mostra le archiviate",
-    "elimina": "Elimina",
-    "confermaElimina": "Elimino «{titolo}»?",
-    "confermaEliminaAiuto": "Sparisce dal telefono, non si recupera.",
-    "conta": "{n} cose",
-    "salvata": "Salvata."
-  },
   "impostazioni": {
     "titolo": "Impostazioni",
     "aspetto": "Aspetto",
@@ -295,5 +251,60 @@
     "aggiornamentoTitolo": "C’è una versione nuova.",
     "aggiornamentoAzione": "Ricarica",
     "aggiornamentoIgnora": "Dopo"
+  },
+  "momenti": {
+    "mattina": "Mattina",
+    "giorno": "Giorno",
+    "sera": "Sera"
+  },
+  "settimana": {
+    "titolo": "La settimana",
+    "sottotitolo": "Sette giorni: cosa si mangia e cosa si allena, insieme.",
+    "cucina": "Ingredienti e piatti",
+    "rigenera": "Rigenera il menù",
+    "rigenerato": "Menù rigenerato.",
+    "generatoIl": "Menù di {stagione}, generato il {data}",
+    "nessunMenu": "Il menù di questa stagione non è ancora pronto.",
+    "generaOra": "Genera il menù",
+    "vuoto": "Nessun piatto disponibile: hai spento troppi ingredienti.",
+    "oggiQui": "oggi",
+    "cambiaImpegno": "Cosa alleni di {giorno}?",
+    "alternative": "Alternative",
+    "nessunaAlternativa": "Nessuna alternativa in questa stagione."
+  },
+  "cucina": {
+    "titolo": "Ingredienti e piatti",
+    "sottotitolo": "Prima cosa c’è di stagione, poi cosa ci si cucina.",
+    "ingredienti": "Ingredienti",
+    "piatti": "Piatti",
+    "avviso": "Hai cambiato il catalogo: i menù si rigenerano alla prossima apertura della settimana."
+  },
+  "pensieri": {
+    "titolo": "Pensieri",
+    "sottotitolo": "Le cose a cui pensare, aperte quando servono.",
+    "aggiungi": "Nuovo pensiero",
+    "titoloCampo": "Di cosa si tratta",
+    "periodoCampo": "Quando (facoltativo)",
+    "periodoAiuto": "«marzo», «prima di Natale», come viene.",
+    "notaCampo": "Nota",
+    "pensieroCampo": "Può uscire nella home",
+    "vociCampo": "Cose da fare dentro",
+    "nuovaVoce": "Aggiungi una riga",
+    "testoVoce": "Cosa c’è da fare",
+    "vuoto": "Nessun pensiero scritto.",
+    "vuotoAiuto": "Per esempio: dove andare a marzo, regali di Natale, controllare la macchina.",
+    "aperte": "{n} da fare",
+    "tutteFatte": "Tutto fatto",
+    "archivia": "Archivia",
+    "disarchivia": "Rimetti fra le attive",
+    "archiviati": "Archiviate",
+    "mostraArchiviati": "Mostra le archiviate",
+    "elimina": "Elimina",
+    "confermaElimina": "Elimino «{titolo}»?",
+    "confermaEliminaAiuto": "Sparisce dal telefono, non si recupera.",
+    "conta": "{n} cose",
+    "salvata": "Salvata.",
+    "contaUna": "1 cosa",
+    "aperteUna": "1 da fare"
   }
 }

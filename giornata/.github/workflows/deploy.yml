@@ -1,0 +1,67 @@
+# Pubblicazione su GitHub Pages.
+#
+# Da fare una volta sola nel repository:
+#   Settings -> Pages -> Source: GitHub Actions.
+# Da quel momento ogni push sul branch principale ricostruisce e pubblica.
+#
+# L'app usa indirizzi relativi (`base: './'` in vite.config.ts) e rotte con
+# l'hash, quindi funziona uguale sotto `/giornata/`, su un dominio dedicato o
+# aperta da una cartella: non c'è nessun percorso da configurare qui.
+name: Pubblica su GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Controlli
+        run: |
+          npm run controlla
+          npm test
+          npm run verifica:stato
+
+      - name: Build
+        run: npm run build
+
+      - name: Verifiche sulla build
+        run: |
+          npm run verifica:dipendenze
+          npm run verifica:pagine
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

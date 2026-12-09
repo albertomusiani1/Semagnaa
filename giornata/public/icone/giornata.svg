@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Giornata">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffbe73"/>
+      <stop offset="0.5" stop-color="#74b9ff"/>
+      <stop offset="1" stop-color="#5a4fd6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <!-- Il filo della giornata: tre nodi, mattina, giorno, sera. -->
+  <path d="M168 128 V384" stroke="#ffffff" stroke-width="18" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="168" cy="152" r="30" fill="#ffffff"/>
+  <circle cx="168" cy="256" r="30" fill="#ffffff" opacity="0.85"/>
+  <circle cx="168" cy="360" r="30" fill="#ffffff" opacity="0.7"/>
+  <rect x="232" y="134" width="156" height="36" rx="18" fill="#ffffff"/>
+  <rect x="232" y="238" width="124" height="36" rx="18" fill="#ffffff" opacity="0.85"/>
+  <rect x="232" y="342" width="92" height="36" rx="18" fill="#ffffff" opacity="0.7"/>
+</svg>

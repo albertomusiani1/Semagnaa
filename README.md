@@ -9,11 +9,6 @@ non ha backend e non manda niente a nessuno: i dati stanno sul dispositivo.
 - Nessuna dipendenza runtime oltre ad Astro. Nessun font o script da domini terzi.
 - Pubblicata su GitHub Pages da `.github/workflows/deploy.yml`.
 
-> **Nel repository vivono due app.** Accanto a Semagnaa c'è **[Giornata](giornata/README.md)**
-> (cartella `giornata/`, indirizzo `/Semagnaa/giornata/`): dieta stagionale, allenamenti
-> guidati e cose a cui pensare. Stessa cucina tecnica, build separata, icona separata
-> sulla schermata Home.
-
 | | | |
 |---|---|---|
 | ![Home](docs/immagini/home.png) | ![Dettaglio ricetta](docs/immagini/ricetta.png) | ![Modalità Cucina](docs/immagini/cucina.png) |
