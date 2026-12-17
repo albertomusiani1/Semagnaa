@@ -76,14 +76,14 @@ test('i valori si sommano e i piatti senza valori si contano', () => {
     ...(valori === undefined ? {} : { valori }),
   });
   const piatti = [
-    con('a', { proteine: 10, carboidrati: 20, grassi: 5 }),
-    con('b', { proteine: 5, carboidrati: 10, grassi: 5 }),
+    con('a', { proteine: 10, carboidrati: 20, grassi: 5, fibra: 3 }),
+    con('b', { proteine: 5, carboidrati: 10, grassi: 5, fibra: 4 }),
     con('c', undefined),
     undefined,
   ];
-  assert.deepEqual(valoriDi(piatti), { proteine: 15, carboidrati: 30, grassi: 10 });
+  assert.deepEqual(valoriDi(piatti), { proteine: 15, carboidrati: 30, grassi: 10, fibra: 7 });
   assert.equal(senzaValori(piatti), 2);
-  assert.deepEqual(sommaValori([]), { proteine: 0, carboidrati: 0, grassi: 0 });
+  assert.deepEqual(sommaValori([]), { proteine: 0, carboidrati: 0, grassi: 0, fibra: 0 });
 });
 
 test('il giudizio ha una tolleranza, perché sono linee guida', () => {

@@ -75,6 +75,21 @@ async function prova(nome, lavoro) {
     if (/kcal/i.test(testo)) throw new Error('in home ci sono ancora le kcal');
   });
 
+  await prova('un nodo chiuso non mostra il piatto', async () => {
+    const chiusi = pagina.locator(".nodo[data-tipo='cibo'][data-aperto='no']");
+    if ((await chiusi.locator('.nodo__titolo').count()) !== 0) {
+      throw new Error('il piatto si vede anche a sezione chiusa');
+    }
+    // Aprendone uno il piatto compare: i nodi chiusi diventano uno di meno.
+    const quanti = await chiusi.count();
+    await chiusi.first().locator('.nodo__apri').click();
+    await pagina.waitForFunction(
+      ([prima]) => document.querySelectorAll(".nodo[data-tipo='cibo'][data-aperto='no']").length === prima - 1,
+      [quanti],
+    );
+    await pagina.waitForSelector(".nodo[data-tipo='cibo'][data-aperto='si'] .nodo__titolo");
+  });
+
   await prova('i nodi chiusi restano una riga sola', async () => {
     await pagina.waitForSelector(".nodo[data-aperto='no']");
     const alto = await pagina.evaluate(() => {
@@ -116,13 +131,13 @@ async function prova(nome, lavoro) {
     if ((await scelte.count()) > 1) await scelte.nth(1).click();
   });
 
-  await prova("l'allenamento sta nella sera, dopo la cena", async () => {
+  await prova("l'allenamento sta prima della cena", async () => {
     const ordine = await pagina.evaluate(() =>
       [...document.querySelectorAll('.filo > .nodo')].map((nodo) => nodo.getAttribute('data-tipo')),
     );
-    const cibo = ordine.lastIndexOf('cibo');
     const moto = ordine.indexOf('allenamento');
-    if (moto !== cibo + 1) throw new Error(`ordine sbagliato: ${ordine.join(', ')}`);
+    const ultimoCibo = ordine.lastIndexOf('cibo');
+    if (moto < 0 || moto !== ultimoCibo - 1) throw new Error(`ordine sbagliato: ${ordine.join(', ')}`);
   });
 
   await prova('il basket si segna', async () => {
@@ -190,6 +205,9 @@ async function prova(nome, lavoro) {
 
   await prova('i piatti si elencano', async () => {
     await pagina.locator('button', { hasText: 'Piatti' }).first().click();
+    await pagina.waitForSelector('.gruppo__testa button');
+    // I gruppi dei pasti arrivano chiusi: se ne apre uno per vedere i piatti.
+    await pagina.locator('.gruppo__testa button').first().click();
     await pagina.waitForSelector('.voce__nome');
   });
 

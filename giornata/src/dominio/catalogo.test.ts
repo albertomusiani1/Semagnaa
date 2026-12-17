@@ -4,6 +4,7 @@ import { INGREDIENTI_SEED } from './ingredienti-seed.ts';
 import { PIATTI_SEED } from './piatti-seed.ts';
 import { ANTICIPO, VALORI } from './piatti-valori.ts';
 import { kcalDa } from './nutrizione.ts';
+import { fibraDi } from './fibra.ts';
 import { PASTI } from './tipi.ts';
 
 const IDS = new Set(PIATTI_SEED.map((piatto) => piatto.id));
@@ -65,5 +66,26 @@ test('ci sono piatti da preparare in anticipo in ogni pasto principale', () => {
   for (const pasto of ['colazione', 'pranzo', 'cena'] as const) {
     const quanti = PIATTI_SEED.filter((p) => p.pasti.includes(pasto) && p.anticipo === true).length;
     assert.ok(quanti >= 3, `${pasto}: solo ${quanti} piatti preparabili in anticipo`);
+  }
+});
+
+test('a pranzo e a cena ogni piatto ha una proteina e una verdura', () => {
+  const ruoli = new Map(INGREDIENTI_SEED.map((i) => [i.id, i.ruolo]));
+  for (const piatto of PIATTI_SEED) {
+    if (!piatto.pasti.includes('pranzo') && !piatto.pasti.includes('cena')) continue;
+    const dentro = piatto.ingredienti.map((id) => ruoli.get(id));
+    assert.ok(dentro.includes('proteina'), `${piatto.nome}: nessuna fonte proteica`);
+    assert.ok(dentro.includes('verdura'), `${piatto.nome}: nessuna verdura`);
+  }
+});
+
+test('la fibra dei piatti esce dagli ingredienti ed è plausibile', () => {
+  for (const piatto of PIATTI_SEED) {
+    if (piatto.valori === undefined) continue;
+    assert.equal(piatto.valori.fibra, fibraDi(piatto.ingredienti), piatto.id);
+    if (piatto.pasti.includes('pranzo') || piatto.pasti.includes('cena')) {
+      assert.ok(piatto.valori.fibra >= 3, `${piatto.nome}: solo ${piatto.valori.fibra} g di fibra`);
+    }
+    assert.ok(piatto.valori.fibra <= 25, `${piatto.nome}: ${piatto.valori.fibra} g di fibra, troppi`);
   }
 });

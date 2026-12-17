@@ -16,6 +16,7 @@ import { PIATTI_SEED } from '../dominio/piatti-seed.ts';
 import { ALLENAMENTI_SEED } from '../dominio/allenamenti-seed.ts';
 import { PIANO_PREDEFINITO, commutaSessione as commuta, pianoDiStagione } from '../dominio/allenamenti.ts';
 import { generaMenu, semeNuovo, vociDelGiorno } from '../dominio/menu.ts';
+import type { MiraPasto } from '../dominio/menu.ts';
 import { dataISO, giornoDi, stagioneDi } from '../dominio/calendario.ts';
 import {
   PROFILO_PREDEFINITO,
@@ -168,10 +169,12 @@ export const obiettiviDeiPasti = computed(() =>
   obiettiviPasti(obiettiviDelGiorno.value, dati.pastiAttivi.value),
 );
 
-/** Solo le calorie degli obiettivi: è quello che serve al generatore. */
-function kcalDeiPasti(obiettivi: Record<Pasto, Obiettivi>): Partial<Record<Pasto, number>> {
-  const fuori: Partial<Record<Pasto, number>> = {};
-  for (const pasto of PASTI) fuori[pasto] = obiettivi[pasto].kcal;
+/** Calorie e proteine degli obiettivi: è quello a cui mira il generatore. */
+function mireDeiPasti(obiettivi: Record<Pasto, Obiettivi>): Partial<Record<Pasto, MiraPasto>> {
+  const fuori: Partial<Record<Pasto, MiraPasto>> = {};
+  for (const pasto of PASTI) {
+    fuori[pasto] = { kcal: obiettivi[pasto].kcal, proteine: obiettivi[pasto].proteine };
+  }
   return fuori;
 }
 
@@ -193,7 +196,7 @@ export async function generaPerStagione(quale: Stagione, seme?: number): Promise
       pasti: dati.pastiAttivi.value,
       piattiEsclusi: dati.piattiEsclusi.value,
       adesso: oggi.value,
-      obiettiviKcal: kcalDeiPasti(obiettiviDeiPasti.value),
+      mire: mireDeiPasti(obiettiviDeiPasti.value),
     },
     dati.ingredientiSpenti.value,
   );

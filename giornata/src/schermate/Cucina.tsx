@@ -7,6 +7,7 @@
  */
 import { useState } from 'preact/hooks';
 import { T, interpola } from '../i18n';
+import { fibraDi } from '../dominio/fibra.ts';
 import { Fascia } from '../componenti/Fascia.tsx';
 import { Icona } from '../componenti/Icona.tsx';
 import { Pannello } from '../componenti/Pannello.tsx';
@@ -27,7 +28,7 @@ import { ingredienteAttivo, ingredientiAttivi, piattoDisponibile } from '../domi
 import { normalizza, pulisci } from '../dominio/testo.ts';
 import { kcalDa } from '../dominio/nutrizione.ts';
 import { FAMIGLIE, PASTI, RUOLI, STAGIONI } from '../dominio/tipi.ts';
-import type { Famiglia, Pasto, Ruolo, Stagione } from '../dominio/tipi.ts';
+import type { Famiglia, Pasto, Ruolo, Stagione, Valori } from '../dominio/tipi.ts';
 
 /** Identificatore locale: nessuna dipendenza, nessuna collisione pratica. */
 function nuovoId(prefisso: string): string {
@@ -245,7 +246,8 @@ export function Cucina() {
                             {piatto.valori !== undefined && (
                               <p class="valori">
                                 {interpola(T.nutrizione.kcal, { n: kcalDa(piatto.valori) })} · P{' '}
-                                {piatto.valori.proteine} · C {piatto.valori.carboidrati} · G {piatto.valori.grassi}
+                                {piatto.valori.proteine} · C {piatto.valori.carboidrati} · G {piatto.valori.grassi} · F{' '}
+                                {piatto.valori.fibra}
                               </p>
                             )}
                           </div>
@@ -370,7 +372,7 @@ function ModuloPiatto({
     pasti: readonly Pasto[];
     famiglia: Famiglia;
     ingredienti: readonly string[];
-    valori?: { proteine: number; carboidrati: number; grassi: number };
+    valori?: Valori;
     anticipo?: boolean;
     personale: true;
   }) => void;
@@ -488,7 +490,7 @@ function ModuloPiatto({
             pasti: pasti.length > 0 ? pasti : ['cena'],
             famiglia,
             ingredienti: scelti,
-            ...(misurato ? { valori: { proteine, carboidrati, grassi } } : {}),
+            ...(misurato ? { valori: { proteine, carboidrati, grassi, fibra: fibraDi(scelti) } } : {}),
             ...(anticipo ? { anticipo: true } : {}),
             personale: true,
           });

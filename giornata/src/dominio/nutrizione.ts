@@ -16,7 +16,7 @@
  * sul peso corporeo invece che in percentuale.
  */
 import { PASTI } from './tipi.ts';
-import type { Pasto, Piatto, Valori } from './tipi.ts';
+import type { Macro, Pasto, Piatto, Valori } from './tipi.ts';
 
 export const SESSI = ['uomo', 'donna'] as const;
 export type Sesso = (typeof SESSI)[number];
@@ -58,7 +58,7 @@ export const PROFILO_PREDEFINITO: Profilo = {
 };
 
 /** Energia dei macronutrienti: 4 kcal al grammo, 9 per i grassi. */
-export function kcalDa(valori: Valori): number {
+export function kcalDa(valori: Macro): number {
   return Math.round(valori.proteine * 4 + valori.carboidrati * 4 + valori.grassi * 9);
 }
 
@@ -138,7 +138,7 @@ export function obiettiviPasti(
   return fuori;
 }
 
-export const VALORI_ZERO: Valori = { proteine: 0, carboidrati: 0, grassi: 0 };
+export const VALORI_ZERO: Valori = { proteine: 0, carboidrati: 0, grassi: 0, fibra: 0 };
 
 export function sommaValori(valori: readonly Valori[]): Valori {
   return valori.reduce(
@@ -146,6 +146,7 @@ export function sommaValori(valori: readonly Valori[]): Valori {
       proteine: somma.proteine + uno.proteine,
       carboidrati: somma.carboidrati + uno.carboidrati,
       grassi: somma.grassi + uno.grassi,
+      fibra: somma.fibra + uno.fibra,
     }),
     VALORI_ZERO,
   );

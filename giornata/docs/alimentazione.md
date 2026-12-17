@@ -122,11 +122,25 @@ generatore:
 - **verdura** a pranzo e a cena, **frutta** a colazione e negli spuntini;
 - **un grasso buono** per chiudere (olio a crudo, frutta secca, avocado).
 
-Regole di varietà già nel codice (`src/dominio/menu.ts`): mai lo stesso
-piatto principale due volte in settimana, mai due volte la stessa famiglia
-nello stesso giorno, tetti settimanali per famiglia (pesce 5, carne 4,
-uova 3, latticini 4) e, da adesso, **preferenza per il piatto che si avvicina
-alle kcal di quel pasto**.
+Regole già nel codice (`src/dominio/menu.ts`):
+
+- **ogni piatto di pranzo e cena ha una fonte proteica e una verdura**
+  (verificato da un test: niente «pasta ai funghi» e basta);
+- **nello stesso giorno un ingrediente non torna due volte**, nemmeno fra
+  pranzo e cena — fanno eccezione olio, aglio, cipolla, erbe, passata e pane,
+  altrimenti il catalogo si svuoterebbe;
+- mai lo stesso piatto principale due volte in settimana, mai due volte la
+  stessa famiglia nello stesso giorno, tetti settimanali per famiglia
+  (pesce 5, carne 4, uova 3, latticini 4);
+- a parità di varietà si sceglie il piatto più vicino alle **calorie e alle
+  proteine** di quel pasto.
+
+### Fibra
+Ogni ingrediente ha una stima di fibra per porzione
+(`src/dominio/fibra.ts`) e la fibra di un piatto è la somma dei suoi
+ingredienti: non si scrive a mano, così non può contraddire la ricetta. Le
+giornate generate stanno fra **27 e 49 g**, sopra i 25 g di riferimento. La
+fibra è la quarta barra del bilancio, in Settimana.
 
 ### Meal prep
 **43 piatti su 119** sono segnati come *si prepara in anticipo* (overnight

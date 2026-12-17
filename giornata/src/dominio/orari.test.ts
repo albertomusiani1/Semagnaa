@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
-import { FASCE, fasceCoerenti, fasciaDi, giaPassato, pastoDiAdesso, eSera } from './orari.ts';
+import { FASCE, fasceCoerenti, fasciaDi, giaPassato, pastoDiAdesso, eOraAllenamento } from './orari.ts';
 
 test('le fasce coprono tutti i pasti senza accavallarsi', () => {
   assert.equal(fasceCoerenti(), true);
@@ -34,9 +34,9 @@ test('un pasto è passato solo dopo la sua fascia', () => {
   assert.equal(giaPassato('cena', 23), false);
 });
 
-test('la sera comincia alle 18 e finisce a mezzanotte', () => {
-  assert.equal(eSera(17), false);
-  assert.equal(eSera(18), true);
-  assert.equal(eSera(23), true);
-  assert.equal(eSera(0), false);
+test('l’ora dell’allenamento sta prima della cena', () => {
+  assert.equal(eOraAllenamento(16), false);
+  assert.equal(eOraAllenamento(17), true);
+  assert.equal(eOraAllenamento(19), true);
+  assert.equal(eOraAllenamento(20), false);
 });

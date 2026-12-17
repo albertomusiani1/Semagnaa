@@ -21,6 +21,7 @@ const MACRO = [
   { chiave: 'proteine', nome: () => T.nutrizione.proteine },
   { chiave: 'carboidrati', nome: () => T.nutrizione.carboidrati },
   { chiave: 'grassi', nome: () => T.nutrizione.grassi },
+  { chiave: 'fibra', nome: () => T.nutrizione.fibra },
 ] as const;
 
 export function Bilancio({ titolo, avuto, obiettivo, senza = 0 }: Props) {

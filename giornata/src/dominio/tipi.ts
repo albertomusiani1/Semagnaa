@@ -50,10 +50,16 @@ export interface Ingrediente {
  * si calcolano dai macronutrienti (4/4/9), così non possono essere in
  * disaccordo con loro.
  */
-export interface Valori {
+/** I tre macronutrienti: da questi escono le calorie. */
+export interface Macro {
   proteine: number;
   carboidrati: number;
   grassi: number;
+}
+
+export interface Valori extends Macro {
+  /** Grammi di fibra: calcolata dagli ingredienti, vedi `fibra.ts`. */
+  fibra: number;
 }
 
 export interface Piatto {

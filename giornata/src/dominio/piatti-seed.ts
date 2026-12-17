@@ -11,6 +11,7 @@
  */
 import type { Famiglia, Pasto, Piatto } from './tipi.ts';
 import { ANTICIPO, VALORI } from './piatti-valori.ts';
+import { fibraDi } from './fibra.ts';
 
 const COLAZIONE: readonly Pasto[] = ['colazione'];
 const SPUNTINO: readonly Pasto[] = ['spuntino'];
@@ -38,7 +39,13 @@ function p(
   if (nota !== undefined) piatto.nota = nota;
   const valori = VALORI[id];
   if (valori !== undefined) {
-    piatto.valori = { proteine: valori[0], carboidrati: valori[1], grassi: valori[2] };
+    piatto.valori = {
+      proteine: valori[0],
+      carboidrati: valori[1],
+      grassi: valori[2],
+      // La fibra non si scrive a mano: esce dagli ingredienti del piatto.
+      fibra: fibraDi(ingredienti),
+    };
   }
   if (ANTICIPO.has(id)) piatto.anticipo = true;
   return piatto;
@@ -85,52 +92,52 @@ export const PIATTI_SEED: readonly Piatto[] = [
   p('frullato-frutti-bosco', 'Frullato ai frutti di bosco', MERENDA, 'dolce', ['frutti-di-bosco', 'yogurt']),
 
   /* --- Pranzo: primi e piatti unici --------------------------------------- */
-  p('pasta-pomodoro', 'Pasta al pomodoro', PRANZO, 'vegetale', ['pasta', 'passata', 'olio-evo']),
-  p('pasta-pesto', 'Pasta al pesto', PRANZO, 'vegetale', ['pasta', 'pesto']),
+  p('pasta-pomodoro', 'Pasta al pomodoro', PRANZO, 'vegetale', ['pasta', 'passata', 'olio-evo', 'parmigiano', 'insalata']),
+  p('pasta-pesto', 'Pasta al pesto', PRANZO, 'vegetale', ['pasta', 'pesto', 'parmigiano', 'insalata']),
   p('pasta-tonno', 'Pasta tonno e pomodorini', PRANZO, 'pesce', ['pasta', 'tonno', 'pomodorini']),
   p('pasta-zucchine', 'Pasta con zucchine e parmigiano', PRANZO, 'vegetale', ['pasta', 'zucchine', 'parmigiano']),
-  p('pasta-melanzane', 'Pasta con melanzane e pomodoro', PRANZO, 'vegetale', ['pasta', 'melanzane', 'passata']),
-  p('pasta-ceci', 'Pasta e ceci', PRANZO, 'vegetale', ['pasta', 'ceci', 'rosmarino']),
-  p('pasta-broccoli', 'Pasta con broccoli e peperoncino', PRANZO, 'vegetale', ['pasta', 'broccoli', 'peperoncino']),
-  p('pasta-zucca', 'Pasta con zucca e semi', PRANZO, 'vegetale', ['pasta', 'zucca', 'semi-zucca']),
-  p('pasta-funghi', 'Pasta ai funghi', PRANZO, 'vegetale', ['pasta', 'funghi', 'prezzemolo']),
-  p('pasta-cime-rapa', 'Pasta con cime di rapa', PRANZO, 'vegetale', ['pasta', 'cime-di-rapa', 'aglio']),
+  p('pasta-melanzane', 'Pasta con melanzane e ricotta', PRANZO, 'latticino', ['pasta', 'melanzane', 'passata', 'ricotta']),
+  p('pasta-ceci', 'Pasta e ceci', PRANZO, 'vegetale', ['pasta', 'ceci', 'rosmarino', 'insalata']),
+  p('pasta-broccoli', 'Pasta con broccoli, parmigiano e peperoncino', PRANZO, 'latticino', ['pasta', 'broccoli', 'peperoncino', 'parmigiano']),
+  p('pasta-zucca', 'Pasta con zucca, ricotta e semi', PRANZO, 'latticino', ['pasta', 'zucca', 'semi-zucca', 'ricotta']),
+  p('pasta-funghi', 'Pasta ai funghi e parmigiano', PRANZO, 'latticino', ['pasta', 'funghi', 'prezzemolo', 'parmigiano']),
+  p('pasta-cime-rapa', 'Pasta con cime di rapa', PRANZO, 'latticino', ['pasta', 'cime-di-rapa', 'aglio', 'parmigiano']),
   p('pasta-ragu-lenticchie', 'Pasta al ragù di lenticchie', PRANZO, 'vegetale', ['pasta', 'lenticchie', 'passata', 'carote']),
   p('risotto-zucca', 'Risotto alla zucca', PRANZO, 'vegetale', ['riso', 'zucca', 'brodo', 'parmigiano']),
   p('risotto-asparagi', 'Risotto agli asparagi', PRANZO, 'vegetale', ['riso', 'asparagi', 'parmigiano']),
   p('riso-tonno-verdure', 'Riso freddo con tonno e verdure', PRANZO, 'pesce', ['riso', 'tonno', 'pomodorini', 'olive']),
   p('farro-pomodorini-feta', 'Farro con pomodorini e feta', PRANZO, 'latticino', ['farro', 'pomodorini', 'feta', 'olio-evo']),
   p('cous-cous-verdure', 'Cous cous con verdure e ceci', PRANZO, 'vegetale', ['cous-cous', 'ceci', 'zucchine', 'peperoni']),
-  p('quinoa-avocado', 'Quinoa con avocado e semi', PRANZO, 'vegetale', ['quinoa', 'avocado', 'semi-zucca']),
+  p('quinoa-avocado', 'Quinoa con ceci, avocado e semi', PRANZO, 'vegetale', ['quinoa', 'avocado', 'semi-zucca', 'ceci', 'insalata']),
   p('orzo-fagioli', 'Orzo e fagioli', PRANZO, 'vegetale', ['orzo', 'fagioli', 'sedano', 'carote']),
   p('zuppa-lenticchie', 'Zuppa di lenticchie', PRANZO_CENA, 'vegetale', ['lenticchie', 'carote', 'sedano', 'brodo']),
-  p('vellutata-zucca', 'Vellutata di zucca con crostini', PRANZO_CENA, 'vegetale', ['zucca', 'patate', 'pane', 'brodo']),
+  p('vellutata-zucca', 'Vellutata di zucca e ceci con crostini', PRANZO_CENA, 'vegetale', ['zucca', 'patate', 'pane', 'brodo', 'ceci']),
   p('minestrone', 'Minestrone', PRANZO_CENA, 'vegetale', ['carote', 'sedano', 'patate', 'fagioli', 'brodo']),
-  p('polenta-funghi', 'Polenta con funghi', PRANZO, 'vegetale', ['polenta', 'funghi']),
+  p('polenta-funghi', 'Polenta con funghi e parmigiano', PRANZO, 'latticino', ['polenta', 'funghi', 'parmigiano']),
   p('piadina-crudo', 'Piadina con crudo e rucola', PRANZO, 'carne', ['tortilla', 'prosciutto-crudo', 'rucola']),
   p('panino-bresaola', 'Panino bresaola, rucola e grana', PRANZO, 'carne', ['pane', 'bresaola', 'rucola', 'parmigiano']),
   p('insalatona-tonno', 'Insalatona con tonno e uova', PRANZO, 'pesce', ['insalata', 'tonno', 'uova', 'olive']),
   p('insalata-riso-pollo', 'Insalata di riso con pollo', PRANZO, 'carne', ['riso', 'pollo', 'pomodorini', 'olio-evo']),
-  p('panzanella', 'Panzanella', PRANZO, 'vegetale', ['pane', 'pomodori', 'cetrioli', 'cipolla', 'basilico']),
+  p('panzanella', 'Panzanella con tonno', PRANZO, 'pesce', ['pane', 'pomodori', 'cetrioli', 'cipolla', 'basilico', 'tonno']),
   p('pasta-fredda-mozzarella', 'Pasta fredda pomodorini e mozzarella', PRANZO, 'latticino', ['pasta', 'pomodorini', 'mozzarella', 'basilico']),
-  p('patate-forno-uova', 'Patate al forno con rosmarino e uova', PRANZO, 'uova', ['patate', 'rosmarino', 'uova']),
+  p('patate-forno-uova', 'Patate al forno con rosmarino e uova', PRANZO, 'uova', ['patate', 'rosmarino', 'uova', 'insalata']),
 
   /* --- Cena: secondi e contorni ------------------------------------------- */
   p('svizzere-insalata', 'Svizzere vegane e insalata', CENA, 'vegetale', ['svizzere-vegane', 'insalata']),
   p('svizzere-verdure-forno', 'Svizzere vegane con verdure al forno', CENA, 'vegetale', ['svizzere-vegane', 'carote', 'patate']),
-  p('pesce-bianco-forno', 'Pesce bianco al forno con patate', CENA, 'pesce', ['pesce-bianco', 'patate', 'rosmarino']),
-  p('pesce-bianco-limone', 'Pesce bianco al limone e verdure', CENA, 'pesce', ['pesce-bianco', 'limone', 'zucchine']),
-  p('salmone-wasa', 'Salmone affumicato, wasa e avocado', CENA, 'pesce', ['salmone-affumicato', 'wasa', 'avocado']),
+  p('pesce-bianco-forno', 'Pesce bianco al forno con patate', CENA, 'pesce', ['pesce-bianco', 'patate', 'rosmarino', 'insalata']),
+  p('pesce-bianco-limone', 'Pesce bianco al limone e verdure', CENA, 'pesce', ['pesce-bianco', 'limone', 'zucchine', 'insalata']),
+  p('salmone-wasa', 'Salmone affumicato, wasa e avocado', CENA, 'pesce', ['salmone-affumicato', 'wasa', 'avocado', 'insalata']),
   p('salmone-insalata', 'Salmone affumicato con insalata e finocchi', CENA, 'pesce', ['salmone-affumicato', 'insalata', 'finocchi']),
-  p('sgombro-patate', 'Sgombro con patate e prezzemolo', CENA, 'pesce', ['sgombro', 'patate', 'prezzemolo']),
-  p('gamberi-verdure', 'Gamberi saltati con verdure', CENA, 'pesce', ['gamberi', 'zucchine', 'aglio']),
-  p('polpo-patate', 'Polpo e patate', CENA, 'pesce', ['polpo', 'patate', 'olio-evo']),
+  p('sgombro-patate', 'Sgombro con patate e prezzemolo', CENA, 'pesce', ['sgombro', 'patate', 'prezzemolo', 'insalata']),
+  p('gamberi-verdure', 'Gamberi saltati con verdure', CENA, 'pesce', ['gamberi', 'zucchine', 'aglio', 'insalata']),
+  p('polpo-patate', 'Polpo e patate', CENA, 'pesce', ['polpo', 'patate', 'olio-evo', 'insalata']),
   p('tonno-fagioli', 'Tonno e fagioli con cipolla', CENA, 'pesce', ['tonno', 'fagioli', 'cipolla']),
-  p('crudo-mozzarella', 'Prosciutto crudo e mozzarella', CENA, 'carne', ['prosciutto-crudo', 'mozzarella', 'pane']),
-  p('crudo-melone', 'Prosciutto crudo e melone', CENA, 'carne', ['prosciutto-crudo', 'melone']),
+  p('crudo-mozzarella', 'Prosciutto crudo e mozzarella', CENA, 'carne', ['prosciutto-crudo', 'mozzarella', 'pane', 'insalata']),
+  p('crudo-melone', 'Prosciutto crudo e melone', CENA, 'carne', ['prosciutto-crudo', 'melone', 'rucola', 'pane']),
   p('pollo-limone', 'Pollo al limone con verdure', CENA, 'carne', ['pollo', 'limone', 'carote']),
   p('tacchino-verdure', 'Tacchino in padella con verdure', CENA, 'carne', ['tacchino', 'peperoni', 'cipolla']),
-  p('frittata-verdure', 'Frittata di verdure', CENA, 'uova', ['uova', 'zucchine', 'parmigiano']),
+  p('frittata-verdure', 'Frittata di verdure', CENA, 'uova', ['uova', 'zucchine', 'parmigiano', 'pane']),
   p('frittata-spinaci', 'Frittata di spinaci', CENA, 'uova', ['uova', 'spinaci']),
   p('uova-funghi', 'Uova in padella con funghi', CENA, 'uova', ['uova', 'funghi', 'pane']),
   p('lenticchie-verdure', 'Lenticchie in umido con verdure', CENA, 'vegetale', ['lenticchie', 'carote', 'cipolla', 'passata']),
@@ -141,16 +148,16 @@ export const PIATTI_SEED: readonly Piatto[] = [
   p('caprese', 'Caprese con pane', CENA, 'latticino', ['mozzarella', 'pomodori', 'basilico', 'pane']),
   p('ricotta-verdure', 'Ricotta con verdure grigliate', CENA, 'latticino', ['ricotta', 'melanzane', 'zucchine']),
   p('feta-insalata', 'Insalata greca con feta', CENA, 'latticino', ['feta', 'cetrioli', 'pomodori', 'olive']),
-  p('vellutata-broccoli', 'Vellutata di broccoli e crostini', CENA, 'vegetale', ['broccoli', 'patate', 'pane', 'brodo']),
-  p('verza-patate', 'Verza stufata e patate', CENA, 'vegetale', ['verza', 'patate', 'olio-evo']),
+  p('vellutata-broccoli', 'Vellutata di broccoli e ceci con crostini', CENA, 'vegetale', ['broccoli', 'patate', 'pane', 'brodo', 'ceci']),
+  p('verza-patate', 'Verza stufata con patate e fagioli', CENA, 'vegetale', ['verza', 'patate', 'olio-evo', 'fagioli']),
   p('radicchio-noci-grana', 'Radicchio, noci e grana', CENA, 'latticino', ['radicchio', 'noci', 'parmigiano']),
-  p('finocchi-arance', 'Insalata di finocchi e arance', CENA, 'vegetale', ['finocchi', 'arance', 'olio-evo']),
+  p('finocchi-arance', 'Insalata di finocchi, arance e tonno', CENA, 'pesce', ['finocchi', 'arance', 'olio-evo', 'tonno']),
   p('carciofi-uova', 'Carciofi in padella e uova', CENA, 'uova', ['carciofi', 'uova']),
   p('asparagi-uova', 'Asparagi e uova', CENA, 'uova', ['asparagi', 'uova', 'parmigiano']),
   p('fagiolini-tonno', 'Fagiolini, tonno e patate', CENA, 'pesce', ['fagiolini', 'tonno', 'patate']),
   p('melanzane-forno', 'Melanzane al forno con feta', CENA, 'latticino', ['melanzane', 'feta', 'olio-evo']),
   p('cavolo-nero-ceci', 'Cavolo nero e ceci', CENA, 'vegetale', ['cavolo-nero', 'ceci', 'aglio']),
-  p('seitan-padella', 'Seitan in padella con cipolle', CENA, 'vegetale', ['seitan', 'cipolla', 'salsa-soia']),
+  p('seitan-padella', 'Seitan in padella con cipolle', CENA, 'vegetale', ['seitan', 'cipolla', 'salsa-soia', 'insalata']),
 
   /* --- Varianti da preparare in anticipo (meal prep) ----------------------- */
   p('overnight-oats', 'Overnight oats con frutta', COLAZIONE, 'dolce', ['avena', 'yogurt', 'frutti-di-bosco'], 'Si prepara la sera prima: avena a bagno in frigo.'),
@@ -161,19 +168,19 @@ export const PIATTI_SEED: readonly Piatto[] = [
   p('chili-fagioli', 'Chili di fagioli e mais', PRANZO_CENA, 'vegetale', ['fagioli', 'mais', 'passata', 'peperoncino'], 'Il giorno dopo è più buono.'),
   p('curry-ceci', 'Curry di ceci e spinaci', PRANZO_CENA, 'vegetale', ['ceci', 'spinaci', 'passata', 'curry'], 'Con riso o pane.'),
   p('riso-pollo-curry', 'Riso con pollo al curry', PRANZO, 'carne', ['riso', 'pollo', 'curry', 'carote']),
-  p('insalata-farro-verdure', 'Insalata di farro con verdure', PRANZO, 'vegetale', ['farro', 'pomodorini', 'olive', 'olio-evo'], 'Si porta via fredda.'),
+  p('insalata-farro-verdure', 'Insalata di farro, ceci e verdure', PRANZO, 'vegetale', ['farro', 'pomodorini', 'olive', 'olio-evo', 'ceci'], 'Si porta via fredda.'),
   p('bowl-fagioli-avocado', 'Bowl di riso, fagioli e avocado', PRANZO, 'vegetale', ['riso', 'fagioli', 'avocado', 'mais']),
   p('zuppa-piselli', 'Zuppa di piselli e patate', PRANZO_CENA, 'vegetale', ['piselli', 'patate', 'cipolla', 'brodo']),
   p('muffin-frittata', 'Muffin di frittata con verdure', PRANZO_CENA, 'uova', ['uova', 'spinaci', 'parmigiano'], 'Sei in una teglia da muffin: durano tre giorni.'),
   p('tortilla-patate', 'Tortilla di patate e cipolle', PRANZO_CENA, 'uova', ['uova', 'patate', 'cipolla']),
   p('polpette-lenticchie', 'Polpette di lenticchie al forno', PRANZO_CENA, 'vegetale', ['lenticchie', 'pane', 'carote', 'prezzemolo']),
   p('pasta-salmone-zucchine', 'Pasta con salmone e zucchine', PRANZO, 'pesce', ['pasta', 'salmone-affumicato', 'zucchine']),
-  p('polpette-tacchino', 'Polpette di tacchino al forno', CENA, 'carne', ['tacchino', 'pane', 'passata']),
+  p('polpette-tacchino', 'Polpette di tacchino al forno', CENA, 'carne', ['tacchino', 'pane', 'passata', 'insalata']),
   p('pesce-pomodorini-olive', 'Pesce bianco con pomodorini e olive', CENA, 'pesce', ['pesce-bianco', 'pomodorini', 'olive']),
   p('dahl-lenticchie', 'Dahl di lenticchie rosse', CENA, 'vegetale', ['lenticchie', 'curry', 'cipolla', 'riso']),
   p('pollo-forno-verdure', 'Pollo al forno con verdure', CENA, 'carne', ['pollo', 'patate', 'carote', 'rosmarino'], 'Cuocine il doppio: avanza per il pranzo.'),
   p('teglia-verdure-feta', 'Teglia di verdure e feta', CENA, 'latticino', ['peperoni', 'zucchine', 'feta', 'olio-evo']),
-  p('zuppa-ceci-rosmarino', 'Zuppa di ceci e rosmarino', CENA, 'vegetale', ['ceci', 'rosmarino', 'pane', 'brodo']),
+  p('zuppa-ceci-rosmarino', 'Zuppa di ceci, spinaci e rosmarino', CENA, 'vegetale', ['ceci', 'rosmarino', 'pane', 'brodo', 'spinaci']),
   p('insalata-pollo-avocado', 'Insalata di pollo e avocado', CENA, 'carne', ['insalata', 'pollo', 'avocado', 'pomodorini']),
 ];
 

@@ -29,7 +29,12 @@ import {
   stagione,
 } from "../stato/negozio.ts";
 import { dataLunga } from "../dominio/calendario.ts";
-import { SERA, eSera, fasciaDi, pastoDiAdesso } from "../dominio/orari.ts";
+import {
+  ALLENAMENTO,
+  eOraAllenamento,
+  fasciaDi,
+  pastoDiAdesso,
+} from "../dominio/orari.ts";
 import { eTipoAllenamento } from "../dominio/allenamenti.ts";
 import {
   candidatiPensiero,
@@ -37,7 +42,6 @@ import {
   voceDelGiorno,
 } from "../dominio/progetti.ts";
 import { MiniPensiero } from "../componenti/MiniPensiero.tsx";
-import type { Pasto } from "../dominio/tipi.ts";
 
 const FORMATO = new Intl.DateTimeFormat("it-IT", {
   weekday: "long",
@@ -54,15 +58,18 @@ export function Oggi() {
   const ora = oraCorrente.value;
   const adesso = pastoDiAdesso(ora);
 
-  // I nodi della fascia in cui siamo si aprono da soli — la sera sono due,
-  // la cena e l'allenamento — e si riaprono quando l'ora cambia. Tutto il
-  // resto resta una riga sola, richiudibile e riapribile a mano.
+  // I nodi dell'ora in cui siamo si aprono da soli — fra le 17 e le 20 sono
+  // due, la merenda (o la cena) e l'allenamento — e si riaprono quando l'ora
+  // cambia. Tutto il resto resta chiuso: etichetta e basta.
+  const oraAllenamento = eOraAllenamento(ora);
   const diAdesso = (): readonly string[] =>
-    eSera(ora) ? [adesso, "allenamento"] : [adesso];
+    oraAllenamento ? [adesso, "allenamento"] : [adesso];
   const [aperti, setAperti] = useState<readonly string[]>(diAdesso);
-  const [fasciaVista, setFasciaVista] = useState<Pasto>(adesso);
-  if (fasciaVista !== adesso) {
-    setFasciaVista(adesso);
+  const [fasciaVista, setFasciaVista] = useState<string>(
+    `${adesso}-${String(oraAllenamento)}`,
+  );
+  if (fasciaVista !== `${adesso}-${String(oraAllenamento)}`) {
+    setFasciaVista(`${adesso}-${String(oraAllenamento)}`);
     setAperti(diAdesso());
   }
   const eAperto = (chiave: string): boolean => aperti.includes(chiave);
@@ -94,6 +101,222 @@ export function Oggi() {
     progetto === undefined
       ? undefined
       : voceDelGiorno(progetto, oggi.value, giroPensiero.value);
+
+  const nodoPasto = (riga: (typeof voci)[number]) => {
+    const piatto = piatti.get(riga.scelto);
+    const altri = [riga.piattoId, ...riga.alternative].filter(
+      (id) => id !== riga.scelto,
+    );
+    const fascia = fasciaDi(riga.pasto);
+    const aperto = eAperto(riga.pasto);
+    return (
+      <li
+        class="nodo"
+        key={riga.pasto}
+        data-tipo="cibo"
+        data-fatto={riga.fatto ? "si" : "no"}
+        data-ora={riga.pasto === adesso ? "adesso" : undefined}
+        data-aperto={aperto ? "si" : "no"}
+      >
+        <span class="nodo__punto" aria-hidden="true">
+          {riga.fatto ? (
+            <Icona nome="spunta" dimensione={14} />
+          ) : (
+            <Icona nome="forchetta" dimensione={13} />
+          )}
+        </span>
+        <div class="carta">
+          <div class="nodo__testa">
+            <button
+              class="nodo__apri"
+              type="button"
+              onClick={() => commuta(riga.pasto)}
+              aria-expanded={aperto}
+            >
+              <span>
+                <span class="nodo__etichetta">
+                  {T.pasti[riga.pasto]}
+                  {fascia !== undefined && (
+                    <span class="nodo__fascia">
+                      {interpola(T.oggi.fascia, {
+                        da: fascia.da,
+                        a: fascia.a,
+                      })}
+                    </span>
+                  )}
+                </span>
+                {/* Chiuso si legge solo il pasto: il piatto si scopre
+                    toccando, altrimenti la giornata è un muro di nomi. */}
+                {aperto && (
+                  <span class="nodo__titolo" style="display:block">
+                    {piatto?.nome ?? riga.scelto}
+                  </span>
+                )}
+                {aperto && piatto?.nota !== undefined && (
+                  <span class="nodo__nota">{piatto.nota}</span>
+                )}
+              </span>
+            </button>
+            <button
+              class="nodo__spunta"
+              type="button"
+              aria-pressed={riga.fatto}
+              aria-label={T.oggi.segnaFatto}
+              onClick={() => void commutaPasto(oggi.value, riga.pasto)}
+            >
+              <Icona nome={riga.fatto ? "spunta" : "cerchio"} dimensione={24} />
+            </button>
+          </div>
+
+          {aperto && (
+            <div class="scelte">
+              {altri.length === 0 ? (
+                <p class="piccolo tenue" style="margin:0">
+                  {T.settimana.nessunaAlternativa}
+                </p>
+              ) : (
+                altri.map((id) => (
+                  <button
+                    class="btn btn--scelta"
+                    type="button"
+                    key={id}
+                    onClick={() => {
+                      void scegliPiatto(oggi.value, riga.pasto, id);
+                      setAperti(aperti.filter((c) => c !== riga.pasto));
+                    }}
+                  >
+                    <span>{piatti.get(id)?.nome ?? id}</span>
+                    {piatti.get(id)?.anticipo === true && (
+                      <span class="bollino">{T.nutrizione.anticipoBreve}</span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  const nodoAllenamento = () => {
+    const aperto = eAperto("allenamento");
+    const eFatto = impegno !== "riposo" && fattoOggi(impegno);
+    return (
+      <li
+        class="nodo"
+        data-tipo="allenamento"
+        data-fatto={eFatto ? "si" : "no"}
+        data-ora={oraAllenamento ? "adesso" : undefined}
+        data-aperto={aperto ? "si" : "no"}
+      >
+        <span class="nodo__punto" aria-hidden="true">
+          {eFatto ? (
+            <Icona nome="spunta" dimensione={14} />
+          ) : (
+            <Icona nome="manubrio" dimensione={13} />
+          )}
+        </span>
+        <div class="carta">
+          <div class="nodo__testa">
+            <button
+              class="nodo__apri"
+              type="button"
+              onClick={() => commuta("allenamento")}
+              aria-expanded={aperto}
+            >
+              <span>
+                <span class="nodo__etichetta">
+                  {T.oggi.allenamento}
+                  <span class="nodo__fascia">
+                    {interpola(T.oggi.fascia, {
+                      da: ALLENAMENTO.da,
+                      a: ALLENAMENTO.a,
+                    })}
+                  </span>
+                </span>
+                {aperto && (
+                  <span class="nodo__titolo" style="display:block">
+                    {eTipoAllenamento(impegno)
+                      ? (allenamento?.nome ?? T.impegni[impegno])
+                      : T.impegni[impegno]}
+                  </span>
+                )}
+                {aperto && (
+                  <span class="nodo__nota">
+                    {eTipoAllenamento(impegno)
+                      ? (allenamento?.sottotitolo ?? "")
+                      : impegno === "basket"
+                        ? T.oggi.basketOggi
+                        : T.oggi.riposoAiuto}
+                  </span>
+                )}
+              </span>
+            </button>
+            {eTipoAllenamento(impegno) && (
+              <button
+                class="nodo__spunta"
+                type="button"
+                aria-pressed={eFatto}
+                aria-label={T.oggi.allenamentoSpunta}
+                onClick={() => void commutaFatto({ data: oggi.value, impegno })}
+              >
+                <Icona nome={eFatto ? "spunta" : "cerchio"} dimensione={24} />
+              </button>
+            )}
+          </div>
+
+          {aperto && (
+            <>
+              {eTipoAllenamento(impegno) && (
+                <div class="bottoni" style="margin-top:var(--s3)">
+                  <button
+                    class="btn"
+                    type="button"
+                    onClick={() => vaiA("sessione", impegno)}
+                  >
+                    <Icona nome="play" dimensione={16} />
+                    {T.oggi.avviaSessione}
+                  </button>
+                  <a
+                    class="btn btn--vuoto"
+                    href={indirizzo("allenamento", impegno)}
+                  >
+                    {T.oggi.vediAllenamento}
+                  </a>
+                </div>
+              )}
+
+              {/* La spunta del basket c'è sempre: la partita capita quando capita. */}
+              <label class="interruttore">
+                <input
+                  type="checkbox"
+                  checked={fattoOggi("basket")}
+                  onChange={() =>
+                    void commutaFatto({
+                      data: oggi.value,
+                      impegno: "basket",
+                    })
+                  }
+                />
+                <span>{T.oggi.basketSpunta}</span>
+              </label>
+            </>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  // L'ordine del filo: i pasti nella loro ora e l'allenamento fra la
+  // merenda e la cena, perché ci si allena prima di mangiare.
+  const ordineNodi = () => {
+    const nodi = voci.filter((riga) => riga.pasto !== "cena").map(nodoPasto);
+    nodi.push(nodoAllenamento());
+    for (const riga of voci.filter((riga) => riga.pasto === "cena"))
+      nodi.push(nodoPasto(riga));
+    return nodi;
+  };
 
   return (
     <>
@@ -133,217 +356,7 @@ export function Oggi() {
             </li>
           )}
 
-          {voci.map((riga) => {
-            const piatto = piatti.get(riga.scelto);
-            const altri = [riga.piattoId, ...riga.alternative].filter(
-              (id) => id !== riga.scelto,
-            );
-            const fascia = fasciaDi(riga.pasto);
-            const aperto = eAperto(riga.pasto);
-            return (
-              <li
-                class="nodo"
-                key={riga.pasto}
-                data-tipo="cibo"
-                data-fatto={riga.fatto ? "si" : "no"}
-                data-ora={riga.pasto === adesso ? "adesso" : undefined}
-                data-aperto={aperto ? "si" : "no"}
-              >
-                <span class="nodo__punto" aria-hidden="true">
-                  {riga.fatto ? (
-                    <Icona nome="spunta" dimensione={14} />
-                  ) : (
-                    <Icona nome="forchetta" dimensione={13} />
-                  )}
-                </span>
-                <div class="carta">
-                  <div class="nodo__testa">
-                    <button
-                      class="nodo__apri"
-                      type="button"
-                      onClick={() => commuta(riga.pasto)}
-                      aria-expanded={aperto}
-                    >
-                      <span>
-                        <span class="nodo__etichetta">
-                          {T.pasti[riga.pasto]}
-                          {fascia !== undefined && (
-                            <span class="nodo__fascia">
-                              {interpola(T.oggi.fascia, {
-                                da: fascia.da,
-                                a: fascia.a,
-                              })}
-                            </span>
-                          )}
-                        </span>
-                        <span class="nodo__titolo" style="display:block">
-                          {piatto?.nome ?? riga.scelto}
-                        </span>
-                        {aperto && piatto?.nota !== undefined && (
-                          <span class="nodo__nota">{piatto.nota}</span>
-                        )}
-                      </span>
-                    </button>
-                    <button
-                      class="nodo__spunta"
-                      type="button"
-                      aria-pressed={riga.fatto}
-                      aria-label={T.oggi.segnaFatto}
-                      onClick={() => void commutaPasto(oggi.value, riga.pasto)}
-                    >
-                      <Icona
-                        nome={riga.fatto ? "spunta" : "cerchio"}
-                        dimensione={24}
-                      />
-                    </button>
-                  </div>
-
-                  {aperto && (
-                    <div class="scelte">
-                      {altri.length === 0 ? (
-                        <p class="piccolo tenue" style="margin:0">
-                          {T.settimana.nessunaAlternativa}
-                        </p>
-                      ) : (
-                        altri.map((id) => (
-                          <button
-                            class="btn btn--scelta"
-                            type="button"
-                            key={id}
-                            onClick={() => {
-                              void scegliPiatto(oggi.value, riga.pasto, id);
-                              setAperti(aperti.filter((c) => c !== riga.pasto));
-                            }}
-                          >
-                            <span>{piatti.get(id)?.nome ?? id}</span>
-                            {piatti.get(id)?.anticipo === true && (
-                              <span class="bollino">
-                                {T.nutrizione.anticipoBreve}
-                              </span>
-                            )}
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-
-          {/* L'allenamento sta dentro la sera, subito dopo la cena: si
-              accende con lei e, come lei, chiuso è una riga sola. */}
-          {(() => {
-            const aperto = eAperto("allenamento");
-            const eFatto = impegno !== "riposo" && fattoOggi(impegno);
-            return (
-              <li
-                class="nodo"
-                data-tipo="allenamento"
-                data-fatto={eFatto ? "si" : "no"}
-                data-ora={eSera(ora) ? "adesso" : undefined}
-                data-aperto={aperto ? "si" : "no"}
-              >
-                <span class="nodo__punto" aria-hidden="true">
-                  {eFatto ? (
-                    <Icona nome="spunta" dimensione={14} />
-                  ) : (
-                    <Icona nome="manubrio" dimensione={13} />
-                  )}
-                </span>
-                <div class="carta">
-                  <div class="nodo__testa">
-                    <button
-                      class="nodo__apri"
-                      type="button"
-                      onClick={() => commuta("allenamento")}
-                      aria-expanded={aperto}
-                    >
-                      <span>
-                        <span class="nodo__etichetta">
-                          {T.oggi.allenamento}
-                          <span class="nodo__fascia">
-                            {interpola(T.oggi.fascia, {
-                              da: SERA.da,
-                              a: SERA.a,
-                            })}
-                          </span>
-                        </span>
-                        <span class="nodo__titolo" style="display:block">
-                          {eTipoAllenamento(impegno)
-                            ? (allenamento?.nome ?? T.impegni[impegno])
-                            : T.impegni[impegno]}
-                        </span>
-                        {aperto && (
-                          <span class="nodo__nota">
-                            {eTipoAllenamento(impegno)
-                              ? (allenamento?.sottotitolo ?? "")
-                              : impegno === "basket"
-                                ? T.oggi.basketOggi
-                                : T.oggi.riposoAiuto}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                    {eTipoAllenamento(impegno) && (
-                      <button
-                        class="nodo__spunta"
-                        type="button"
-                        aria-pressed={eFatto}
-                        aria-label={T.oggi.allenamentoSpunta}
-                        onClick={() =>
-                          void commutaFatto({ data: oggi.value, impegno })
-                        }
-                      >
-                        <Icona
-                          nome={eFatto ? "spunta" : "cerchio"}
-                          dimensione={24}
-                        />
-                      </button>
-                    )}
-                  </div>
-
-                  {aperto && (
-                    <>
-                      {eTipoAllenamento(impegno) && (
-                        <div class="bottoni" style="margin-top:var(--s3)">
-                          <button
-                            class="btn"
-                            type="button"
-                            onClick={() => vaiA("sessione", impegno)}
-                          >
-                            <Icona nome="play" dimensione={16} />
-                            {T.oggi.avviaSessione}
-                          </button>
-                          <a
-                            class="btn btn--vuoto"
-                            href={indirizzo("allenamento", impegno)}
-                          >
-                            {T.oggi.vediAllenamento}
-                          </a>
-                        </div>
-                      )}
-
-                      {/* La spunta del basket c'è sempre: la partita capita quando capita. */}
-                      <label class="interruttore">
-                        <input
-                          type="checkbox"
-                          checked={fattoOggi("basket")}
-                          onChange={() =>
-                            void commutaFatto({
-                              data: oggi.value,
-                              impegno: "basket",
-                            })
-                          }
-                        />
-                        <span>{T.oggi.basketSpunta}</span>
-                      </label>
-                    </>
-                  )}
-                </div>
-              </li>
-            );
-          })()}
+          {ordineNodi()}
 
           {/* A cosa pensare: una sezione sola, che si apre sulle sue
               mini-sezioni. Chiusa mostra quello pescato per oggi. */}

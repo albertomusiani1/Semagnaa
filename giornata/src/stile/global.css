@@ -329,8 +329,12 @@ textarea {
   color: var(--tinta-2);
 }
 
-.nodo[data-tipo] .carta,
-.nodo[data-tipo]  /* --- Bilancio: calorie e macronutrienti --------------------------------- */
+/* La carta porta a sinistra il colore della sua famiglia. */
+.nodo[data-tipo] .carta {
+  border-left: 3px solid var(--tinta-1);
+}
+
+/* --- Bilancio: calorie e macronutrienti --------------------------------- */
 
 .bilancio {
   background: var(--superficie);

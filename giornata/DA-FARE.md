@@ -35,6 +35,9 @@ saranno apribili, si correggono in due file soli:
   apre lì dentro) e rinominali con la matita, come li chiami tu.
 - **Tempi, riposi e giri**: li ho messi a occhio. Si cambiano dentro l'app,
   esercizio per esercizio; «Rimetti la scheda com'era» annulla tutto.
+- **Ricette tue**: quando me le dai, le aggiungo al catalogo (da *Cucina →
+  Piatti → Aggiungi* puoi già farlo tu: ingredienti, pasti, valori e la
+  spunta «si prepara in anticipo»; la fibra la calcolo io dagli ingredienti).
 - **Ingredienti per stagione**: il catalogo è una proposta. Tocca a te
   spegnere quello che non mangi, stagione per stagione. I menù si rifanno da
   soli dopo.

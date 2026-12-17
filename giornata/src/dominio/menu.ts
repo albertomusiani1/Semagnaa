@@ -101,6 +101,32 @@ function statoVuoto(): Stato {
 const PRINCIPALI: readonly Pasto[] = ['pranzo', 'cena'];
 
 /**
+ * Ingredienti di fondo che non contano come ripetizione: olio, aglio,
+ * cipolla e le erbe finiscono ovunque, vietarli due volte al giorno
+ * vorrebbe dire svuotare il catalogo.
+ */
+export const BASE_RIPETIZIONE: ReadonlySet<string> = new Set([
+  'olio-evo',
+  'aglio',
+  'cipolla',
+  'sedano',
+  'prezzemolo',
+  'rosmarino',
+  'basilico',
+  'peperoncino',
+  'limone',
+  'brodo',
+  'passata',
+  'pelati',
+  'pane',
+]);
+
+/** Gli ingredienti di un piatto che "contano" per la ripetizione. */
+function ingredientiPesanti(piatto: Piatto): string[] {
+  return piatto.ingredienti.filter((id) => !BASE_RIPETIZIONE.has(id));
+}
+
+/**
  * Punteggio di un candidato: più basso è, meglio sta in questo slot.
  * Conta la distanza dall'ultima volta, l'uso della famiglia e un pizzico di
  * caso, così due generazioni con semi diversi non danno lo stesso menù.
@@ -111,7 +137,7 @@ function punteggio(
   pasto: Pasto,
   stato: Stato,
   casuale: () => number,
-  obiettivoKcal?: number,
+  mira?: MiraPasto,
 ): number {
   const ultimo = stato.ultimoUso.get(piatto.id);
   const distanza = ultimo === undefined ? 99 : slot - ultimo;
@@ -121,14 +147,16 @@ function punteggio(
   const tetto = TETTI[piatto.famiglia];
   const principale = PRINCIPALI.includes(pasto);
   const penaleFamiglia = principale ? usi * 3 + (usi >= tetto ? 40 : 0) : 0;
-  // Se il pasto ha un obiettivo calorico, i piatti che ci vanno vicino
-  // partono avvantaggiati: cento calorie di scarto pesano come otto punti,
-  // abbastanza per spostare la scelta ma non per azzerare la varietà.
-  const penaleKcal =
-    obiettivoKcal === undefined || piatto.valori === undefined
+  // Se il pasto ha una mira, i piatti che ci vanno vicino partono
+  // avvantaggiati: cento calorie di scarto pesano come otto punti, dieci
+  // grammi di proteine come tre. Abbastanza per spostare la scelta, non per
+  // azzerare la varietà.
+  const valori = piatto.valori;
+  const penaleMira =
+    mira === undefined || valori === undefined
       ? 0
-      : Math.abs(kcalDa(piatto.valori) - obiettivoKcal) / 12;
-  return penaleRipetizione + penaleFamiglia + penaleKcal + casuale() * 4;
+      : Math.abs(kcalDa(valori) - mira.kcal) / 12 + Math.abs(valori.proteine - mira.proteine) / 3;
+  return penaleRipetizione + penaleFamiglia + penaleMira + casuale() * 4;
 }
 
 function scegli(
@@ -137,18 +165,24 @@ function scegli(
   pasto: Pasto,
   stato: Stato,
   casuale: () => number,
-  obiettivoKcal?: number,
+  mira?: MiraPasto,
 ): Piatto[] {
   return [...candidati]
     .map((piatto) => ({
       piatto,
-      voto: punteggio(piatto, slot, pasto, stato, casuale, obiettivoKcal),
+      voto: punteggio(piatto, slot, pasto, stato, casuale, mira),
     }))
     .sort((a, b) => a.voto - b.voto || a.piatto.nome.localeCompare(b.piatto.nome, 'it'))
     .map((v) => v.piatto);
 }
 
 /* --- Generazione ---------------------------------------------------------- */
+
+/** Calorie e proteine a cui puntare in un pasto. */
+export interface MiraPasto {
+  kcal: number;
+  proteine: number;
+}
 
 export interface OpzioniMenu {
   /** Pasti da riempire: si possono spegnere spuntino e merenda. */
@@ -158,10 +192,10 @@ export interface OpzioniMenu {
   /** Data di generazione, per lo storico. */
   adesso?: string;
   /**
-   * Calorie da centrare per pasto: a parità di varietà si preferisce il
-   * piatto che ci va più vicino. Senza obiettivi il menù resta come prima.
+   * Dove mirare, pasto per pasto: a parità di varietà si preferisce il
+   * piatto che ci va più vicino. Senza mire il menù resta come prima.
    */
-  obiettiviKcal?: Readonly<Partial<Record<Pasto, number>>>;
+  mire?: Readonly<Partial<Record<Pasto, MiraPasto>>>;
 }
 
 /**
@@ -190,6 +224,10 @@ export function generaMenu(
     const voci: VoceMenu[] = [];
     // Le famiglie già usate oggi a pranzo: la cena cambia registro.
     const oggi = new Set<Famiglia>();
+    // E gli ingredienti già visti oggi: nella stessa giornata non tornano
+    // (funghi a pranzo e funghi a cena, no). Se il catalogo non basta la
+    // regola si allenta invece di lasciare il pasto vuoto.
+    const ingredientiOggi = new Set<string>();
 
     for (const pasto of PASTI) {
       if (!pasti.includes(pasto)) continue;
@@ -203,19 +241,24 @@ export function generaMenu(
       // è troppo corto per rispettarlo, si allenta invece di lasciare il buco.
       const mai = principale ? candidati.filter((c) => !stato.principaliUsati.has(c.id)) : candidati;
       const base = mai.length > 0 ? mai : candidati;
-      const preferiti = principale ? base.filter((c) => !oggi.has(c.famiglia)) : base;
+      const senzaRipetizioni = base.filter((c) =>
+        ingredientiPesanti(c).every((id) => !ingredientiOggi.has(id)),
+      );
+      const puliti = senzaRipetizioni.length > 0 ? senzaRipetizioni : base;
+      const preferiti = principale ? puliti.filter((c) => !oggi.has(c.famiglia)) : puliti;
       const ordinati = scegli(
-        preferiti.length > 0 ? preferiti : base,
+        preferiti.length > 0 ? preferiti : puliti,
         slot,
         pasto,
         stato,
         casuale,
-        opzioni.obiettiviKcal?.[pasto],
+        opzioni.mire?.[pasto],
       );
       const scelto = ordinati[0];
       if (scelto === undefined) continue;
 
       stato.ultimoUso.set(scelto.id, slot);
+      for (const id of ingredientiPesanti(scelto)) ingredientiOggi.add(id);
       if (principale) {
         stato.famiglie[scelto.famiglia] += 1;
         stato.principaliUsati.add(scelto.id);
