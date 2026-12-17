@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { T, interpola } from '../i18n';
 import { Icona } from '../componenti/Icona.tsx';
+import { Video } from '../componenti/Video.tsx';
 import { vaiA } from '../rotte.ts';
 import { allenamenti, commutaFatto, dati, oggi } from '../stato/negozio.ts';
 import { costruisciSessione } from '../dominio/allenamenti.ts';
@@ -220,11 +221,8 @@ export function Sessione({ tipo }: { tipo: string }) {
 
         {passo.perLato === true && <p class="micro">{T.allenamenti.perLato}</p>}
         {passo.nota !== undefined && <p class="micro">{passo.nota}</p>}
-        {passo.video !== undefined && (
-          <a class="btn btn--vuoto" href={passo.video} target="_blank" rel="noreferrer noopener">
-            <Icona nome="video" dimensione={16} />
-            {T.allenamenti.video}
-          </a>
+        {passo.video !== undefined && passo.tipo === 'esercizio' && (
+          <Video indirizzo={passo.video} nome={passo.nome} apertoDiPartenza />
         )}
         {/* Durante un riposo il titolo è già il prossimo esercizio: non si ripete. */}
         {passo.tipo === 'esercizio' && prossimo !== undefined && (

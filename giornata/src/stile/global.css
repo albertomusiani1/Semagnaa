@@ -513,6 +513,21 @@ textarea {
   padding: var(--s3) var(--s4);
 }
 
+/* Un nodo chiuso è una riga sola: nella giornata se ne vedono molti, e
+   quello che conta adesso deve restare quello che si legge per primo. */
+.nodo[data-aperto='no'] .carta {
+  padding: var(--s2) var(--s3);
+}
+
+.nodo[data-aperto='no'] .nodo__titolo {
+  font-size: var(--testo-m);
+  line-height: 1.25;
+}
+
+.nodo[data-aperto='no'] .nodo__apri {
+  padding-block: var(--s1);
+}
+
 .nodo__testa {
   display: flex;
   align-items: flex-start;
@@ -632,12 +647,30 @@ textarea {
 }
 
 .btn--scelta {
-  justify-content: flex-start;
+  /* Nome a sinistra, bollino a destra: con due righe di testo il bottone
+     cresce in altezza senza che il contenuto si centri male. */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
   width: 100%;
+  min-height: var(--tocco);
+  height: auto;
+  padding: var(--s2) var(--s3);
+  text-align: left;
+  white-space: normal;
   background: var(--carta-2);
   color: var(--inchiostro);
   border-color: var(--bordo);
   font-weight: 500;
+}
+
+.btn--scelta > span:first-child {
+  flex: 1 1 auto;
+}
+
+.btn--scelta .bollino {
+  flex: 0 0 auto;
 }
 
 .btn--scelta[aria-pressed='true'] {
@@ -1271,4 +1304,63 @@ input[type='radio'] {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* --- Video degli esercizi -------------------------------------------------- */
+
+.video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+}
+
+/* Gli short sono verticali: la cornice tiene il rapporto 9:16 ma non si
+   mangia mai più di metà schermo, perché sotto ci sono i comandi. */
+.video__cornice {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 9 / 16;
+  max-height: 46vh;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--raggio);
+  background: #000;
+  border: 1px solid var(--bordo);
+}
+
+/* Nella sessione il video deve stare sopra i comandi, non al posto loro. */
+.sessione .video__cornice {
+  max-width: 190px;
+  max-height: 32vh;
+}
+
+.video__cornice iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Nella scheda il video sta chiuso dentro la riga, come un bottone; aperto
+   prende una riga tutta sua, altrimenti schiaccia il nome dell'esercizio. */
+.esercizio {
+  flex-wrap: wrap;
+}
+
+.esercizio .video {
+  width: auto;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.esercizio .video--aperto {
+  flex: 1 0 100%;
+  order: 2;
+}
+
+.esercizio .video--aperto .video__cornice {
+  max-width: 220px;
 }

@@ -11,6 +11,7 @@ import { useState } from 'preact/hooks';
 import { T, interpola } from '../i18n';
 import { Fascia } from '../componenti/Fascia.tsx';
 import { Icona } from '../componenti/Icona.tsx';
+import { Video } from '../componenti/Video.tsx';
 import { Pannello } from '../componenti/Pannello.tsx';
 import { indirizzo, vaiA } from '../rotte.ts';
 import {
@@ -196,15 +197,7 @@ function SchedaAperta({ scheda }: { scheda: Scheda }) {
                     {esercizio.nota !== undefined && <p class="micro">{esercizio.nota}</p>}
                   </div>
                   {esercizio.video !== undefined && (
-                    <a
-                      class="btn btn--vuoto"
-                      href={esercizio.video}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      aria-label={`${T.allenamenti.video}: ${esercizio.nome}`}
-                    >
-                      <Icona nome="video" dimensione={16} />
-                    </a>
+                    <Video indirizzo={esercizio.video} nome={esercizio.nome} compatto />
                   )}
                   <button
                     class="btn btn--vuoto"

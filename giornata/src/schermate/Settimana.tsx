@@ -19,12 +19,14 @@ import {
   giornoOggi,
   impostaImpegno,
   menuDi,
+  obiettiviDelGiorno,
   piano,
   piattiPerId,
   stagione,
 } from '../stato/negozio.ts';
 import { vociDelGiorno } from '../dominio/menu.ts';
-import { kcalDa } from '../dominio/nutrizione.ts';
+import { kcalDa, senzaValori, valoriDi } from '../dominio/nutrizione.ts';
+import { Bilancio } from '../componenti/Bilancio.tsx';
 import { dataLunga, giornoDi, ultimiGiorni } from '../dominio/calendario.ts';
 import { eTipoAllenamento } from '../dominio/allenamenti.ts';
 import { GIORNI, IMPEGNI } from '../dominio/tipi.ts';
@@ -178,6 +180,17 @@ export function Settimana() {
                           </span>
                         </div>
                       ))
+                    )}
+
+                    {/* Le calorie stanno qui, nella gestione del cibo: la
+                        home non ne parla, lì serve solo cosa si mangia. */}
+                    {voci.length > 0 && (
+                      <Bilancio
+                        titolo={T.nutrizione.bilancio}
+                        avuto={valoriDi(voci.map((voce) => piatti.get(voce.piattoId)))}
+                        obiettivo={obiettiviDelGiorno.value}
+                        senza={senzaValori(voci.map((voce) => piatti.get(voce.piattoId)))}
+                      />
                     )}
 
                     <div class="bottoni" style="margin-top:var(--s4)">

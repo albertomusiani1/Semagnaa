@@ -42,8 +42,11 @@ async function prova(nome, lavoro) {
   const pagina = await contesto.newPage();
 
   const problemiConsole = [];
+  // I video sono di YouTube: qui la rete non ce l'ha e il player si lamenta.
+  // È rumore di terze parti, non un errore dell'app.
+  const diTerzi = (testo) => /youtube|ytimg|googlevideo|doubleclick/i.test(testo);
   pagina.on('console', (messaggio) => {
-    if (messaggio.type() === 'error') problemiConsole.push(messaggio.text());
+    if (messaggio.type() === 'error' && !diTerzi(messaggio.text())) problemiConsole.push(messaggio.text());
   });
   pagina.on('pageerror', (errore) => problemiConsole.push(String(errore)));
 
@@ -66,15 +69,19 @@ async function prova(nome, lavoro) {
     await scatta('oggi');
   });
 
-  await prova('il bilancio del giorno mostra calorie e macronutrienti', async () => {
-    await pagina.waitForSelector('.bilancio__kcal');
-    const testo = await pagina.locator('.bilancio__kcal').innerText();
-    if (!/\d+ di \d+ kcal/.test(testo)) throw new Error(`bilancio illeggibile: ${testo}`);
-    if ((await pagina.locator('.bilancio .macro').count()) !== 3) throw new Error('mancano le barre dei macro');
+  await prova('in home non si parla di calorie', async () => {
+    if ((await pagina.locator('.bilancio').count()) !== 0) throw new Error('il bilancio è tornato in home');
+    const testo = await pagina.locator('#contenuto').innerText();
+    if (/kcal/i.test(testo)) throw new Error('in home ci sono ancora le kcal');
   });
 
-  await prova('i piatti mostrano i valori della porzione', async () => {
-    await pagina.waitForSelector('.nodo[data-tipo="cibo"] .valori');
+  await prova('i nodi chiusi restano una riga sola', async () => {
+    await pagina.waitForSelector(".nodo[data-aperto='no']");
+    const alto = await pagina.evaluate(() => {
+      const nodo = document.querySelector(".nodo[data-aperto='no'] .carta");
+      return nodo === null ? 999 : nodo.getBoundingClientRect().height;
+    });
+    if (alto > 110) throw new Error(`nodo chiuso alto ${Math.round(alto)}px`);
   });
 
   await prova('un pasto si spunta', async () => {
@@ -109,7 +116,20 @@ async function prova(nome, lavoro) {
     if ((await scelte.count()) > 1) await scelte.nth(1).click();
   });
 
+  await prova("l'allenamento sta nella sera, dopo la cena", async () => {
+    const ordine = await pagina.evaluate(() =>
+      [...document.querySelectorAll('.filo > .nodo')].map((nodo) => nodo.getAttribute('data-tipo')),
+    );
+    const cibo = ordine.lastIndexOf('cibo');
+    const moto = ordine.indexOf('allenamento');
+    if (moto !== cibo + 1) throw new Error(`ordine sbagliato: ${ordine.join(', ')}`);
+  });
+
   await prova('il basket si segna', async () => {
+    const nodo = pagina.locator('.nodo[data-tipo="allenamento"]');
+    if ((await nodo.getAttribute('data-aperto')) === 'no') {
+      await nodo.locator('.nodo__apri').click();
+    }
     const basket = pagina.locator('label', { hasText: 'Ho fatto basket' }).first();
     await basket.click();
   });
@@ -173,6 +193,17 @@ async function prova(nome, lavoro) {
     await pagina.waitForSelector('.voce__nome');
   });
 
+  await prova('il bilancio del giorno sta nella settimana', async () => {
+    await pagina.goto(`${base}#/settimana`);
+    await pagina.waitForSelector('.giorni .giorno');
+    const chiuso = pagina.locator(".giorno[data-oggi='no'] .giorno__testa").first();
+    await chiuso.click();
+    await pagina.waitForSelector('.bilancio__kcal');
+    const testo = await pagina.locator('.bilancio__kcal').first().innerText();
+    if (!/\d+ di \d+ kcal/.test(testo)) throw new Error(`bilancio illeggibile: ${testo}`);
+    if ((await pagina.locator('.bilancio .macro').first().count()) !== 1) throw new Error('mancano le barre dei macro');
+  });
+
   await prova('la settimana elenca cosa preparare in anticipo', async () => {
     await pagina.goto(`${base}#/settimana`);
     await pagina.waitForSelector('.gruppo__testa h2');
@@ -189,6 +220,19 @@ async function prova(nome, lavoro) {
     const dopo = await pagina.locator('text=/Fabbisogno \\d+ kcal/').innerText();
     if (prima === dopo) throw new Error(`il fabbisogno non è cambiato: ${prima}`);
     await scatta('impostazioni-profilo');
+  });
+
+  await prova('il video di un esercizio si guarda dentro l’app', async () => {
+    await pagina.goto(`${base}#/allenamento/animal`);
+    await pagina.waitForSelector('.esercizio');
+    const bottone = pagina.locator('.esercizio .video button').first();
+    if ((await bottone.count()) === 0) throw new Error('nessun bottone video nella scheda');
+    await bottone.click();
+    const sorgente = await pagina.locator('.esercizio .video__cornice iframe').first().getAttribute('src');
+    if (!String(sorgente).startsWith('https://www.youtube.com/embed/')) {
+      throw new Error(`il video non è incorporato: ${sorgente}`);
+    }
+    await bottone.click();
   });
 
   await prova('le schede di allenamento si elencano', async () => {

@@ -33,6 +33,17 @@ export function pastoDiAdesso(ora: number): Pasto {
   return dentro?.pasto ?? 'colazione';
 }
 
+/**
+ * La sera: la fascia in cui, oltre alla cena, sta l'allenamento. In home
+ * i due nodi si accendono insieme, perché è un'unica parte della giornata.
+ */
+export const SERA = { da: 18, a: 24 } as const;
+
+/** Vero se siamo nella sera. */
+export function eSera(ora: number): boolean {
+  return ora >= SERA.da && ora < SERA.a;
+}
+
 /** La fascia di un pasto, per scriverla accanto al nome ("8-11"). */
 export function fasciaDi(pasto: Pasto): Fascia | undefined {
   return FASCE.find((fascia) => fascia.pasto === pasto);

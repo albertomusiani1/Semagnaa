@@ -31,8 +31,8 @@ saranno apribili, si correggono in due file soli:
 ## 3. Da correggere insieme, quando la provi
 
 - **Nomi degli esercizi di mobilità e animal movement**: adesso sono
-  segnaposto (*Mobilità 1*, *Movimento 1*). Apri il video dalla scheda e
-  rinominali con la matita, come li chiami tu.
+  segnaposto (*Mobilità 1*, *Movimento 1*). Guarda il video dalla scheda (si
+  apre lì dentro) e rinominali con la matita, come li chiami tu.
 - **Tempi, riposi e giri**: li ho messi a occhio. Si cambiano dentro l'app,
   esercizio per esercizio; «Rimetti la scheda com'era» annulla tutto.
 - **Ingredienti per stagione**: il catalogo è una proposta. Tocca a te

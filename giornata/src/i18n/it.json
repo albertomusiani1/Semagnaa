@@ -173,7 +173,7 @@
     "perLato": "per lato",
     "ripetizioni": "{n} ripetizioni",
     "video": "Video",
-    "videoAiuto": "Si apre su YouTube, in un’altra scheda.",
+    "videoAiuto": "Il video si apre qui dentro, senza uscire dall’app.",
     "senzaMobilita": "Salta la mobilità",
     "conMobilita": "Con la mobilità",
     "ripristina": "Rimetti la scheda com’era",
@@ -188,7 +188,8 @@
     "videoCampo": "Link al video",
     "notaCampo": "Nota",
     "aTempo": "A tempo",
-    "aRipetizioni": "A ripetizioni"
+    "aRipetizioni": "A ripetizioni",
+    "chiudiVideo": "Chiudi il video"
   },
   "impegni": {
     "classico": "Allenamento classico",
