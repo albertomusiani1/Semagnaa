@@ -36,6 +36,18 @@
   --sera-1: #9b8cf2;
   --sera-2: #5a4fd6;
 
+  /* Le tre famiglie della giornata: cibo, movimento, testa. Servono a
+     distinguere a colpo d'occhio che cosa è ogni nodo del filo. */
+  --cibo-1: #e8a33d;
+  --cibo-2: #b86b14;
+  --cibo-velo: #fdf3e2;
+  --moto-1: #2f9e8f;
+  --moto-2: #15776a;
+  --moto-velo: #e6f4f1;
+  --mente-1: #8b7ff0;
+  --mente-2: #5a4fd6;
+  --mente-velo: #eeebfd;
+
   /* Colore del momento corrente: lo imposta l'app su <html>. */
   --momento-1: var(--giorno-1);
   --momento-2: var(--giorno-2);
@@ -79,6 +91,10 @@ html:not([data-tema='chiaro']) {
     --inchiostro: #f2f4f7;
     --inchiostro-tenue: #a9b2bf;
     --inchiostro-inverso: #14161a;
+
+    --cibo-velo: #2a2114;
+    --moto-velo: #122725;
+    --mente-velo: #1e1b33;
     --fatto: #5fcb95;
     --allarme: #ff9a90;
     --ombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 60%);
@@ -305,9 +321,185 @@ textarea {
   color: #fff;
 }
 
+/* --- Le tre famiglie: cibo, movimento, testa ----------------------------- */
+
+.nodo[data-tipo] .nodo__punto {
+  background: var(--velo);
+  border-color: var(--tinta-1);
+  color: var(--tinta-2);
+}
+
+.nodo[data-tipo] .carta,
+.nodo[data-tipo]  /* --- Bilancio: calorie e macronutrienti --------------------------------- */
+
+.bilancio {
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-left: 3px solid var(--cibo-1);
+  border-radius: var(--raggio);
+  box-shadow: var(--ombra);
+  padding: var(--s3) var(--s4);
+  margin-bottom: var(--s4);
+}
+
+.bilancio__testa {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.bilancio__kcal {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.bilancio__macro {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+
+.macro__riga {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--testo-s);
+}
+
+.macro__barra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--carta-2);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.macro__barra div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--inchiostro-tenue);
+}
+
+.macro[data-stato='ok'] .macro__barra div,
+.bilancio__kcal[data-stato='ok'] {
+  background: var(--fatto);
+}
+
+.bilancio__kcal[data-stato='ok'] {
+  background: none;
+  color: var(--fatto);
+}
+
+.macro[data-stato='sopra'] .macro__barra div {
+  background: var(--allarme);
+}
+
+.bilancio__kcal[data-stato='sopra'] {
+  color: var(--allarme);
+}
+
+/* I valori sotto il nome del piatto, e il bollino del meal prep. */
+.valori {
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.bollino {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--s2);
+  padding: 1px var(--s2);
+  border-radius: 999px;
+  font-size: var(--testo-xs);
+  background: color-mix(in srgb, var(--cibo-1) 18%, transparent);
+  color: var(--cibo-2);
+  white-space: nowrap;
+}
+
+/* --- Le mini-sezioni dei pensieri, dentro la home ----------------------- */
+
+.mini-pensieri {
+  list-style: none;
+  margin: var(--s3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+
+.mini {
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  padding: 0 var(--s3);
+  background: var(--carta);
+}
+
+.mini[data-aperto='si'] {
+  border-color: color-mix(in srgb, var(--mente-1) 55%, var(--bordo));
+}
+
+.mini__nome {
+  font-weight: 600;
+}
+
+.mini__corpo {
+  padding-bottom: var(--s2);
+}
+
+.mini__corpo .riga-voce:first-child {
+  border-top: 1px solid var(--bordo);
+}
+
+/* La fascia oraria accanto al nome del pasto. */
+.nodo__fascia {
+  margin-left: var(--s2);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.pensiero {
+  border-left: 3px solid var(--tinta-1);
+}
+
+.nodo[data-tipo] .nodo__etichetta {
+  color: var(--tinta-2);
+}
+
+.nodo[data-tipo] .interruttore input,
+.nodo[data-tipo] .riga-voce input {
+  accent-color: var(--tinta-2);
+}
+
+.nodo[data-tipo='cibo'] {
+  --tinta-1: var(--cibo-1);
+  --tinta-2: var(--cibo-2);
+  --velo: var(--cibo-velo);
+}
+
+.nodo[data-tipo='allenamento'] {
+  --tinta-1: var(--moto-1);
+  --tinta-2: var(--moto-2);
+  --velo: var(--moto-velo);
+}
+
+.nodo[data-tipo='pensiero'] {
+  --tinta-1: var(--mente-1);
+  --tinta-2: var(--mente-2);
+  --velo: var(--mente-velo);
+}
+
+/* Il pasto di adesso: aperto, acceso e con il velo della sua famiglia. */
+.nodo[data-ora='adesso'] .carta {
+  background: var(--velo, var(--superficie));
+  border-color: var(--tinta-1, var(--bordo));
+}
+
 .nodo[data-ora='adesso'] .nodo__punto {
-  border-color: var(--momento-2);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--momento-2) 18%, transparent);
+  border-color: var(--tinta-2, var(--momento-2));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tinta-1, var(--momento-2)) 25%, transparent);
 }
 
 .carta {

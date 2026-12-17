@@ -18,7 +18,17 @@ Quando vuoi:
 Finché non succede, l'app vive qui dentro, in `giornata/`, e si guarda
 dall'anteprima o in locale (`npm run dev`).
 
-## 2. Da correggere insieme, quando la provi
+## 2. Fonti nutrizionali bloccate — serve te
+
+I quattro link che mi hai dato (EFSA, CREA, BBC Food, Altroconsumo) non sono
+raggiungibili da questa sessione: la rete dell'ambiente permette solo una
+lista di host, e la richiesta di aggiungerli è stata respinta. Calorie,
+macronutrienti, valori dei piatti e calendario di frutta e verdura vengono
+quindi da conoscenza generale (vedi `docs/alimentazione.md`). Quando i siti
+saranno apribili, si correggono in due file soli:
+`src/dominio/nutrizione.ts` e `src/dominio/piatti-valori.ts`.
+
+## 3. Da correggere insieme, quando la provi
 
 - **Nomi degli esercizi di mobilità e animal movement**: adesso sono
   segnaposto (*Mobilità 1*, *Movimento 1*). Apri il video dalla scheda e

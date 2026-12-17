@@ -25,6 +25,7 @@ import {
 } from '../stato/negozio.ts';
 import { ingredienteAttivo, ingredientiAttivi, piattoDisponibile } from '../dominio/menu.ts';
 import { normalizza, pulisci } from '../dominio/testo.ts';
+import { kcalDa } from '../dominio/nutrizione.ts';
 import { FAMIGLIE, PASTI, RUOLI, STAGIONI } from '../dominio/tipi.ts';
 import type { Famiglia, Pasto, Ruolo, Stagione } from '../dominio/tipi.ts';
 
@@ -41,6 +42,7 @@ export function Cucina() {
   // I gruppi stanno chiusi: centoventinove ingredienti aperti sono un muro.
   const [gruppoAperto, setGruppoAperto] = useState<Ruolo | null>(null);
   const [pastoAperto, setPastoAperto] = useState<Pasto | null>('cena');
+  const [soloAnticipo, setSoloAnticipo] = useState(false);
 
   const spenti = dati.ingredientiSpenti.value;
   const attivi = ingredientiAttivi(ingredienti.value, stagione, spenti);
@@ -195,9 +197,21 @@ export function Cucina() {
               </button>
             </div>
 
+            <label class="interruttore">
+              <input
+                type="checkbox"
+                checked={soloAnticipo}
+                onChange={(e) => setSoloAnticipo((e.target as HTMLInputElement).checked)}
+              />
+              <span>{T.nutrizione.soloAnticipo}</span>
+            </label>
+
             {PASTI.map((pasto) => {
               const delPasto = piatti.value.filter(
-                (piatto) => piatto.pasti.includes(pasto) && piattoDisponibile(piatto, attivi),
+                (piatto) =>
+                  piatto.pasti.includes(pasto) &&
+                  piattoDisponibile(piatto, attivi) &&
+                  (!soloAnticipo || piatto.anticipo === true),
               );
               if (delPasto.length === 0) return null;
               return (
@@ -224,7 +238,16 @@ export function Cucina() {
                             <p class="voce__sotto">
                               {T.famiglie[piatto.famiglia]}
                               {piatto.personale === true ? ` · ${T.ingredienti.personale}` : ''}
+                              {piatto.anticipo === true && (
+                                <span class="bollino">{T.nutrizione.anticipoBreve}</span>
+                              )}
                             </p>
+                            {piatto.valori !== undefined && (
+                              <p class="valori">
+                                {interpola(T.nutrizione.kcal, { n: kcalDa(piatto.valori) })} · P{' '}
+                                {piatto.valori.proteine} · C {piatto.valori.carboidrati} · G {piatto.valori.grassi}
+                              </p>
+                            )}
                           </div>
                           <button
                             class="btn btn--vuoto"
@@ -347,6 +370,8 @@ function ModuloPiatto({
     pasti: readonly Pasto[];
     famiglia: Famiglia;
     ingredienti: readonly string[];
+    valori?: { proteine: number; carboidrati: number; grassi: number };
+    anticipo?: boolean;
     personale: true;
   }) => void;
 }) {
@@ -354,6 +379,10 @@ function ModuloPiatto({
   const [pasti, setPasti] = useState<readonly Pasto[]>(['cena']);
   const [famiglia, setFamiglia] = useState<Famiglia>('vegetale');
   const [scelti, setScelti] = useState<readonly string[]>([]);
+  const [proteine, setProteine] = useState(0);
+  const [carboidrati, setCarboidrati] = useState(0);
+  const [grassi, setGrassi] = useState(0);
+  const [anticipo, setAnticipo] = useState(false);
   const ordinati = [...ingredienti.value].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
 
   return (
@@ -408,20 +437,62 @@ function ModuloPiatto({
         <span class="campo__aiuto">{T.cucina.sottotitolo}</span>
       </label>
 
+      <p class="campo__nome">{T.piatti.valori}</p>
+      <div class="riga">
+        <label class="campo">
+          <span class="campo__nome">{T.nutrizione.proteine}</span>
+          <input
+            type="number"
+            min={0}
+            max={200}
+            value={proteine}
+            onInput={(e) => setProteine(Number((e.target as HTMLInputElement).value))}
+          />
+        </label>
+        <label class="campo">
+          <span class="campo__nome">{T.nutrizione.carboidrati}</span>
+          <input
+            type="number"
+            min={0}
+            max={300}
+            value={carboidrati}
+            onInput={(e) => setCarboidrati(Number((e.target as HTMLInputElement).value))}
+          />
+        </label>
+        <label class="campo">
+          <span class="campo__nome">{T.nutrizione.grassi}</span>
+          <input
+            type="number"
+            min={0}
+            max={150}
+            value={grassi}
+            onInput={(e) => setGrassi(Number((e.target as HTMLInputElement).value))}
+          />
+        </label>
+      </div>
+
+      <label class="interruttore">
+        <input type="checkbox" checked={anticipo} onChange={(e) => setAnticipo((e.target as HTMLInputElement).checked)} />
+        <span>{T.piatti.anticipo}</span>
+      </label>
+
       <button
         class="btn btn--grande btn--pieno"
         type="button"
         disabled={pulisci(nome) === ''}
-        onClick={() =>
+        onClick={() => {
+          const misurato = proteine + carboidrati + grassi > 0;
           onSalva({
             id: nuovoId('piatto'),
             nome: pulisci(nome),
             pasti: pasti.length > 0 ? pasti : ['cena'],
             famiglia,
             ingredienti: scelti,
+            ...(misurato ? { valori: { proteine, carboidrati, grassi } } : {}),
+            ...(anticipo ? { anticipo: true } : {}),
             personale: true,
-          })
-        }
+          });
+        }}
       >
         {T.stati.salva}
       </button>

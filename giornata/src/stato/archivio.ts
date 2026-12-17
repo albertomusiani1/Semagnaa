@@ -19,6 +19,7 @@ import type {
   Stagione,
 } from '../dominio/tipi.ts';
 import type { Piano } from '../dominio/allenamenti.ts';
+import type { Profilo } from '../dominio/nutrizione.ts';
 import type { Spegnimenti } from '../dominio/menu.ts';
 import { archivioLocale } from './archivio-locale.ts';
 
@@ -44,6 +45,8 @@ export interface Dati {
   progetti: readonly Progetto[];
   /** Quale giro del pensiero del giorno si sta guardando, e di che giorno. */
   pensiero: { data: string; giro: number };
+  /** Peso, altezza, età e attività: da qui escono calorie e macronutrienti. */
+  profilo: Profilo;
 }
 
 export type Chiave = keyof Dati;

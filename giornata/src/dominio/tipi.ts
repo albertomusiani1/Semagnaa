@@ -45,6 +45,17 @@ export interface Ingrediente {
   personale?: boolean;
 }
 
+/**
+ * Valori di una porzione tipica, in grammi. Le calorie non si scrivono:
+ * si calcolano dai macronutrienti (4/4/9), così non possono essere in
+ * disaccordo con loro.
+ */
+export interface Valori {
+  proteine: number;
+  carboidrati: number;
+  grassi: number;
+}
+
 export interface Piatto {
   id: string;
   nome: string;
@@ -55,6 +66,10 @@ export interface Piatto {
   famiglia: Famiglia;
   /** Nota breve: "con pane", "sostituisci con quello che hai". */
   nota?: string;
+  /** Valori di una porzione tipica: servono solo come ordine di grandezza. */
+  valori?: Valori;
+  /** Vero se si può cucinare prima e tenere in frigo (meal prep). */
+  anticipo?: boolean;
   personale?: boolean;
 }
 

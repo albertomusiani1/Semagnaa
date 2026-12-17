@@ -4,6 +4,7 @@ import { copertura, generaMenu, ingredienteAttivo, ingredientiAttivi, piattoDisp
 import { INGREDIENTI_SEED } from './ingredienti-seed.ts';
 import { PIATTI_SEED, PIATTI_PER_ID } from './piatti-seed.ts';
 import { GIORNI, PASTI, STAGIONI } from './tipi.ts';
+import { PROFILO_PREDEFINITO, kcalDa, obiettivi, obiettiviPasti } from './nutrizione.ts';
 import type { Famiglia, Ingrediente, Piatto, Stagione } from './tipi.ts';
 
 const zucca: Ingrediente = { id: 'zucca', nome: 'Zucca', ruolo: 'verdura', stagioni: ['autunno', 'inverno'] };
@@ -151,4 +152,25 @@ test('senza piatti disponibili il menù resta vuoto invece di inventare', () => 
   const menu = generaMenu([], INGREDIENTI_SEED, 'estate', 1);
   assert.equal(menu.giorni.length, GIORNI.length);
   assert.equal(menu.giorni.every((g) => g.voci.length === 0), true);
+});
+
+test('con gli obiettivi calorici le giornate si avvicinano al fabbisogno', () => {
+  const giorno = obiettivi(PROFILO_PREDEFINITO);
+  const perPasto = obiettiviPasti(giorno, PASTI);
+  const kcal = Object.fromEntries(PASTI.map((p) => [p, perPasto[p].kcal]));
+
+  const totali = (opzioni: Parameters<typeof generaMenu>[4]) =>
+    generaMenu(PIATTI_SEED, INGREDIENTI_SEED, 'inverno', 42, opzioni).giorni.map((g) =>
+      g.voci.reduce((somma, voce) => {
+        const valori = PIATTI_PER_ID.get(voce.piattoId)?.valori;
+        return somma + (valori === undefined ? 0 : kcalDa(valori));
+      }, 0),
+    );
+
+  const senza = totali({});
+  const con = totali({ obiettiviKcal: kcal });
+  const media = (n: readonly number[]) => n.reduce((a, b) => a + b, 0) / n.length;
+  // Non arriva al bersaglio (le porzioni non le decide l'app) ma ci va più vicino.
+  assert.ok(media(con) > media(senza), `${media(con)} non supera ${media(senza)}`);
+  for (const totale of con) assert.ok(totale > 1800, `giornata da ${totale} kcal`);
 });

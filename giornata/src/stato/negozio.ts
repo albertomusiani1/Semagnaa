@@ -17,6 +17,14 @@ import { ALLENAMENTI_SEED } from '../dominio/allenamenti-seed.ts';
 import { PIANO_PREDEFINITO, commutaSessione as commuta, pianoDiStagione } from '../dominio/allenamenti.ts';
 import { generaMenu, semeNuovo, vociDelGiorno } from '../dominio/menu.ts';
 import { dataISO, giornoDi, stagioneDi } from '../dominio/calendario.ts';
+import {
+  PROFILO_PREDEFINITO,
+  obiettiviPasti,
+  obiettivi as obiettiviDa,
+  senzaValori,
+  valoriDi,
+} from '../dominio/nutrizione.ts';
+import type { Obiettivi } from '../dominio/nutrizione.ts';
 import { PASTI } from '../dominio/tipi.ts';
 import type {
   Allenamento,
@@ -49,6 +57,7 @@ const PREDEFINITI: Dati = {
   allenamenti: {},
   progetti: [],
   pensiero: { data: '', giro: 0 },
+  profilo: PROFILO_PREDEFINITO,
 };
 
 type Segnali = { [C in Chiave]: Signal<Dati[C]> };
@@ -67,6 +76,14 @@ export const erroreSalvataggio = signal<string | null>(null);
 
 /** La data di oggi: cambia se l'app resta aperta oltre la mezzanotte. */
 export const oggi = signal(dataISO());
+
+/** L'ora corrente: la home apre da sola il pasto della fascia in cui siamo. */
+export const ora = signal(new Date().getHours());
+
+export function aggiornaOra(): void {
+  const adesso = new Date().getHours();
+  if (adesso !== ora.value) ora.value = adesso;
+}
 
 export function aggiornaOggi(): void {
   const adesso = dataISO();
@@ -143,6 +160,27 @@ export const giornataDiOggi = computed(() => {
   }));
 });
 
+/** Calorie e macronutrienti del giorno, dal profilo. */
+export const obiettiviDelGiorno = computed(() => obiettiviDa(dati.profilo.value));
+
+/** Gli obiettivi pasto per pasto, già divisi fra i soli pasti accesi. */
+export const obiettiviDeiPasti = computed(() =>
+  obiettiviPasti(obiettiviDelGiorno.value, dati.pastiAttivi.value),
+);
+
+/** Solo le calorie degli obiettivi: è quello che serve al generatore. */
+function kcalDeiPasti(obiettivi: Record<Pasto, Obiettivi>): Partial<Record<Pasto, number>> {
+  const fuori: Partial<Record<Pasto, number>> = {};
+  for (const pasto of PASTI) fuori[pasto] = obiettivi[pasto].kcal;
+  return fuori;
+}
+
+/** Quanto c'è nel piatto oggi, sommando i piatti scelti. */
+export const valoriDiOggi = computed(() => {
+  const scelti = giornataDiOggi.value.map((riga) => piattiPerId.value.get(riga.scelto));
+  return { valori: valoriDi(scelti), senza: senzaValori(scelti) };
+});
+
 /* --- Azioni: dieta -------------------------------------------------------- */
 
 export async function generaPerStagione(quale: Stagione, seme?: number): Promise<void> {
@@ -155,6 +193,7 @@ export async function generaPerStagione(quale: Stagione, seme?: number): Promise
       pasti: dati.pastiAttivi.value,
       piattiEsclusi: dati.piattiEsclusi.value,
       adesso: oggi.value,
+      obiettiviKcal: kcalDeiPasti(obiettiviDeiPasti.value),
     },
     dati.ingredientiSpenti.value,
   );
@@ -335,6 +374,10 @@ export async function impostaTema(tema: Dati['tema']): Promise<void> {
 export function applicaTema(tema: Dati['tema']): void {
   if (tema === 'auto') delete document.documentElement.dataset['tema'];
   else document.documentElement.dataset['tema'] = tema;
+}
+
+export async function impostaProfilo(profilo: Dati['profilo']): Promise<void> {
+  await salva('profilo', profilo);
 }
 
 export async function impostaStagione(quale: Dati['stagione']): Promise<void> {

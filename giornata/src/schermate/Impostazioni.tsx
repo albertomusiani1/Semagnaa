@@ -14,6 +14,8 @@ import { indirizzo } from '../rotte.ts';
 import {
   azzeraTutto,
   dati,
+  impostaProfilo,
+  obiettiviDelGiorno,
   generaPerStagione,
   impostaPastiAttivi,
   impostaStagione,
@@ -22,6 +24,8 @@ import {
   ripristina,
 } from '../stato/negozio.ts';
 import { PASTI, STAGIONI } from '../dominio/tipi.ts';
+import { ATTIVITA, fabbisogno, metabolismoBasale } from '../dominio/nutrizione.ts';
+import type { Attivita, Sesso } from '../dominio/nutrizione.ts';
 import type { Pasto } from '../dominio/tipi.ts';
 import type { Dati } from '../stato/archivio.ts';
 
@@ -30,7 +34,23 @@ const SPEGNIBILI: readonly Pasto[] = ['spuntino', 'merenda'];
 
 const VERSIONE = __VERSIONE__;
 
+/** Legge un numero da un campo, tenendo il vecchio valore se è vuoto o fuori scala. */
+function numero(evento: Event, precedente: number, minimo: number, massimo: number): number {
+  const letto = Number((evento.target as HTMLInputElement).value);
+  if (!Number.isFinite(letto) || letto < minimo || letto > massimo) return precedente;
+  return letto;
+}
+
+const NOME_ATTIVITA: Record<Attivita, () => string> = {
+  bassa: () => T.nutrizione.attivitaBassa,
+  media: () => T.nutrizione.attivitaMedia,
+  alta: () => T.nutrizione.attivitaAlta,
+  'molto-alta': () => T.nutrizione.attivitaMoltoAlta,
+};
+
 export function Impostazioni() {
+  const profilo = dati.profilo.value;
+  const meta = obiettiviDelGiorno.value;
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const [confermaAzzera, setConfermaAzzera] = useState(false);
   const attivi = dati.pastiAttivi.value;
@@ -135,6 +155,120 @@ export function Impostazioni() {
         >
           {T.impostazioni.rigeneraMenu}
         </button>
+
+        <h2 class="titolo-sezione">{T.nutrizione.profilo}</h2>
+        <p class="micro">{T.nutrizione.profiloAiuto}</p>
+
+        <label class="campo">
+          <span class="campo__nome">{T.nutrizione.sesso}</span>
+          <select
+            value={profilo.sesso}
+            onChange={(e) =>
+              void impostaProfilo({ ...profilo, sesso: (e.target as HTMLSelectElement).value as Sesso })
+            }
+          >
+            <option value="uomo">{T.nutrizione.uomo}</option>
+            <option value="donna">{T.nutrizione.donna}</option>
+          </select>
+        </label>
+
+        <div class="riga">
+          <label class="campo">
+            <span class="campo__nome">{T.nutrizione.eta}</span>
+            <input
+              type="number"
+              min={14}
+              max={100}
+              value={profilo.eta}
+              onInput={(e) => void impostaProfilo({ ...profilo, eta: numero(e, profilo.eta, 14, 100) })}
+            />
+          </label>
+          <label class="campo">
+            <span class="campo__nome">{T.nutrizione.peso}</span>
+            <input
+              type="number"
+              min={35}
+              max={200}
+              value={profilo.peso}
+              onInput={(e) => void impostaProfilo({ ...profilo, peso: numero(e, profilo.peso, 35, 200) })}
+            />
+          </label>
+          <label class="campo">
+            <span class="campo__nome">{T.nutrizione.altezza}</span>
+            <input
+              type="number"
+              min={130}
+              max={220}
+              value={profilo.altezza}
+              onInput={(e) => void impostaProfilo({ ...profilo, altezza: numero(e, profilo.altezza, 130, 220) })}
+            />
+          </label>
+        </div>
+
+        <label class="campo">
+          <span class="campo__nome">{T.nutrizione.attivita}</span>
+          <select
+            value={profilo.attivita}
+            onChange={(e) =>
+              void impostaProfilo({ ...profilo, attivita: (e.target as HTMLSelectElement).value as Attivita })
+            }
+          >
+            {ATTIVITA.map((livello) => (
+              <option value={livello} key={livello}>
+                {NOME_ATTIVITA[livello]()}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div class="riga">
+          <label class="campo">
+            <span class="campo__nome">{T.nutrizione.proteinePerKg}</span>
+            <input
+              type="number"
+              min={0.8}
+              max={2.5}
+              step={0.1}
+              value={profilo.proteinePerKg}
+              onInput={(e) =>
+                void impostaProfilo({ ...profilo, proteinePerKg: numero(e, profilo.proteinePerKg, 0.8, 2.5) })
+              }
+            />
+            <span class="campo__aiuto">{T.nutrizione.proteinePerKgAiuto}</span>
+          </label>
+          <label class="campo">
+            <span class="campo__nome">{T.nutrizione.quotaGrassi}</span>
+            <input
+              type="number"
+              min={20}
+              max={40}
+              step={1}
+              value={Math.round(profilo.quotaGrassi * 100)}
+              onInput={(e) =>
+                void impostaProfilo({
+                  ...profilo,
+                  quotaGrassi: numero(e, profilo.quotaGrassi * 100, 20, 40) / 100,
+                })
+              }
+            />
+            <span class="campo__aiuto">{T.nutrizione.quotaGrassiAiuto}</span>
+          </label>
+        </div>
+
+        <ul class="voci">
+          <li class="voce">
+            <p class="voce__sotto">{interpola(T.nutrizione.basale, { n: metabolismoBasale(profilo) })}</p>
+          </li>
+          <li class="voce">
+            <p class="voce__nome">{interpola(T.nutrizione.fabbisogno, { n: fabbisogno(profilo) })}</p>
+            <p class="voce__sotto">
+              {T.nutrizione.proteine} {meta.proteine} g · {T.nutrizione.carboidrati} {meta.carboidrati} g ·{' '}
+              {T.nutrizione.grassi} {meta.grassi} g · {T.nutrizione.fibra} {meta.fibra} g
+            </p>
+          </li>
+        </ul>
+        <p class="micro">{T.nutrizione.comeSiCalcola}</p>
+        <p class="micro">{T.nutrizione.fonti}</p>
 
         <h2 class="titolo-sezione">{T.impostazioni.dati}</h2>
         <button class="btn btn--grande" type="button" onClick={esporta}>

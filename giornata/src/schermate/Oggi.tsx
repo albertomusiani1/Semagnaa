@@ -21,27 +21,26 @@ import {
   giornataDiOggi,
   giroPensiero,
   giornoOggi,
+  obiettiviDeiPasti,
+  obiettiviDelGiorno,
   oggi,
+  ora as oraCorrente,
   piano,
   piattiPerId,
   scegliPiatto,
+  valoriDiOggi,
   stagione,
 } from '../stato/negozio.ts';
 import { dataLunga } from '../dominio/calendario.ts';
+import { fasciaDi, pastoDiAdesso } from '../dominio/orari.ts';
 import { eTipoAllenamento } from '../dominio/allenamenti.ts';
-import { pensieroDelGiorno, voceDelGiorno } from '../dominio/progetti.ts';
+import { candidatiPensiero, pensieroDelGiorno, voceDelGiorno } from '../dominio/progetti.ts';
+import { MiniPensiero } from '../componenti/MiniPensiero.tsx';
+import { Bilancio } from '../componenti/Bilancio.tsx';
+import { kcalDa } from '../dominio/nutrizione.ts';
 import type { Pasto } from '../dominio/tipi.ts';
 
 const FORMATO = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-
-/** Il pasto che tocca adesso, guardando l'orologio. */
-function pastoDiAdesso(ora: number): Pasto {
-  if (ora < 10) return 'colazione';
-  if (ora < 12) return 'spuntino';
-  if (ora < 15) return 'pranzo';
-  if (ora < 18) return 'merenda';
-  return 'cena';
-}
 
 export function Oggi() {
   // In cucina i menù vengono scartati apposta: si rifanno qui, senza chiedere.
@@ -49,11 +48,21 @@ export function Oggi() {
     void assicuraMenu();
   }, [stagione.value, dati.menu.value[stagione.value] === undefined]);
 
-  const [aperto, setAperto] = useState<Pasto | null>(null);
-  const ora = new Date().getHours();
+  const ora = oraCorrente.value;
+  const adesso = pastoDiAdesso(ora);
+
+  // Il pasto della fascia in cui siamo si apre da solo, e si riapre quando
+  // l'ora cambia; resta comunque richiudibile a mano.
+  const [aperto, setAperto] = useState<Pasto | null>(adesso);
+  const [fasciaVista, setFasciaVista] = useState<Pasto>(adesso);
+  if (fasciaVista !== adesso) {
+    setFasciaVista(adesso);
+    setAperto(adesso);
+  }
+
+  const [pensieriAperti, setPensieriAperti] = useState(false);
   const voci = giornataDiOggi.value;
   const piatti = piattiPerId.value;
-  const adesso = pastoDiAdesso(ora);
   const fatti = voci.filter((voce) => voce.fatto).length;
 
   const impegno = piano.value[giornoOggi.value];
@@ -62,6 +71,7 @@ export function Oggi() {
   const fattoOggi = (quale: string): boolean =>
     sessioni.some((s) => s.data === oggi.value && s.impegno === quale);
 
+  const apribili = candidatiPensiero(dati.progetti.value);
   const progetto = pensieroDelGiorno(dati.progetti.value, oggi.value, giroPensiero.value);
   const voce = progetto === undefined ? undefined : voceDelGiorno(progetto, oggi.value, giroPensiero.value);
 
@@ -71,15 +81,28 @@ export function Oggi() {
         titolo={dataLunga(oggi.value, FORMATO)}
         momento={momentoDi(ora)}
         sotto={`${interpola(T.oggi.stagioneIn, { stagione: T.stagioni[stagione.value].toLowerCase() })} · ${
-          voci.length === 0 ? T.oggi.niente : interpola(T.oggi.pastiFatti, { fatti, totale: voci.length })
+          voci.length === 0
+            ? T.oggi.niente
+            : fatti === 1
+              ? interpola(T.oggi.pastoFatto, { totale: voci.length })
+              : interpola(T.oggi.pastiFatti, { fatti, totale: voci.length })
         }`}
       />
 
       <main class="schermata sale" id="contenuto">
+        {voci.length > 0 && (
+          <Bilancio
+            titolo={T.nutrizione.bilancio}
+            avuto={valoriDiOggi.value.valori}
+            obiettivo={obiettiviDelGiorno.value}
+            senza={valoriDiOggi.value.senza}
+          />
+        )}
+
         {/* Il filo c'è sempre: anche senza menù restano allenamento e pensiero. */}
         <ul class="filo">
           {voci.length === 0 && (
-            <li class="nodo">
+            <li class="nodo" data-tipo="cibo">
               <span class="nodo__punto" aria-hidden="true">
                 <Icona nome="forchetta" dimensione={13} />
               </span>
@@ -98,10 +121,12 @@ export function Oggi() {
           {voci.map((riga) => {
             const piatto = piatti.get(riga.scelto);
             const altri = [riga.piattoId, ...riga.alternative].filter((id) => id !== riga.scelto);
+            const fascia = fasciaDi(riga.pasto);
             return (
               <li
                 class="nodo"
                 key={riga.pasto}
+                data-tipo="cibo"
                 data-fatto={riga.fatto ? 'si' : 'no'}
                 data-ora={riga.pasto === adesso ? 'adesso' : undefined}
               >
@@ -117,10 +142,27 @@ export function Oggi() {
                       aria-expanded={aperto === riga.pasto}
                     >
                       <span>
-                        <span class="nodo__etichetta">{T.pasti[riga.pasto]}</span>
+                        <span class="nodo__etichetta">
+                          {T.pasti[riga.pasto]}
+                          {fascia !== undefined && (
+                            <span class="nodo__fascia">
+                              {interpola(T.oggi.fascia, { da: fascia.da, a: fascia.a })}
+                            </span>
+                          )}
+                        </span>
                         <span class="nodo__titolo" style="display:block">
                           {piatto?.nome ?? riga.scelto}
                         </span>
+                        {piatto?.valori !== undefined && (
+                          <span class="valori" style="display:block">
+                            {interpola(T.nutrizione.kcal, { n: kcalDa(piatto.valori) })} · P{' '}
+                            {piatto.valori.proteine} · C {piatto.valori.carboidrati} · G{' '}
+                            {piatto.valori.grassi}
+                            {piatto.anticipo === true && (
+                              <span class="bollino">{T.nutrizione.anticipoBreve}</span>
+                            )}
+                          </span>
+                        )}
                         {piatto?.nota !== undefined && <span class="nodo__nota">{piatto.nota}</span>}
                       </span>
                     </button>
@@ -134,6 +176,14 @@ export function Oggi() {
                       <Icona nome={riga.fatto ? 'spunta' : 'cerchio'} dimensione={24} />
                     </button>
                   </div>
+
+                  {aperto === riga.pasto && (
+                    <p class="micro" style="margin:var(--s2) 0 0">
+                      {interpola(T.nutrizione.obiettivoPasto, {
+                        kcal: obiettiviDeiPasti.value[riga.pasto].kcal,
+                      })}
+                    </p>
+                  )}
 
                   {aperto === riga.pasto && (
                     <div class="scelte">
@@ -152,7 +202,17 @@ export function Oggi() {
                               setAperto(null);
                             }}
                           >
-                            {piatti.get(id)?.nome ?? id}
+                            <span>{piatti.get(id)?.nome ?? id}</span>
+                            {(() => {
+                              const altro = piatti.get(id);
+                              if (altro?.valori === undefined) return null;
+                              return (
+                                <span class="valori">
+                                  {interpola(T.nutrizione.kcal, { n: kcalDa(altro.valori) })}
+                                  {altro.anticipo === true ? ` · ${T.nutrizione.anticipoBreve}` : ''}
+                                </span>
+                              );
+                            })()}
                           </button>
                         ))
                       )}
@@ -164,7 +224,11 @@ export function Oggi() {
           })}
 
           {/* L'allenamento sta nel filo, al suo posto: nel tardo pomeriggio. */}
-          <li class="nodo" data-fatto={impegno !== 'riposo' && fattoOggi(impegno) ? 'si' : 'no'}>
+          <li
+            class="nodo"
+            data-tipo="allenamento"
+            data-fatto={impegno !== 'riposo' && fattoOggi(impegno) ? 'si' : 'no'}
+          >
             <span class="nodo__punto" aria-hidden="true">
               <Icona nome="manubrio" dimensione={13} />
             </span>
@@ -195,7 +259,7 @@ export function Oggi() {
                   </label>
                 </>
               ) : (
-                <p class="nodo__nota">{T.oggi.riposoAiuto}</p>
+                <p class="nodo__nota">{impegno === 'basket' ? T.oggi.basketOggi : T.oggi.riposoAiuto}</p>
               )}
 
               {/* La spunta del basket c'è sempre: la partita capita quando capita. */}
@@ -210,37 +274,68 @@ export function Oggi() {
             </div>
           </li>
 
-          <li class="nodo">
+          {/* A cosa pensare: una sezione sola, che si apre sulle sue
+              mini-sezioni. Chiusa mostra quello pescato per oggi. */}
+          <li class="nodo" data-tipo="pensiero">
             <span class="nodo__punto" aria-hidden="true">
               <Icona nome="pensieri" dimensione={13} />
             </span>
-            {progetto === undefined ? (
-              <div class="carta">
-                <p class="nodo__etichetta">{T.oggi.pensiero}</p>
-                <p class="nodo__titolo">{T.oggi.nessunPensiero}</p>
-                <p class="nodo__nota">{T.oggi.nessunPensieroAiuto}</p>
-                <div class="bottoni" style="margin-top:var(--s3)">
-                  <a class="btn btn--vuoto" href={indirizzo('pensieri')}>
-                    {T.pensieri.aggiungi}
-                  </a>
-                </div>
+            <div class="carta">
+              <div class="nodo__testa">
+                <button
+                  class="nodo__apri"
+                  type="button"
+                  aria-expanded={pensieriAperti}
+                  onClick={() => setPensieriAperti(!pensieriAperti)}
+                >
+                  <span>
+                    <span class="nodo__etichetta">{T.oggi.pensiero}</span>
+                    <span class="nodo__titolo" style="display:block">
+                      {progetto?.titolo ?? T.oggi.nessunPensiero}
+                    </span>
+                    <span class="nodo__nota">
+                      {progetto === undefined
+                        ? T.oggi.nessunPensieroAiuto
+                        : (voce?.testo ?? progetto.periodo ?? '')}
+                    </span>
+                  </span>
+                </button>
               </div>
-            ) : (
-              <div class="pensiero">
-                <p class="nodo__etichetta">{T.oggi.pensiero}</p>
-                <p class="pensiero__titolo">{progetto.titolo}</p>
-                <p class="tenue piccolo">{voce?.testo ?? progetto.periodo ?? ''}</p>
-                <div class="bottoni">
-                  <a class="btn btn--vuoto" href={`${indirizzo('pensieri')}/${progetto.id}`}>
-                    {T.oggi.apri}
-                  </a>
+
+              <div class="bottoni" style="margin-top:var(--s3)">
+                {apribili.length > 0 && (
+                  <button class="btn btn--vuoto" type="button" onClick={() => setPensieriAperti(!pensieriAperti)}>
+                    {T.oggi.tuttiPensieri}
+                    <span class="micro">
+                      {apribili.length === 1
+                        ? T.oggi.unPensiero
+                        : interpola(T.oggi.quantiPensieri, { n: apribili.length })}
+                    </span>
+                  </button>
+                )}
+                {progetto !== undefined && (
                   <button class="btn btn--vuoto" type="button" onClick={() => void cambiaPensiero()}>
                     <Icona nome="dadi" dimensione={16} />
                     {T.oggi.altroPensiero}
                   </button>
-                </div>
+                )}
+                <a class="btn btn--vuoto" href={indirizzo('pensieri')}>
+                  {progetto === undefined ? T.pensieri.aggiungi : T.stati.modifica}
+                </a>
               </div>
-            )}
+
+              {pensieriAperti && apribili.length > 0 && (
+                <ul class="mini-pensieri">
+                  {apribili.map((suo) => (
+                    <MiniPensiero
+                      progetto={suo}
+                      key={suo.id}
+                      apertoDiPartenza={suo.id === progetto?.id}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
           </li>
         </ul>
       </main>

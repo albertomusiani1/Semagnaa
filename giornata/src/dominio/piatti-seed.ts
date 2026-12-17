@@ -10,6 +10,7 @@
  * tre volte di fila e alterna legumi, carne, uova e latticini.
  */
 import type { Famiglia, Pasto, Piatto } from './tipi.ts';
+import { ANTICIPO, VALORI } from './piatti-valori.ts';
 
 const COLAZIONE: readonly Pasto[] = ['colazione'];
 const SPUNTINO: readonly Pasto[] = ['spuntino'];
@@ -19,6 +20,12 @@ const PRANZO: readonly Pasto[] = ['pranzo'];
 const CENA: readonly Pasto[] = ['cena'];
 const PRANZO_CENA: readonly Pasto[] = ['pranzo', 'cena'];
 
+/**
+ * Un piatto del catalogo. I valori della porzione e il «si prepara in
+ * anticipo» non si scrivono qui riga per riga: si prendono da
+ * `piatti-valori.ts`, così i numeri stanno in un posto solo e questa lista
+ * resta leggibile.
+ */
 function p(
   id: string,
   nome: string,
@@ -27,7 +34,14 @@ function p(
   ingredienti: readonly string[],
   nota?: string,
 ): Piatto {
-  return nota === undefined ? { id, nome, pasti, famiglia, ingredienti } : { id, nome, pasti, famiglia, ingredienti, nota };
+  const piatto: Piatto = { id, nome, pasti, famiglia, ingredienti };
+  if (nota !== undefined) piatto.nota = nota;
+  const valori = VALORI[id];
+  if (valori !== undefined) {
+    piatto.valori = { proteine: valori[0], carboidrati: valori[1], grassi: valori[2] };
+  }
+  if (ANTICIPO.has(id)) piatto.anticipo = true;
+  return piatto;
 }
 
 export const PIATTI_SEED: readonly Piatto[] = [
@@ -137,6 +151,30 @@ export const PIATTI_SEED: readonly Piatto[] = [
   p('melanzane-forno', 'Melanzane al forno con feta', CENA, 'latticino', ['melanzane', 'feta', 'olio-evo']),
   p('cavolo-nero-ceci', 'Cavolo nero e ceci', CENA, 'vegetale', ['cavolo-nero', 'ceci', 'aglio']),
   p('seitan-padella', 'Seitan in padella con cipolle', CENA, 'vegetale', ['seitan', 'cipolla', 'salsa-soia']),
+
+  /* --- Varianti da preparare in anticipo (meal prep) ----------------------- */
+  p('overnight-oats', 'Overnight oats con frutta', COLAZIONE, 'dolce', ['avena', 'yogurt', 'frutti-di-bosco'], 'Si prepara la sera prima: avena a bagno in frigo.'),
+  p('pancake-avena', 'Pancake di avena e banana', COLAZIONE, 'uova', ['avena', 'banane', 'uova'], 'Si cuociono prima e si scaldano in padella.'),
+  p('budino-semi', 'Budino di semi, yogurt e frutta', SPUNTINI, 'latticino', ['yogurt', 'semi-girasole', 'frutti-di-bosco'], 'In frigo almeno due ore.'),
+  p('barrette-avena', 'Barrette di avena e frutta secca', SPUNTINI, 'dolce', ['avena', 'mandorle', 'miele'], 'Una teglia dura tutta la settimana.'),
+  p('pasta-forno-verdure', 'Pasta al forno con verdure', PRANZO, 'vegetale', ['pasta', 'passata', 'zucchine', 'parmigiano'], 'Una teglia, tre pranzi.'),
+  p('chili-fagioli', 'Chili di fagioli e mais', PRANZO_CENA, 'vegetale', ['fagioli', 'mais', 'passata', 'peperoncino'], 'Il giorno dopo è più buono.'),
+  p('curry-ceci', 'Curry di ceci e spinaci', PRANZO_CENA, 'vegetale', ['ceci', 'spinaci', 'passata', 'curry'], 'Con riso o pane.'),
+  p('riso-pollo-curry', 'Riso con pollo al curry', PRANZO, 'carne', ['riso', 'pollo', 'curry', 'carote']),
+  p('insalata-farro-verdure', 'Insalata di farro con verdure', PRANZO, 'vegetale', ['farro', 'pomodorini', 'olive', 'olio-evo'], 'Si porta via fredda.'),
+  p('bowl-fagioli-avocado', 'Bowl di riso, fagioli e avocado', PRANZO, 'vegetale', ['riso', 'fagioli', 'avocado', 'mais']),
+  p('zuppa-piselli', 'Zuppa di piselli e patate', PRANZO_CENA, 'vegetale', ['piselli', 'patate', 'cipolla', 'brodo']),
+  p('muffin-frittata', 'Muffin di frittata con verdure', PRANZO_CENA, 'uova', ['uova', 'spinaci', 'parmigiano'], 'Sei in una teglia da muffin: durano tre giorni.'),
+  p('tortilla-patate', 'Tortilla di patate e cipolle', PRANZO_CENA, 'uova', ['uova', 'patate', 'cipolla']),
+  p('polpette-lenticchie', 'Polpette di lenticchie al forno', PRANZO_CENA, 'vegetale', ['lenticchie', 'pane', 'carote', 'prezzemolo']),
+  p('pasta-salmone-zucchine', 'Pasta con salmone e zucchine', PRANZO, 'pesce', ['pasta', 'salmone-affumicato', 'zucchine']),
+  p('polpette-tacchino', 'Polpette di tacchino al forno', CENA, 'carne', ['tacchino', 'pane', 'passata']),
+  p('pesce-pomodorini-olive', 'Pesce bianco con pomodorini e olive', CENA, 'pesce', ['pesce-bianco', 'pomodorini', 'olive']),
+  p('dahl-lenticchie', 'Dahl di lenticchie rosse', CENA, 'vegetale', ['lenticchie', 'curry', 'cipolla', 'riso']),
+  p('pollo-forno-verdure', 'Pollo al forno con verdure', CENA, 'carne', ['pollo', 'patate', 'carote', 'rosmarino'], 'Cuocine il doppio: avanza per il pranzo.'),
+  p('teglia-verdure-feta', 'Teglia di verdure e feta', CENA, 'latticino', ['peperoni', 'zucchine', 'feta', 'olio-evo']),
+  p('zuppa-ceci-rosmarino', 'Zuppa di ceci e rosmarino', CENA, 'vegetale', ['ceci', 'rosmarino', 'pane', 'brodo']),
+  p('insalata-pollo-avocado', 'Insalata di pollo e avocado', CENA, 'carne', ['insalata', 'pollo', 'avocado', 'pomodorini']),
 ];
 
 export const PIATTI_PER_ID: ReadonlyMap<string, Piatto> = new Map(PIATTI_SEED.map((piatto) => [piatto.id, piatto]));

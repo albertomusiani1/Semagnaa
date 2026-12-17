@@ -8,11 +8,12 @@ import './stile/global.css';
 import { registraServiceWorker } from './aggiornamento.ts';
 import { momentoDi } from './componenti/Fascia.tsx';
 import { ascoltaRotte } from './rotte.ts';
-import { aggiornaOggi, applicaTema, carica, dati } from './stato/negozio.ts';
+import { aggiornaOggi, aggiornaOra, applicaTema, carica, dati } from './stato/negozio.ts';
 
 /** Il colore dell'app segue l'ora: mattina arancio, giorno blu, sera viola. */
 function applicaMomento(): void {
   document.documentElement.dataset['momento'] = momentoDi(new Date().getHours());
+  aggiornaOra();
 }
 
 async function avvia(): Promise<void> {

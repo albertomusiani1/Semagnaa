@@ -23,6 +23,7 @@ import type {
   VoceMenu,
 } from './tipi.ts';
 import { generatore, semeDa } from './casuale.ts';
+import { kcalDa } from './nutrizione.ts';
 
 /** Quante alternative si tengono pronte per ogni pasto. */
 export const ALTERNATIVE = 4;
@@ -110,6 +111,7 @@ function punteggio(
   pasto: Pasto,
   stato: Stato,
   casuale: () => number,
+  obiettivoKcal?: number,
 ): number {
   const ultimo = stato.ultimoUso.get(piatto.id);
   const distanza = ultimo === undefined ? 99 : slot - ultimo;
@@ -119,7 +121,14 @@ function punteggio(
   const tetto = TETTI[piatto.famiglia];
   const principale = PRINCIPALI.includes(pasto);
   const penaleFamiglia = principale ? usi * 3 + (usi >= tetto ? 40 : 0) : 0;
-  return penaleRipetizione + penaleFamiglia + casuale() * 4;
+  // Se il pasto ha un obiettivo calorico, i piatti che ci vanno vicino
+  // partono avvantaggiati: cento calorie di scarto pesano come otto punti,
+  // abbastanza per spostare la scelta ma non per azzerare la varietà.
+  const penaleKcal =
+    obiettivoKcal === undefined || piatto.valori === undefined
+      ? 0
+      : Math.abs(kcalDa(piatto.valori) - obiettivoKcal) / 12;
+  return penaleRipetizione + penaleFamiglia + penaleKcal + casuale() * 4;
 }
 
 function scegli(
@@ -128,9 +137,13 @@ function scegli(
   pasto: Pasto,
   stato: Stato,
   casuale: () => number,
+  obiettivoKcal?: number,
 ): Piatto[] {
   return [...candidati]
-    .map((piatto) => ({ piatto, voto: punteggio(piatto, slot, pasto, stato, casuale) }))
+    .map((piatto) => ({
+      piatto,
+      voto: punteggio(piatto, slot, pasto, stato, casuale, obiettivoKcal),
+    }))
     .sort((a, b) => a.voto - b.voto || a.piatto.nome.localeCompare(b.piatto.nome, 'it'))
     .map((v) => v.piatto);
 }
@@ -144,6 +157,11 @@ export interface OpzioniMenu {
   piattiEsclusi?: readonly string[];
   /** Data di generazione, per lo storico. */
   adesso?: string;
+  /**
+   * Calorie da centrare per pasto: a parità di varietà si preferisce il
+   * piatto che ci va più vicino. Senza obiettivi il menù resta come prima.
+   */
+  obiettiviKcal?: Readonly<Partial<Record<Pasto, number>>>;
 }
 
 /**
@@ -186,7 +204,14 @@ export function generaMenu(
       const mai = principale ? candidati.filter((c) => !stato.principaliUsati.has(c.id)) : candidati;
       const base = mai.length > 0 ? mai : candidati;
       const preferiti = principale ? base.filter((c) => !oggi.has(c.famiglia)) : base;
-      const ordinati = scegli(preferiti.length > 0 ? preferiti : base, slot, pasto, stato, casuale);
+      const ordinati = scegli(
+        preferiti.length > 0 ? preferiti : base,
+        slot,
+        pasto,
+        stato,
+        casuale,
+        opzioni.obiettiviKcal?.[pasto],
+      );
       const scelto = ordinati[0];
       if (scelto === undefined) continue;
 

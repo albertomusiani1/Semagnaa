@@ -24,10 +24,11 @@ import {
   stagione,
 } from '../stato/negozio.ts';
 import { vociDelGiorno } from '../dominio/menu.ts';
+import { kcalDa } from '../dominio/nutrizione.ts';
 import { dataLunga, giornoDi, ultimiGiorni } from '../dominio/calendario.ts';
 import { eTipoAllenamento } from '../dominio/allenamenti.ts';
 import { GIORNI, IMPEGNI } from '../dominio/tipi.ts';
-import type { Giorno } from '../dominio/tipi.ts';
+import type { Giorno, Piatto } from '../dominio/tipi.ts';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
 
@@ -55,6 +56,22 @@ export function Settimana() {
     return schede.find((scheda) => scheda.id === impegno)?.nome ?? T.impegni[impegno];
   };
 
+  // I piatti della settimana che si cucinano prima, con i giorni in cui tornano.
+  const daPreparare: { piatto: Piatto; giorni: Giorno[] }[] = [];
+  if (menu !== undefined) {
+    const indice = new Map<string, { piatto: Piatto; giorni: Giorno[] }>();
+    for (const giorno of GIORNI) {
+      for (const voce of vociDelGiorno(menu, giorno)) {
+        const piatto = piatti.get(voce.piattoId);
+        if (piatto?.anticipo !== true) continue;
+        const gia = indice.get(piatto.id);
+        if (gia === undefined) indice.set(piatto.id, { piatto, giorni: [giorno] });
+        else gia.giorni.push(giorno);
+      }
+    }
+    daPreparare.push(...indice.values());
+  }
+
   return (
     <>
       <Fascia
@@ -80,6 +97,30 @@ export function Settimana() {
             {T.settimana.cucina}
           </a>
         </div>
+
+        {/* Il meal prep della settimana: cosa conviene cucinare prima. */}
+        {menu !== undefined && (
+          <section class="gruppo">
+            <div class="gruppo__testa">
+              <h2>{T.nutrizione.daPreparare}</h2>
+              <span class="micro">{daPreparare.length}</span>
+            </div>
+            {daPreparare.length === 0 ? (
+              <p class="micro">{T.nutrizione.daPrepararePochi}</p>
+            ) : (
+              <ul class="voci">
+                {daPreparare.map(({ piatto, giorni }) => (
+                  <li class="voce" key={piatto.id}>
+                    <div class="voce__testo">
+                      <p class="voce__nome">{piatto.nome}</p>
+                      <p class="voce__sotto">{giorni.map((g) => T.giorni[g]).join(', ')}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         <ul class="giorni">
           {GIORNI.map((giorno) => {
@@ -118,6 +159,16 @@ export function Settimana() {
                           <span class="pasto-riga__nome">{T.pasti[voce.pasto]}</span>
                           <span class="pasto-riga__piatto">
                             <span style="font-weight:500">{piatti.get(voce.piattoId)?.nome ?? voce.piattoId}</span>
+                            {(() => {
+                              const piatto = piatti.get(voce.piattoId);
+                              if (piatto?.valori === undefined) return null;
+                              return (
+                                <span class="valori" style="display:block">
+                                  {interpola(T.nutrizione.kcal, { n: kcalDa(piatto.valori) })}
+                                  {piatto.anticipo === true ? ` · ${T.nutrizione.anticipoBreve}` : ''}
+                                </span>
+                              );
+                            })()}
                             {voce.alternative.length > 0 && (
                               <span class="voce__sotto" style="display:block">
                                 {T.settimana.alternative}:{' '}

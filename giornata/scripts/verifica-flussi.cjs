@@ -66,14 +66,43 @@ async function prova(nome, lavoro) {
     await scatta('oggi');
   });
 
+  await prova('il bilancio del giorno mostra calorie e macronutrienti', async () => {
+    await pagina.waitForSelector('.bilancio__kcal');
+    const testo = await pagina.locator('.bilancio__kcal').innerText();
+    if (!/\d+ di \d+ kcal/.test(testo)) throw new Error(`bilancio illeggibile: ${testo}`);
+    if ((await pagina.locator('.bilancio .macro').count()) !== 3) throw new Error('mancano le barre dei macro');
+  });
+
+  await prova('i piatti mostrano i valori della porzione', async () => {
+    await pagina.waitForSelector('.nodo[data-tipo="cibo"] .valori');
+  });
+
   await prova('un pasto si spunta', async () => {
     const spunta = pagina.locator('.nodo__spunta').first();
     await spunta.click();
     await pagina.waitForSelector(".nodo[data-fatto='si']");
   });
 
+  await prova("il pasto della fascia di adesso è già aperto", async () => {
+    await pagina.waitForSelector(".nodo[data-ora='adesso'] .scelte");
+  });
+
+  await prova('i nodi hanno colori diversi per tipo', async () => {
+    for (const tipo of ['cibo', 'allenamento', 'pensiero']) {
+      await pagina.waitForSelector(`.nodo[data-tipo='${tipo}']`);
+    }
+    const tinte = await pagina.evaluate(() =>
+      ['cibo', 'allenamento', 'pensiero'].map((tipo) => {
+        const nodo = document.querySelector(`.nodo[data-tipo='${tipo}']`);
+        return nodo === null ? '' : getComputedStyle(nodo).getPropertyValue('--tinta-1').trim();
+      }),
+    );
+    if (new Set(tinte).size !== 3) throw new Error(`tinte non distinte: ${tinte.join(', ')}`);
+  });
+
   await prova('le alternative si aprono e si scelgono', async () => {
-    const apri = pagina.locator('.nodo__apri').first();
+    // Il pasto di adesso è già aperto: ne apro un altro, altrimenti lo chiudo.
+    const apri = pagina.locator('.nodo[data-tipo="cibo"]:not([data-ora="adesso"]) .nodo__apri').last();
     await apri.click();
     await pagina.waitForSelector('.scelte button');
     const scelte = pagina.locator('.scelte button');
@@ -99,12 +128,13 @@ async function prova(nome, lavoro) {
   });
 
   await prova('un giorno si apre e mostra i pasti', async () => {
-    await pagina.locator('.giorno__testa').first().click();
-    await pagina.waitForSelector('.pasto-riga');
+    // Il giorno di oggi parte già aperto: per provare l'apertura ne apro un altro.
+    await pagina.locator(".giorno[data-oggi='no'] .giorno__testa").first().click();
+    await pagina.waitForSelector(".giorno[data-oggi='no'] .giorno__corpo .pasto-riga");
   });
 
   await prova("l'impegno di un giorno si cambia", async () => {
-    await pagina.locator('.giorno__corpo .bottoni button').first().click();
+    await pagina.locator(".giorno[data-oggi='no'] .giorno__corpo .bottoni button").first().click();
     await pagina.waitForSelector('.pannello__foglio');
     await pagina.locator('.pannello__foglio button', { hasText: 'HIIT' }).first().click();
     await pagina.waitForSelector('.pannello__foglio', { state: 'detached' });
@@ -141,6 +171,24 @@ async function prova(nome, lavoro) {
   await prova('i piatti si elencano', async () => {
     await pagina.locator('button', { hasText: 'Piatti' }).first().click();
     await pagina.waitForSelector('.voce__nome');
+  });
+
+  await prova('la settimana elenca cosa preparare in anticipo', async () => {
+    await pagina.goto(`${base}#/settimana`);
+    await pagina.waitForSelector('.gruppo__testa h2');
+    const titoli = await pagina.locator('.gruppo__testa h2').allInnerTexts();
+    if (!titoli.some((t) => t.includes('anticipo'))) throw new Error('manca la sezione del meal prep');
+  });
+
+  await prova('il profilo cambia gli obiettivi', async () => {
+    await pagina.goto(`${base}#/impostazioni`);
+    await pagina.waitForSelector('input[type="number"]');
+    const prima = await pagina.locator('text=/Fabbisogno \\d+ kcal/').innerText();
+    await pagina.locator('input[type="number"]').nth(1).fill('95');
+    await pagina.waitForTimeout(400);
+    const dopo = await pagina.locator('text=/Fabbisogno \\d+ kcal/').innerText();
+    if (prima === dopo) throw new Error(`il fabbisogno non è cambiato: ${prima}`);
+    await scatta('impostazioni-profilo');
   });
 
   await prova('le schede di allenamento si elencano', async () => {
@@ -189,7 +237,17 @@ async function prova(nome, lavoro) {
 
   await prova('il pensiero esce nella home', async () => {
     await pagina.goto(`${base}#/oggi`);
-    await pagina.waitForSelector('.pensiero__titolo');
+    await pagina.waitForSelector('text=Dove andare a marzo');
+  });
+
+  await prova('la sezione pensieri si espande sulle sue mini-sezioni', async () => {
+    await pagina.locator('.nodo[data-tipo="pensiero"] .nodo__apri').first().click();
+    await pagina.waitForSelector('.mini-pensieri .mini');
+    await scatta('oggi-pensieri');
+  });
+
+  await prova('una mini-sezione mostra le sue righe', async () => {
+    await pagina.waitForSelector('.mini[data-aperto="si"] .riga-voce');
   });
 
   await prova('una riga si spunta', async () => {
