@@ -405,10 +405,8 @@ textarea {
   color: var(--tinta-2);
 }
 
-/* La carta porta a sinistra il colore della sua famiglia. */
-.nodo[data-tipo] .carta {
-  border-left: 3px solid var(--tinta-1);
-}
+/* Il colore della famiglia lo porta il pallino sulla linea del giorno e
+   l'etichetta: la carta resta pulita, senza la striscia a sinistra. */
 
 /* --- Bilancio: anello delle calorie e barre dei macro -------------------- */
 
