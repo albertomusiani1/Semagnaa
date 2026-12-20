@@ -48,30 +48,6 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io
         run: npm run build
 
-      # Giornata è un'app a sé dentro la cartella `giornata/`: si costruisce
-      # da sola e finisce sotto /giornata/ del sito. Usa indirizzi relativi,
-      # quindi non le serve sapere dove sta.
-      - name: Giornata — dipendenze
-        working-directory: giornata
-        run: npm ci
-
-      - name: Giornata — controlli
-        working-directory: giornata
-        run: |
-          npm run controlla
-          npm test
-          npm run verifica:stato
-
-      - name: Giornata — build
-        working-directory: giornata
-        run: |
-          npm run build
-          npm run verifica:dipendenze
-          npm run verifica:pagine
-
-      - name: Giornata dentro il sito
-        run: cp -r giornata/dist dist/giornata
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
