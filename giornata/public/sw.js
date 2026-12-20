@@ -43,6 +43,28 @@ self.addEventListener('fetch', (evento) => {
   const indirizzo = new URL(richiesta.url);
   if (indirizzo.origin !== location.origin) return;
 
+  // La pagina si chiede prima alla rete: i file hanno l'hash nel nome, ma
+  // l'indice no, e servendolo dalla cache l'app restava indietro di una
+  // versione finché non si accettava l'avviso. Offline si ricade sulla
+  // copia salvata, che è il motivo per cui sta lì.
+  if (richiesta.mode === 'navigate') {
+    evento.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE);
+        try {
+          const risposta = await fetch(richiesta);
+          if (risposta.ok) void cache.put('./', risposta.clone());
+          return risposta;
+        } catch (errore) {
+          const salvata = await cache.match('./', { ignoreSearch: true });
+          if (salvata) return salvata;
+          throw errore;
+        }
+      })(),
+    );
+    return;
+  }
+
   evento.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
@@ -54,11 +76,6 @@ self.addEventListener('fetch', (evento) => {
         if (risposta.ok && risposta.type === 'basic') void cache.put(richiesta, risposta.clone());
         return risposta;
       } catch (errore) {
-        // Navigazione offline: l'app è una pagina sola, basta l'index.
-        if (richiesta.mode === 'navigate') {
-          const index = await cache.match('./', { ignoreSearch: true });
-          if (index) return index;
-        }
         throw errore;
       }
     })(),

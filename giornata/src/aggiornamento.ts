@@ -18,6 +18,13 @@ export function registraServiceWorker(): void {
       .register(new URL('sw.js', location.href).href, { scope: './' })
       .then((registrazione) => {
         if (registrazione.waiting !== null) segnala(registrazione.waiting);
+        // Il browser controlla il worker di rado: glielo chiediamo noi
+        // all'avvio e ogni volta che si torna sull'app, se no una versione
+        // nuova può restare invisibile per giorni.
+        void registrazione.update();
+        addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') void registrazione.update();
+        });
         registrazione.addEventListener('updatefound', () => {
           const nuovo = registrazione.installing;
           if (nuovo === null) return;
