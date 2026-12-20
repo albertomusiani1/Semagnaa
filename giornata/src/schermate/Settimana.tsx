@@ -18,6 +18,8 @@ import {
   generaPerStagione,
   giornoOggi,
   impostaImpegno,
+  chiaveMenu,
+  lunediDiOggi,
   menuDi,
   obiettiviDelGiorno,
   piano,
@@ -27,18 +29,63 @@ import {
 import { vociDelGiorno } from '../dominio/menu.ts';
 import { kcalDa, senzaValori, valoriDi } from '../dominio/nutrizione.ts';
 import { Bilancio } from '../componenti/Bilancio.tsx';
-import { dataLunga, giornoDi, ultimiGiorni } from '../dominio/calendario.ts';
+import { dataLunga, giornoDi, spostaGiorni, ultimiGiorni } from '../dominio/calendario.ts';
+import { listaPiatti } from '../dominio/lista-piatti.ts';
 import { eTipoAllenamento } from '../dominio/allenamenti.ts';
 import { GIORNI, IMPEGNI } from '../dominio/tipi.ts';
-import type { Giorno, Piatto } from '../dominio/tipi.ts';
+import type { Giorno, MenuStagionale, Piatto } from '../dominio/tipi.ts';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
+const FORMATO_GIORNO = new Intl.DateTimeFormat('it-IT', { day: 'numeric' });
+
+/** «Questa settimana», «Settimana prossima», o quante ne mancano. */
+function nomeSettimana(salto: number): string {
+  if (salto === 0) return T.settimana.questa;
+  if (salto === 1) return T.settimana.prossima;
+  if (salto === -1) return T.settimana.scorsa;
+  return T.settimana.titolo;
+}
+
+/**
+ * La lista dei piatti della settimana come file di testo: i ripetuti una
+ * volta sola, con il «×2». Dove si può si passa dalla condivisione del
+ * telefono, se no si scarica.
+ */
+function scaricaLista(
+  menu: MenuStagionale,
+  catalogo: ReadonlyMap<string, Piatto>,
+  lunedi: string,
+): void {
+  const righe = listaPiatti(menu, catalogo).map(
+    ({ piatto, quante }) => `- ${piatto.nome}${quante > 1 ? ` ×${quante}` : ''}`,
+  );
+  const testo = `${T.settimana.listaTitolo} (${lunedi})\n\n${righe.join('\n')}\n`;
+  if (typeof navigator.share === 'function') {
+    void navigator.share({ title: T.settimana.listaTitolo, text: testo }).catch(() => salvaFile(testo, lunedi));
+    return;
+  }
+  salvaFile(testo, lunedi);
+}
+
+function salvaFile(testo: string, lunedi: string): void {
+  const indirizzoFile = URL.createObjectURL(new Blob([testo], { type: 'text/plain' }));
+  const collegamento = document.createElement('a');
+  collegamento.href = indirizzoFile;
+  collegamento.download = `piatti-${lunedi}.txt`;
+  collegamento.click();
+  URL.revokeObjectURL(indirizzoFile);
+}
 
 export function Settimana({ giorno: dallaRotta = '' }: { giorno?: string }) {
-  // Dopo un giro in cucina i menù sono scartati: si rifanno aprendo la settimana.
+  // Di quante settimane siamo avanti o indietro rispetto a questa.
+  const [salto, setSalto] = useState(0);
+  const lunedi = spostaGiorni(lunediDiOggi.value, salto * 7);
+
+  // Dopo un giro in cucina i menù sono scartati: si rifanno aprendo la
+  // settimana. Vale anche per una settimana che non è ancora stata vista.
   useEffect(() => {
-    void assicuraMenu();
-  }, [stagione.value, dati.menu.value[stagione.value] === undefined]);
+    void assicuraMenu(lunedi);
+  }, [stagione.value, lunedi, dati.menu.value[chiaveMenu(stagione.value, lunedi)] === undefined]);
 
   const oggi = giornoOggi.value;
   // Il giorno scelto nella striscia in cima arriva dall'indirizzo
@@ -52,7 +99,7 @@ export function Settimana({ giorno: dallaRotta = '' }: { giorno?: string }) {
   }
   const [daCambiare, setDaCambiare] = useState<Giorno | null>(null);
 
-  const menu = menuDi(stagione.value);
+  const menu = menuDi(stagione.value, lunedi);
   const piatti = piattiPerId.value;
   const schede = allenamenti.value;
   const settimana = piano.value;
@@ -85,21 +132,37 @@ export function Settimana({ giorno: dallaRotta = '' }: { giorno?: string }) {
   return (
     <>
       <Fascia
-        giorni={{ oggi, scelto: aperto }}
-        titolo={T.settimana.titolo}
-        sotto={
-          menu === undefined
-            ? T.settimana.nessunMenu
-            : interpola(T.settimana.generatoIl, {
-                stagione: T.stagioni[stagione.value].toLowerCase(),
-                data: dataLunga(menu.generatoIl, FORMATO_DATA),
-              })
+        giorni={salto === 0 ? { oggi, scelto: aperto } : { scelto: aperto }}
+        titolo={nomeSettimana(salto)}
+        sotto={interpola(T.settimana.intervallo, {
+          da: dataLunga(lunedi, FORMATO_GIORNO),
+          a: dataLunga(spostaGiorni(lunedi, 6), FORMATO_DATA),
+        })}
+        azione={
+          <div class="frecce">
+            <button
+              class="btn btn--vuoto btn--tondo"
+              type="button"
+              aria-label={T.settimana.indietro}
+              onClick={() => setSalto(salto - 1)}
+            >
+              <Icona nome="indietro" dimensione={18} />
+            </button>
+            <button
+              class="btn btn--vuoto btn--tondo"
+              type="button"
+              aria-label={T.settimana.avanti}
+              onClick={() => setSalto(salto + 1)}
+            >
+              <Icona nome="avanti" dimensione={18} />
+            </button>
+          </div>
         }
       />
 
       <main class="schermata sale" id="contenuto">
         <div class="bottoni" style="margin-bottom:var(--s5)">
-          <button class="btn" type="button" onClick={() => void generaPerStagione(stagione.value)}>
+          <button class="btn" type="button" onClick={() => void generaPerStagione(stagione.value, lunedi)}>
             <Icona nome="dadi" dimensione={16} />
             {menu === undefined ? T.settimana.generaOra : T.settimana.rigenera}
           </button>
@@ -107,6 +170,16 @@ export function Settimana({ giorno: dallaRotta = '' }: { giorno?: string }) {
             <Icona nome="forchetta" dimensione={16} />
             {T.settimana.cucina}
           </a>
+          {menu !== undefined && (
+            <button
+              class="btn btn--vuoto"
+              type="button"
+              onClick={() => scaricaLista(menu, piatti, lunedi)}
+            >
+              <Icona nome="lista" dimensione={16} />
+              {T.settimana.listaPiatti}
+            </button>
+          )}
         </div>
 
         {/* Il meal prep della settimana: cosa conviene cucinare prima. */}

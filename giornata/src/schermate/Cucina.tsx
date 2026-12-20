@@ -26,7 +26,6 @@ import {
 } from '../stato/negozio.ts';
 import { ingredienteAttivo, ingredientiAttivi, piattoDisponibile } from '../dominio/menu.ts';
 import { normalizza, pulisci } from '../dominio/testo.ts';
-import { kcalDa } from '../dominio/nutrizione.ts';
 import { FAMIGLIE, PASTI, RUOLI, STAGIONI } from '../dominio/tipi.ts';
 import type { Famiglia, Pasto, Ruolo, Stagione, Valori } from '../dominio/tipi.ts';
 
@@ -243,20 +242,17 @@ export function Cucina() {
                                 <span class="bollino">{T.nutrizione.anticipoBreve}</span>
                               )}
                             </p>
-                            {piatto.valori !== undefined && (
-                              <p class="valori">
-                                {interpola(T.nutrizione.kcal, { n: kcalDa(piatto.valori) })} · P{' '}
-                                {piatto.valori.proteine} · C {piatto.valori.carboidrati} · G {piatto.valori.grassi} · F{' '}
-                                {piatto.valori.fibra}
-                              </p>
-                            )}
                           </div>
+                          {/* Solo l'icona: con il nome per esteso la riga
+                              andava a capo e l'elenco sembrava storto. */}
                           <button
-                            class="btn btn--vuoto"
+                            class="btn btn--vuoto btn--tondo"
                             type="button"
+                            aria-label={`${tolto ? T.piatti.reintegra : T.piatti.escluso}: ${piatto.nome}`}
+                            title={tolto ? T.piatti.reintegra : T.piatti.escluso}
                             onClick={() => void commutaPiattoEscluso(piatto.id)}
                           >
-                            {tolto ? T.piatti.reintegra : T.piatti.escluso}
+                            <Icona nome={tolto ? 'piu' : 'croce'} dimensione={16} />
                           </button>
                           {piatto.personale === true && (
                             <button
@@ -385,7 +381,13 @@ function ModuloPiatto({
   const [carboidrati, setCarboidrati] = useState(0);
   const [grassi, setGrassi] = useState(0);
   const [anticipo, setAnticipo] = useState(false);
+  const [cercaIng, setCercaIng] = useState('');
   const ordinati = [...ingredienti.value].sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+  const perId = new Map(ordinati.map((i) => [i.id, i]));
+  // Al massimo otto risultati: oltre non si legge più, si scorre.
+  const trovati = ordinati
+    .filter((i) => !scelti.includes(i.id) && normalizza(i.nome).includes(normalizza(cercaIng)))
+    .slice(0, 8);
 
   return (
     <Pannello titolo={T.piatti.aggiungi} onChiudi={onChiudi}>
@@ -421,23 +423,85 @@ function ModuloPiatto({
         </select>
       </label>
 
-      <label class="campo">
+      {/* Gli ingredienti si cercano: una lista di centotrenta voci da
+          scorrere e cliccare non si usa su un telefono. */}
+      <div class="campo">
         <span class="campo__nome">{T.piatti.ingredienti}</span>
-        <select
-          multiple
-          size={6}
-          onChange={(e) =>
-            setScelti([...(e.target as HTMLSelectElement).selectedOptions].map((opzione) => opzione.value))
-          }
-        >
-          {ordinati.map((ingrediente) => (
-            <option value={ingrediente.id} key={ingrediente.id}>
-              {ingrediente.nome}
-            </option>
-          ))}
-        </select>
-        <span class="campo__aiuto">{T.cucina.sottotitolo}</span>
-      </label>
+        {scelti.length > 0 && (
+          <ul class="pastiglie">
+            {scelti.map((id) => (
+              <li key={id}>
+                <button
+                  class="pastiglia"
+                  type="button"
+                  aria-label={interpola(T.piatti.togliIngrediente, {
+                    nome: perId.get(id)?.nome ?? id,
+                  })}
+                  onClick={() => setScelti(scelti.filter((altro) => altro !== id))}
+                >
+                  {perId.get(id)?.nome ?? id}
+                  <Icona nome="croce" dimensione={12} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <input
+          type="search"
+          value={cercaIng}
+          placeholder={T.piatti.cercaIngrediente}
+          aria-label={T.piatti.cercaIngrediente}
+          onInput={(e) => setCercaIng((e.target as HTMLInputElement).value)}
+        />
+        {pulisci(cercaIng) !== '' && (
+          <ul class="voci voci--ricerca">
+            {trovati.map((ingrediente) => (
+              <li class="voce" key={ingrediente.id}>
+                <div class="voce__testo">
+                  <p class="voce__nome">{ingrediente.nome}</p>
+                  <p class="voce__sotto">{T.ruoli[ingrediente.ruolo]}</p>
+                </div>
+                <button
+                  class="btn btn--vuoto btn--tondo"
+                  type="button"
+                  aria-label={`${T.stati.aggiungi}: ${ingrediente.nome}`}
+                  onClick={() => {
+                    if (!scelti.includes(ingrediente.id)) setScelti([...scelti, ingrediente.id]);
+                    setCercaIng('');
+                  }}
+                >
+                  <Icona nome="piu" dimensione={16} />
+                </button>
+              </li>
+            ))}
+            {trovati.length === 0 && (
+              <li>
+                <p class="piccolo tenue">{T.piatti.nessunIngrediente}</p>
+                <button
+                  class="btn btn--vuoto"
+                  type="button"
+                  onClick={() => {
+                    const nome = pulisci(cercaIng);
+                    const id = nuovoId('ing');
+                    void salvaIngrediente({
+                      id,
+                      nome: nome.charAt(0).toUpperCase() + nome.slice(1),
+                      ruolo: 'condimento',
+                      stagioni: [...STAGIONI],
+                      personale: true,
+                    });
+                    setScelti([...scelti, id]);
+                    setCercaIng('');
+                  }}
+                >
+                  <Icona nome="piu" dimensione={16} />
+                  {interpola(T.piatti.creaIngrediente, { nome: pulisci(cercaIng) })}
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
 
       <p class="campo__nome">{T.piatti.valori}</p>
       <div class="riga">

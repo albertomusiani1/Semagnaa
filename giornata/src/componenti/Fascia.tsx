@@ -28,7 +28,8 @@ interface Props {
   sotto?: string;
   azione?: ComponentChildren;
   /** La striscia dei giorni: quale è oggi e quale si sta guardando. */
-  giorni?: { oggi: Giorno; scelto?: Giorno };
+  /** `oggi` manca quando si guarda una settimana che non è questa. */
+  giorni?: { oggi?: Giorno; scelto?: Giorno };
 }
 
 export function Fascia({ titolo, momento, sotto, azione, giorni }: Props) {

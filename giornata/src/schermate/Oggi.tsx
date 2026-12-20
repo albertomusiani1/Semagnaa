@@ -21,6 +21,7 @@ import {
   giornataDiOggi,
   giroPensiero,
   giornoOggi,
+  lunediDiOggi,
   oggi,
   ora as oraCorrente,
   piano,
@@ -53,7 +54,7 @@ export function Oggi() {
   // In cucina i menù vengono scartati apposta: si rifanno qui, senza chiedere.
   useEffect(() => {
     void assicuraMenu();
-  }, [stagione.value, dati.menu.value[stagione.value] === undefined]);
+  }, [stagione.value, giornataDiOggi.value.length === 0]);
 
   const ora = oraCorrente.value;
   const adesso = pastoDiAdesso(ora);
@@ -348,7 +349,7 @@ export function Oggi() {
                   <button
                     class="btn"
                     type="button"
-                    onClick={() => void generaPerStagione(stagione.value)}
+                    onClick={() => void generaPerStagione(stagione.value, lunediDiOggi.value)}
                   >
                     {T.settimana.generaOra}
                   </button>

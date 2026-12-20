@@ -23,6 +23,7 @@ import {
   istantanea,
   ripristina,
 } from '../stato/negozio.ts';
+import { eStagione } from '../dominio/calendario.ts';
 import { PASTI, STAGIONI } from '../dominio/tipi.ts';
 import { ATTIVITA, fabbisogno, metabolismoBasale } from '../dominio/nutrizione.ts';
 import type { Attivita, Sesso } from '../dominio/nutrizione.ts';
@@ -147,8 +148,13 @@ export function Impostazioni() {
           class="btn btn--grande"
           type="button"
           onClick={async () => {
-            for (const quale of STAGIONI) {
-              if (dati.menu.value[quale] !== undefined) await generaPerStagione(quale);
+            // Ogni menù tenuto da parte è una settimana a sé: si rifanno
+            // tutti, ognuno con la sua chiave.
+            for (const chiave of Object.keys(dati.menu.value)) {
+              const [quale, lunedi] = chiave.split(':');
+              if (quale !== undefined && lunedi !== undefined && eStagione(quale)) {
+                await generaPerStagione(quale, lunedi);
+              }
             }
             setMessaggio(T.impostazioni.menuRigenerati);
           }}

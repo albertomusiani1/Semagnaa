@@ -17,7 +17,7 @@ import { ALLENAMENTI_SEED } from '../dominio/allenamenti-seed.ts';
 import { PIANO_PREDEFINITO, commutaSessione as commuta, pianoDiStagione } from '../dominio/allenamenti.ts';
 import { generaMenu, semeNuovo, vociDelGiorno } from '../dominio/menu.ts';
 import type { MiraPasto } from '../dominio/menu.ts';
-import { dataISO, giornoDi, stagioneDi } from '../dominio/calendario.ts';
+import { dataISO, giornoDi, lunediDi, stagioneDi } from '../dominio/calendario.ts';
 import {
   PROFILO_PREDEFINITO,
   obiettiviPasti,
@@ -144,14 +144,22 @@ export const piano = computed(() => pianoDiStagione(dati.piano.value, allenament
 
 export const scelteDiOggi = computed(() => dati.scelte.value[oggi.value] ?? { scelti: {}, fatti: [] });
 
-/** Il menù di una stagione, se è già stato generato. */
-export function menuDi(quale: Stagione): MenuStagionale | undefined {
-  return dati.menu.value[quale];
+/** La chiave con cui un menù sta nello storage: stagione più lunedì. */
+export function chiaveMenu(quale: Stagione, lunedi: string): string {
+  return `${quale}:${lunedi}`;
+}
+
+/** Il lunedì della settimana in corso. */
+export const lunediDiOggi = computed(() => lunediDi(oggi.value));
+
+/** Il menù di una settimana, se è già stato generato. */
+export function menuDi(quale: Stagione, lunedi: string): MenuStagionale | undefined {
+  return dati.menu.value[chiaveMenu(quale, lunedi)];
 }
 
 /** Le voci di oggi, con dentro la scelta del giorno se c'è stata. */
 export const giornataDiOggi = computed(() => {
-  const menu = menuDi(stagione.value);
+  const menu = menuDi(stagione.value, lunediDiOggi.value);
   if (menu === undefined) return [];
   const scelte = scelteDiOggi.value;
   return vociDelGiorno(menu, giornoOggi.value).map((voce) => ({
@@ -186,12 +194,18 @@ export const valoriDiOggi = computed(() => {
 
 /* --- Azioni: dieta -------------------------------------------------------- */
 
-export async function generaPerStagione(quale: Stagione, seme?: number): Promise<void> {
+export async function generaPerStagione(
+  quale: Stagione,
+  lunedi: string,
+  seme?: number,
+): Promise<void> {
   const menu = generaMenu(
     piatti.value,
     ingredienti.value,
     quale,
-    seme ?? semeNuovo(quale, oggi.value),
+    // Il seme parte dal lunedì: settimane diverse, menù diversi, e la
+    // stessa settimana rigenerata a mano resta comunque sua.
+    seme ?? semeNuovo(quale, lunedi),
     {
       pasti: dati.pastiAttivi.value,
       piattiEsclusi: dati.piattiEsclusi.value,
@@ -200,12 +214,14 @@ export async function generaPerStagione(quale: Stagione, seme?: number): Promise
     },
     dati.ingredientiSpenti.value,
   );
-  await salva('menu', { ...dati.menu.value, [quale]: menu });
+  await salva('menu', { ...dati.menu.value, [chiaveMenu(quale, lunedi)]: menu });
 }
 
-/** Il menù di questa stagione, generandolo se non c'è ancora. */
-export async function assicuraMenu(): Promise<void> {
-  if (menuDi(stagione.value) === undefined) await generaPerStagione(stagione.value);
+/** Il menù di una settimana, generandolo se non c'è ancora. */
+export async function assicuraMenu(lunedi: string = lunediDiOggi.value): Promise<void> {
+  if (menuDi(stagione.value, lunedi) === undefined) {
+    await generaPerStagione(stagione.value, lunedi);
+  }
 }
 
 /** Dopo aver toccato ingredienti o piatti, i menù salvati non valgono più. */

@@ -1227,6 +1227,19 @@ input[type='radio'] {
   margin: 0;
 }
 
+/* Il nome si prende la riga, il conteggio sta appeso alla freccia: così i
+   numeri di gruppi diversi stanno incolonnati. */
+.gruppo__apri > h2,
+.gruppo__apri > h3 {
+  flex: 1;
+  min-width: 0;
+}
+
+.gruppo__apri > .micro {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
 .gruppo .voci {
   margin-top: var(--s3);
 }
@@ -1235,8 +1248,7 @@ input[type='radio'] {
 .gruppo__apri {
   flex: 1;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--s3);
   min-height: var(--tocco);
   padding: 0;
@@ -1253,12 +1265,16 @@ input[type='radio'] {
   height: 8px;
   border-right: 2px solid var(--inchiostro-tenue);
   border-bottom: 2px solid var(--inchiostro-tenue);
-  transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform var(--tempo);
+  /* Il quadratino girato fa la freccia: con la testata centrata serve uno
+     scarto, se no il segno resta fuori asse. */
+  transform: rotate(45deg);
+  margin-top: -4px;
+  transition: transform var(--tempo), margin var(--tempo);
 }
 
 .gruppo__apri[aria-expanded='true']::after {
-  transform: rotate(225deg) translate(-2px, -2px);
+  transform: rotate(225deg);
+  margin-top: 4px;
 }
 
 .voci {
@@ -1669,6 +1685,49 @@ input[type='radio'] {
 
 .btn--tondo-pericolo {
   color: var(--allarme);
+}
+
+/* Gli ingredienti già scelti, come pastiglie che si tolgono toccandole. */
+.pastiglie {
+  list-style: none;
+  margin: 0 0 var(--s2);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.pastiglia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  border-radius: 999px;
+  border: 1px solid var(--primario);
+  background: var(--primario-velo);
+  color: var(--primario-scuro, var(--primario));
+  font: inherit;
+  font-size: var(--testo-s);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* I risultati della ricerca: una lista corta dentro al modulo. */
+.voci--ricerca {
+  margin-top: var(--s2);
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--bordo);
+  border-radius: 14px;
+  padding: var(--s2);
+  gap: var(--s1);
+}
+
+/* Le due frecce che cambiano settimana, in testata. */
+.frecce {
+  display: flex;
+  gap: var(--s1);
+  flex: 0 0 auto;
 }
 
 .azioni-pensiero {

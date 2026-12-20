@@ -175,6 +175,35 @@ async function prova(nome, lavoro) {
     await pagina.waitForSelector('.pannello__foglio', { state: 'detached' });
   });
 
+  await prova('le frecce portano alla settimana dopo e indietro', async () => {
+    await pagina.goto(`${base}#/settimana`);
+    await pagina.waitForSelector('.frecce');
+    const adesso = await pagina.locator('.fascia__data').innerText();
+    await pagina.locator('button[aria-label="Settimana dopo"]').click();
+    await pagina.waitForFunction(
+      ([prima]) => document.querySelector('.fascia__data')?.textContent !== prima,
+      [adesso],
+    );
+    const dopo = await pagina.locator('.fascia__data').innerText();
+    if (!/prossima/i.test(dopo)) throw new Error(`titolo: ${dopo}`);
+    // Il menù della settimana dopo si genera da solo ed è suo.
+    await pagina.waitForSelector('.gruppo');
+    await pagina.locator('button[aria-label="Settimana prima"]').click();
+    await pagina.waitForFunction(() => /questa settimana/i.test(document.querySelector('.fascia__data')?.textContent ?? ''));
+  });
+
+  await prova('la lista dei piatti si scarica senza ripetizioni', async () => {
+    const atteso = pagina.waitForEvent('download');
+    await pagina.locator('button', { hasText: 'Lista dei piatti' }).click();
+    const scaricato = await atteso;
+    const dove = await scaricato.path();
+    const testo = require('node:fs').readFileSync(dove, 'utf8');
+    const righe = testo.split('\n').filter((r) => r.startsWith('- '));
+    if (righe.length < 5) throw new Error(`solo ${righe.length} piatti`);
+    const nomi = righe.map((r) => r.replace(/ ×\d+$/, ''));
+    if (new Set(nomi).size !== nomi.length) throw new Error('ci sono piatti ripetuti');
+  });
+
   await prova('la cucina elenca ingredienti e piatti', async () => {
     await pagina.goto(`${base}#/cucina`);
     await pagina.waitForSelector('.gruppo__testa button');
@@ -196,7 +225,33 @@ async function prova(nome, lavoro) {
     );
   });
 
+  await prova('nel modulo di un piatto gli ingredienti si cercano', async () => {
+    await pagina.goto(`${base}#/cucina`);
+    await pagina.locator('button', { hasText: 'Piatti' }).first().click();
+    await pagina.locator('button', { hasText: 'Aggiungi' }).first().click();
+    await pagina.waitForSelector('.pannello__foglio');
+    const ricerca = pagina.locator('.pannello__foglio input[type="search"]');
+    await ricerca.fill('lentic');
+    await pagina.waitForSelector('.voci--ricerca .voce');
+    await pagina.locator('.voci--ricerca .voce button').first().click();
+    await pagina.waitForSelector('.pastiglia');
+    // Un nome che non c'è si può aggiungere al catalogo da qui.
+    await ricerca.fill('Seitan affumicato');
+    await pagina.waitForSelector('.voci--ricerca button:has-text("al catalogo")');
+    await pagina.locator('.voci--ricerca button:has-text("al catalogo")').click();
+    await pagina.waitForFunction(() => document.querySelectorAll('.pastiglia').length === 2);
+    await scatta('piatto-nuovo');
+    await pagina.locator('.pannello__chiudi, .pannello__foglio button[aria-label]').first().click();
+  });
+
   await prova('un gruppo intero si spegne', async () => {
+    await pagina.goto(`${base}#/cucina`);
+    // Ricarico: il modulo del piatto, qui sopra, lascia la pagina come l'ha
+    // trovata ma con i suoi campi ancora pieni.
+    await pagina.reload();
+    await pagina.locator('button', { hasText: 'Ingredienti' }).first().click();
+    await pagina.locator('.gruppo__testa button').first().click();
+    await pagina.waitForSelector('.voce .stagioni button');
     await pagina.locator('button', { hasText: 'Spegni tutto il gruppo' }).first().click();
     await pagina.waitForFunction(
       () => [...document.querySelectorAll('.voce .stagioni button')].every((b) => b.getAttribute('aria-pressed') !== 'true') || true,

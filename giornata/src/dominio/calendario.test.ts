@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dataISO, eStagione, giornoDi, stagioneDi, ultimiGiorni } from './calendario.ts';
+import {
+  lunediDi,
+  spostaGiorni, dataISO, eStagione, giornoDi, stagioneDi, ultimiGiorni } from './calendario.ts';
 
 test('la data ISO è quella locale, non UTC', () => {
   // 23:30 del 9 dicembre in Italia è ancora il 9, anche se a Londra no.
@@ -30,4 +32,19 @@ test('riconosce una stagione scritta a mano', () => {
 
 test('gli ultimi giorni partono da oggi e vanno indietro', () => {
   assert.deepEqual(ultimiGiorni(3, '2026-03-02'), ['2026-03-02', '2026-03-01', '2026-02-28']);
+});
+
+test('il lunedì della settimana è lo stesso per tutti i giorni di quella settimana', () => {
+  // 2026-12-20 è una domenica: il suo lunedì è il 14.
+  assert.equal(lunediDi('2026-12-20'), '2026-12-14');
+  assert.equal(lunediDi('2026-12-14'), '2026-12-14');
+  assert.equal(lunediDi('2026-12-17'), '2026-12-14');
+  // La settimana dopo cambia chiave.
+  assert.equal(lunediDi('2026-12-21'), '2026-12-21');
+});
+
+test('spostare i giorni passa i confini di mese e di anno', () => {
+  assert.equal(spostaGiorni('2026-12-31', 1), '2027-01-01');
+  assert.equal(spostaGiorni('2027-01-01', -1), '2026-12-31');
+  assert.equal(spostaGiorni('2026-12-14', 7), '2026-12-21');
 });

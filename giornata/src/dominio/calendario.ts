@@ -42,6 +42,22 @@ export function dataLunga(iso: string, formatta: Intl.DateTimeFormat): string {
   return formatta.format(new Date(anno ?? 1970, (mese ?? 1) - 1, giorno ?? 1));
 }
 
+/** Sposta una data di `quanti` giorni (anche indietro). */
+export function spostaGiorni(iso: string, quanti: number): string {
+  const [anno, mese, giorno] = iso.split('-').map(Number);
+  const data = new Date(anno ?? 1970, (mese ?? 1) - 1, giorno ?? 1);
+  data.setDate(data.getDate() + quanti);
+  return dataISO(data);
+}
+
+/**
+ * Il lunedì della settimana di una data: è la chiave con cui si tiene da
+ * parte il menù di quella settimana.
+ */
+export function lunediDi(iso: string): string {
+  return spostaGiorni(iso, -GIORNI.indexOf(giornoDi(iso)));
+}
+
 /** Gli ultimi `quanti` giorni, dal più recente: serve allo storico. */
 export function ultimiGiorni(quanti: number, da: string): string[] {
   const [anno, mese, giorno] = da.split('-').map(Number);

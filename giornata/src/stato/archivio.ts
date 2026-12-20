@@ -35,7 +35,12 @@ export interface Dati {
   piattiPersonali: readonly Piatto[];
   piattiEsclusi: readonly string[];
   /** Un menù per stagione, quello generato e messo da parte. */
-  menu: Partial<Record<Stagione, MenuStagionale>>;
+  /**
+   * I menù tenuti da parte, uno per settimana: la chiave è
+   * `stagione:lunedì` (`inverno:2026-12-14`), così la settimana prossima ha
+   * il suo e non sovrascrive questa.
+   */
+  menu: Record<string, MenuStagionale>;
   /** Scelte e spunte dei pasti, per data ISO. */
   scelte: Record<string, ScelteGiorno>;
   piano: Piano;
