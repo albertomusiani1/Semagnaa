@@ -311,7 +311,7 @@ async function prova(nome, lavoro) {
     await pagina.locator('.pannello__foglio button', { hasText: 'Salva' }).first().click();
     await pagina.waitForSelector('.scheda-pensiero');
     await pagina.locator('.riga input[type="text"]').first().fill('Guardare i voli');
-    await pagina.locator('.riga button', { hasText: 'Aggiungi' }).first().click();
+    await pagina.locator('.riga--aggiungi button[aria-label="Aggiungi"]').first().click();
     await pagina.waitForSelector('.riga-voce');
     await scatta('pensieri');
   });

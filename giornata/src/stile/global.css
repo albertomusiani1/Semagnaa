@@ -1599,6 +1599,87 @@ input[type='radio'] {
   padding: 0 var(--s4) var(--s4);
 }
 
+/* Il titolo del pensiero è la cosa più grossa della carta: prima pesava
+   come il testo intorno e non si vedeva. */
+.scheda-pensiero__titolo {
+  display: block;
+  font-size: var(--testo-l);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* La nota è un foglietto con la sua etichetta, non un paragrafo qualsiasi. */
+.nota-pensiero {
+  margin: 0 0 var(--s4);
+  padding: var(--s3);
+  border-radius: 14px;
+  background: var(--carta-2);
+  font-size: var(--testo-s);
+  line-height: 1.5;
+  color: var(--inchiostro);
+}
+
+.nota-pensiero__nome {
+  display: block;
+  font-size: var(--testo-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+  margin-bottom: 2px;
+}
+
+/* Occhiello di sezione dentro una carta: dice che cosa viene sotto. */
+.occhiello {
+  margin: 0 0 var(--s1);
+  font-size: var(--testo-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+}
+
+.vuoto-voci {
+  margin: 0 0 var(--s2);
+}
+
+/* Il campo per aggiungere un passo: resta attaccato alla lista, con il
+   più tondo a destra. */
+.riga--aggiungi {
+  align-items: center;
+  margin-top: var(--s3);
+}
+
+.riga--aggiungi > input {
+  flex: 1;
+}
+
+.riga--aggiungi > .btn {
+  flex: 0 0 auto;
+}
+
+/* Bottone solo icona: tondo, della misura di un tocco. */
+.btn--tondo {
+  width: var(--tocco);
+  min-width: var(--tocco);
+  height: var(--tocco);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.btn--tondo-pericolo {
+  color: var(--allarme);
+}
+
+.azioni-pensiero {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--bordo);
+}
+
 .riga-voce {
   display: flex;
   align-items: center;
@@ -1611,6 +1692,51 @@ input[type='radio'] {
    grigia subito sotto sembrerebbe un errore. */
 .riga-voce:first-of-type {
   border-top: 0;
+}
+
+/* Spunta tonda, come nelle liste di Todoist. */
+.riga-voce input[type='checkbox'] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--bordo-forte);
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--tempo), border-color var(--tempo);
+}
+
+.riga-voce input[type='checkbox']:checked {
+  background: var(--mente-1);
+  border-color: var(--mente-1);
+}
+
+.riga-voce input[type='checkbox']:checked::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -2px);
+}
+
+/* Il bottone che toglie una voce sta indietro: non deve pesare quanto
+   la spunta. */
+.riga-voce > .btn {
+  flex: 0 0 auto;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 50%;
+  color: var(--inchiostro-tenue);
 }
 
 .riga-voce label {

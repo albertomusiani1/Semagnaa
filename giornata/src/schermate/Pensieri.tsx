@@ -186,7 +186,17 @@ function Scheda({
 
       {aperto && (
         <div class="scheda-pensiero__corpo">
-          {progetto.nota !== undefined && <p class="piccolo tenue">{progetto.nota}</p>}
+          {/* La nota è un foglietto a parte: se resta un paragrafo grigio
+              sotto al titolo non si capisce che cos'è. */}
+          {progetto.nota !== undefined && (
+            <p class="nota-pensiero">
+              <span class="nota-pensiero__nome">{T.pensieri.nota}</span>
+              {progetto.nota}
+            </p>
+          )}
+
+          <p class="occhiello">{T.pensieri.cose}</p>
+          {progetto.voci.length === 0 && <p class="piccolo tenue vuoto-voci">{T.pensieri.nessunaVoce}</p>}
 
           {progetto.voci.map((voce) => (
             <div class="riga-voce" data-fatta={voce.fatta ? 'si' : 'no'} key={voce.id}>
@@ -209,7 +219,7 @@ function Scheda({
             </div>
           ))}
 
-          <div class="riga">
+          <div class="riga riga--aggiungi">
             <input
               type="text"
               value={riga}
@@ -221,20 +231,34 @@ function Scheda({
                 if (e.key === 'Enter') aggiungi();
               }}
             />
-            <button class="btn" type="button" onClick={aggiungi} disabled={pulisci(riga) === ''}>
-              <Icona nome="piu" dimensione={16} />
-              {T.stati.aggiungi}
+            <button
+              class="btn btn--tondo"
+              type="button"
+              aria-label={T.stati.aggiungi}
+              onClick={aggiungi}
+              disabled={pulisci(riga) === ''}
+            >
+              <Icona nome="piu" dimensione={18} />
             </button>
           </div>
 
-          <div class="bottoni">
-            <button class="btn btn--vuoto" type="button" onClick={onModifica}>
-              <Icona nome="matita" dimensione={16} />
-              {T.stati.modifica}
+          {/* Le tre azioni sul pensiero: solo icone, in fondo e allineate a
+              destra, così non competono con il campo per aggiungere. */}
+          <div class="azioni-pensiero">
+            <button
+              class="btn btn--vuoto btn--tondo"
+              type="button"
+              aria-label={T.stati.modifica}
+              title={T.stati.modifica}
+              onClick={onModifica}
+            >
+              <Icona nome="matita" dimensione={18} />
             </button>
             <button
-              class="btn btn--vuoto"
+              class="btn btn--vuoto btn--tondo"
               type="button"
+              aria-label={progetto.archiviato ? T.pensieri.disarchivia : T.pensieri.archivia}
+              title={progetto.archiviato ? T.pensieri.disarchivia : T.pensieri.archivia}
               onClick={() =>
                 void salvaProgetto({
                   ...progetto,
@@ -243,11 +267,16 @@ function Scheda({
                 })
               }
             >
-              {progetto.archiviato ? T.pensieri.disarchivia : T.pensieri.archivia}
+              <Icona nome="archivio" dimensione={18} />
             </button>
-            <button class="btn btn--vuoto" type="button" onClick={onElimina}>
-              <Icona nome="cestino" dimensione={16} />
-              {T.pensieri.elimina}
+            <button
+              class="btn btn--vuoto btn--tondo btn--tondo-pericolo"
+              type="button"
+              aria-label={T.pensieri.elimina}
+              title={T.pensieri.elimina}
+              onClick={onElimina}
+            >
+              <Icona nome="cestino" dimensione={18} />
             </button>
           </div>
         </div>

@@ -20,6 +20,7 @@ export type NomeIcona =
   | 'dadi'
   | 'cestino'
   | 'manubrio'
+  | 'archivio'
   | 'forchetta';
 
 const TRACCIATI: Record<NomeIcona, string> = {
@@ -40,6 +41,7 @@ const TRACCIATI: Record<NomeIcona, string> = {
   dadi: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
   cestino: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
   manubrio: '<path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11"/>',
+  archivio: '<path d="M3 7h18v3H3zM5 10v9h14v-9M10 14h4"/>',
   forchetta: '<path d="M7 3v6a2.5 2.5 0 0 0 5 0V3M9.5 11v10M17 3c-1.5 1.5-2 3-2 5s.6 2.5 2 2.5V3zM17 10.5V21"/>',
 };
 
