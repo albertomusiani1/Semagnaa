@@ -7,6 +7,7 @@
   "nav": {
     "oggi": "Oggi",
     "settimana": "Settimana",
+    "allenamenti": "Allenamenti",
     "pensieri": "Pensieri",
     "impostazioni": "Impostazioni",
     "indietro": "Indietro",
@@ -169,6 +170,7 @@
     "settimanaCorrente": "Questa settimana: {n}",
     "blocchi": "Blocchi",
     "giri": "{n} giri",
+    "giroUno": "1 giro",
     "riposo": "riposo {secondi}",
     "perLato": "per lato",
     "ripetizioni": "{n} ripetizioni",

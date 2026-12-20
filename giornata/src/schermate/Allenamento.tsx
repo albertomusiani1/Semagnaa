@@ -27,7 +27,6 @@ import {
   costruisciSessione,
   durataStimataMinuti,
   inStagione,
-  quantiEsercizi,
   quantiEserciziDistinti,
 } from '../dominio/allenamenti.ts';
 import { dataLunga, ultimiGiorni } from '../dominio/calendario.ts';
@@ -73,7 +72,7 @@ function Elenco() {
                   {interpola(T.allenamenti.minuti, { n: durataStimataMinuti(passi) })}
                   {!disponibile ? ` · ${T.allenamenti.fuoriStagione}` : ''}
                 </p>
-                <div class="bottoni">
+                <div class="bottoni bottoni--affiancati">
                   <a class="btn btn--vuoto" href={indirizzo('allenamento', scheda.id)}>
                     <Icona nome="matita" dimensione={16} />
                     {T.allenamenti.modifica}
@@ -167,7 +166,7 @@ function SchedaAperta({ scheda }: { scheda: Scheda }) {
 
       <main class="schermata sale" id="contenuto">
         <p class="micro">
-          {interpola(T.allenamenti.esercizi, { n: quantiEsercizi(passi) })} ·{' '}
+          {interpola(T.allenamenti.esercizi, { n: quantiEserciziDistinti(passi) })} ·{' '}
           {interpola(T.allenamenti.minuti, { n: durataStimataMinuti(passi) })}
         </p>
 
@@ -188,7 +187,7 @@ function SchedaAperta({ scheda }: { scheda: Scheda }) {
             <div class="gruppo__testa">
               <h2>{blocco.nome}</h2>
               <button class="btn btn--vuoto" type="button" onClick={() => setBloccoInModifica(blocco.id)}>
-                {interpola(T.allenamenti.giri, { n: blocco.giri })}
+                {blocco.giri === 1 ? T.allenamenti.giroUno : interpola(T.allenamenti.giri, { n: blocco.giri })}
                 <Icona nome="matita" dimensione={14} />
               </button>
             </div>

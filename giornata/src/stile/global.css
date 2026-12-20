@@ -838,6 +838,22 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* Due bottoni sulla stessa riga: il secondario tiene la sua larghezza, il
+   principale si prende quello che resta. */
+.bottoni--affiancati {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.bottoni--affiancati .btn {
+  flex: 0 0 auto;
+}
+
+.bottoni--affiancati .btn--pieno {
+  flex: 1 1 auto;
+  width: auto;
+}
+
 /* --- Barra di navigazione ------------------------------------------------ */
 
 .barra {

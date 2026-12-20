@@ -255,6 +255,17 @@ async function prova(nome, lavoro) {
     await bottone.click();
   });
 
+  await prova('la barra in basso porta agli allenamenti', async () => {
+    await pagina.goto(`${base}#/oggi`);
+    await pagina.locator('.barra__voce a', { hasText: 'Allenamenti' }).click();
+    await pagina.waitForSelector('.lista-pensieri .carta');
+    const attiva = await pagina.locator('.barra__voce a[aria-current="page"]').innerText();
+    if (!/Allenamenti/.test(attiva)) throw new Error(`voce attiva: ${attiva}`);
+    // Da qui si entra in una scheda e la si modifica.
+    await pagina.locator('.carta a', { hasText: 'Modifica la scheda' }).first().click();
+    await pagina.waitForSelector('.esercizio');
+  });
+
   await prova('le schede di allenamento si elencano', async () => {
     await pagina.goto(`${base}#/allenamento`);
     await pagina.waitForSelector('.lista-pensieri .carta');
