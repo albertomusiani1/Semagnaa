@@ -15,14 +15,15 @@
 :root {
   color-scheme: light dark;
 
-  /* Inchiostro e carta: grigi freddi, carte bianche. */
-  --carta: #f3f5f9;
-  --carta-2: #e9edf4;
+  /* Inchiostro e carta: toni caldi, come Gentler Streak. Il grigio freddo
+     faceva sembrare l'app un referto. */
+  --carta: #faf6f1;
+  --carta-2: #f2ebe2;
   --superficie: #ffffff;
-  --bordo: #e6eaf1;
-  --bordo-forte: #cdd4e0;
-  --inchiostro: #141a24;
-  --inchiostro-tenue: #6b7687;
+  --bordo: #ece3d9;
+  --bordo-forte: #d7ccbe;
+  --inchiostro: #221d18;
+  --inchiostro-tenue: #7b7066;
   --inchiostro-inverso: #ffffff;
 
   /* Il colore dell'app: un verde acqua pieno, come i contatori. */
@@ -40,23 +41,27 @@
   --fibra: #58b368;
 
   /* I tre momenti: li usa l'intestazione e il puntino del filo. */
-  --mattina-1: #ffc46b;
-  --mattina-2: #f28b4b;
-  --giorno-1: #5ab4f0;
-  --giorno-2: #2f7fd4;
-  --sera-1: #8f86f0;
-  --sera-2: #5244d2;
+  --mattina-1: #ffcd7a;
+  --mattina-2: #f0893f;
+  --giorno-1: #5fd0bb;
+  --giorno-2: #12a08d;
+  --sera-1: #a98ae8;
+  --sera-2: #6a4fc4;
 
-  /* Le tre famiglie della giornata: cibo, movimento, testa. */
-  --cibo-1: #f2a33c;
-  --cibo-2: #b2700f;
-  --cibo-velo: #fdf1df;
+  /* Le tre famiglie della giornata: cibo, movimento, testa. Ognuna ha una
+     sfumatura: è quella che accende il momento in cui siamo. */
+  --cibo-1: #f0913c;
+  --cibo-2: #a15c11;
+  --cibo-velo: #fdf0e1;
+  --cibo-sfumatura: linear-gradient(135deg, #fde6c9 0%, #fbd7bb 55%, #f8c9b4 100%);
   --moto-1: #11a898;
-  --moto-2: #0b7a6e;
-  --moto-velo: #e2f5f2;
-  --mente-1: #8f86f0;
-  --mente-2: #5244d2;
-  --mente-velo: #eeecfd;
+  --moto-2: #0a7467;
+  --moto-velo: #e2f4f1;
+  --moto-sfumatura: linear-gradient(135deg, #cdeee8 0%, #bfe8df 55%, #cfe9cd 100%);
+  --mente-1: #9a7bea;
+  --mente-2: #5b44ba;
+  --mente-velo: #efeafd;
+  --mente-sfumatura: linear-gradient(135deg, #e6dcfb 0%, #ddd3f8 55%, #e9d6ef 100%);
 
   /* Colore del momento corrente: lo imposta l'app su <html>. */
   --momento-1: var(--giorno-1);
@@ -64,8 +69,8 @@
 
   --raggio: 18px;
   --raggio-grande: 28px;
-  --ombra: 0 1px 2px rgb(16 24 40 / 4%), 0 10px 30px -16px rgb(16 24 40 / 22%);
-  --ombra-alta: 0 2px 6px rgb(16 24 40 / 6%), 0 18px 40px -20px rgb(16 24 40 / 30%);
+  --ombra: 0 1px 2px rgb(60 42 24 / 5%), 0 10px 30px -16px rgb(60 42 24 / 20%);
+  --ombra-alta: 0 2px 6px rgb(60 42 24 / 7%), 0 18px 40px -20px rgb(60 42 24 / 28%);
   --tocco: 46px;
   --barra: 68px;
   --tempo: 140ms ease-out;
@@ -94,21 +99,24 @@ html:not([data-tema='chiaro']) {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='chiaro']) {
-    --carta: #0f1318;
-    --carta-2: #171c23;
-    --superficie: #1b2129;
-    --bordo: #262d37;
-    --bordo-forte: #39424f;
-    --inchiostro: #eef2f7;
-    --inchiostro-tenue: #9aa6b5;
-    --inchiostro-inverso: #0f1318;
+    --carta: #15110d;
+    --carta-2: #1e1813;
+    --superficie: #241e18;
+    --bordo: #332b23;
+    --bordo-forte: #4a4035;
+    --inchiostro: #f4efe8;
+    --inchiostro-tenue: #a79a8c;
+    --inchiostro-inverso: #15110d;
 
     --primario: #2ec6b4;
     --primario-scuro: #1ba695;
     --primario-velo: #10322e;
-    --cibo-velo: #2a2114;
-    --moto-velo: #10312d;
-    --mente-velo: #1e1b33;
+    --cibo-velo: #33230f;
+    --moto-velo: #0f302c;
+    --mente-velo: #241c3c;
+    --cibo-sfumatura: linear-gradient(135deg, #3d2a12 0%, #462f18 55%, #4a2f20 100%);
+    --moto-sfumatura: linear-gradient(135deg, #0f332e 0%, #133c33 55%, #18402f 100%);
+    --mente-sfumatura: linear-gradient(135deg, #271f41 0%, #2d2449 55%, #35254a 100%);
     --fatto: #2ec6b4;
     --allarme: #ff9a90;
     --ombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 60%);
@@ -116,20 +124,23 @@ html:not([data-tema='chiaro']) {
 }
 
 :root[data-tema='scuro'] {
-  --carta: #0f1318;
-  --carta-2: #171c23;
-  --superficie: #1b2129;
-  --bordo: #262d37;
-  --bordo-forte: #39424f;
-  --inchiostro: #eef2f7;
-  --inchiostro-tenue: #9aa6b5;
-  --inchiostro-inverso: #0f1318;
+  --carta: #15110d;
+  --carta-2: #1e1813;
+  --superficie: #241e18;
+  --bordo: #332b23;
+  --bordo-forte: #4a4035;
+  --inchiostro: #f4efe8;
+  --inchiostro-tenue: #a79a8c;
+  --inchiostro-inverso: #15110d;
   --primario: #2ec6b4;
   --primario-scuro: #1ba695;
   --primario-velo: #10322e;
-  --cibo-velo: #2a2114;
-  --moto-velo: #10312d;
-  --mente-velo: #1e1b33;
+  --cibo-velo: #33230f;
+  --cibo-sfumatura: linear-gradient(135deg, #3d2a12 0%, #462f18 55%, #4a2f20 100%);
+  --moto-sfumatura: linear-gradient(135deg, #0f332e 0%, #133c33 55%, #18402f 100%);
+  --mente-sfumatura: linear-gradient(135deg, #271f41 0%, #2d2449 55%, #35254a 100%);
+  --moto-velo: #0f302c;
+  --mente-velo: #241c3c;
   --fatto: #2ec6b4;
   --allarme: #ff9a90;
   --ombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 60%);
@@ -366,9 +377,10 @@ textarea {
   content: '';
   position: absolute;
   left: 11px;
-  top: 14px;
-  bottom: 24px;
+  top: 18px;
+  bottom: 28px;
   width: 2px;
+  border-radius: 1px;
   background: var(--bordo);
 }
 
@@ -380,7 +392,7 @@ textarea {
 .nodo__punto {
   position: absolute;
   left: 0;
-  top: 14px;
+  top: 13px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -389,6 +401,7 @@ textarea {
   display: grid;
   place-items: center;
   color: var(--inchiostro-tenue);
+  transition: box-shadow var(--tempo), transform var(--tempo);
 }
 
 .nodo[data-fatto='si'] .nodo__punto {
@@ -583,8 +596,11 @@ textarea {
 /* La fascia oraria accanto al nome del pasto. */
 .nodo__fascia {
   margin-left: var(--s2);
+  font-size: var(--testo-xs);
+  font-weight: 500;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  color: var(--inchiostro-tenue);
 }
 
 .pensiero {
@@ -604,29 +620,45 @@ textarea {
   --tinta-1: var(--cibo-1);
   --tinta-2: var(--cibo-2);
   --velo: var(--cibo-velo);
+  --sfumatura: var(--cibo-sfumatura);
 }
 
 .nodo[data-tipo='allenamento'] {
   --tinta-1: var(--moto-1);
   --tinta-2: var(--moto-2);
   --velo: var(--moto-velo);
+  --sfumatura: var(--moto-sfumatura);
 }
 
 .nodo[data-tipo='pensiero'] {
   --tinta-1: var(--mente-1);
   --tinta-2: var(--mente-2);
   --velo: var(--mente-velo);
+  --sfumatura: var(--mente-sfumatura);
 }
 
 /* Il pasto di adesso: aperto, acceso e con il velo della sua famiglia. */
-.nodo[data-ora='adesso'] .carta {
-  background: var(--velo, var(--superficie));
-  border-color: var(--tinta-1, var(--bordo));
+/* Il momento in cui siamo è l'unica cosa accesa della pagina: pannello
+   sfumato, angoli larghi, ombra nella sua tinta. */
+.nodo[data-ora='adesso'] .carta,
+.nodo[data-aperto='si'] .carta {
+  background: var(--sfumatura, var(--superficie));
+  border: 0;
+  border-radius: var(--raggio-grande);
+  padding: var(--s4);
+  box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--tinta-2, #000) 55%, transparent);
 }
 
 .nodo[data-ora='adesso'] .nodo__punto {
   border-color: var(--tinta-2, var(--momento-2));
+  transform: scale(1.08);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--tinta-1, var(--momento-2)) 25%, transparent);
+}
+
+/* Dentro il pannello sfumato le alternative sono pastiglie bianche. */
+.nodo[data-ora='adesso'] .scelte,
+.nodo[data-aperto='si'] .scelte {
+  border-top-color: color-mix(in srgb, var(--tinta-2) 22%, transparent);
 }
 
 .carta {
@@ -676,8 +708,19 @@ textarea {
 
 /* Un nodo chiuso è una riga sola: nella giornata se ne vedono molti, e
    quello che conta adesso deve restare quello che si legge per primo. */
+/* Chiuso è una riga d'elenco, non una scheda che galleggia: lo sfondo è
+   quello della pagina e sotto c'è solo un filetto. Alla Todoist. */
 .nodo[data-aperto='no'] .carta {
-  padding: var(--s2) var(--s3);
+  padding: var(--s3) var(--s3) var(--s3) var(--s2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--bordo);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.nodo[data-aperto='no']:last-child .carta {
+  border-bottom: 0;
 }
 
 .nodo[data-aperto='no'] .nodo__titolo {
@@ -707,12 +750,20 @@ textarea {
   color: inherit;
 }
 
+/* L'etichetta del nodo è il titolo della riga, non un'intestazione da
+   modulo: niente maiuscolo spaziato, come le voci di Todoist. */
 .nodo__etichetta {
-  font-size: var(--testo-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--inchiostro-tenue);
+  font-size: var(--testo-m);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--inchiostro);
   margin: 0;
+}
+
+/* Aperto, l'etichetta fa da occhiello sopra al piatto e si fa piccola. */
+.nodo[data-aperto='si'] .nodo__etichetta {
+  font-size: var(--testo-s);
+  font-weight: 600;
 }
 
 .nodo__titolo {
@@ -746,7 +797,14 @@ textarea {
   color: var(--inchiostro-tenue);
 }
 
-.nodo[data-fatto='si'] .nodo__spunta {
+/* La spunta è il cerchietto colorato della lista: prende la tinta della
+   sua famiglia, come un progetto di Todoist. */
+.nodo[data-tipo] .nodo__spunta {
+  color: var(--tinta-1);
+}
+
+.nodo[data-fatto='si'] .nodo__spunta,
+.nodo[data-tipo][data-fatto='si'] .nodo__spunta {
   color: var(--fatto);
 }
 
