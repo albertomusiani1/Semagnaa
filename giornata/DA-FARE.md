@@ -1,19 +1,24 @@
 # Da fare
 
-## 1. Repository suo — in sospeso, serve te
+## 1. Repository suo — serve un tuo passaggio
 
-Giornata deve uscire da questo repository e andare nel suo. Io non posso
-crearlo: GitHub rifiuta la creazione da questa sessione
-(*Resource not accessible by integration*, HTTP 403).
+Giornata deve uscire da questo repository e andare nel suo, così ha il suo
+indirizzo e si installa sul telefono. Io non posso crearlo: da questa
+sessione GitHub rifiuta la creazione di un repository pubblico.
 
-Quando vuoi:
+Tocca a te, è un minuto:
 
-1. Crea su GitHub un repository chiamato **giornata**.
-2. Dimmelo: sposto dentro tutta la cartella `giornata/` (con la sua storia),
-   la tolgo da Semagnaa e accendo la pubblicazione.
-3. In quel repository: **Settings → Pages → Source: GitHub Actions**. Il
-   workflow è già pronto in `.github/workflows/deploy.yml`: a ogni push su
-   `main` ricostruisce e pubblica.
+1. Su GitHub: **New repository** → nome **giornata** → **Public** → nessun
+   file dentro (niente README, niente .gitignore) → Create.
+2. Dimmelo qui. La storia della cartella è già estratta: spingo il codice
+   dentro, con tutti i commit.
+3. Nel nuovo repository: **Settings → Pages → Source: GitHub Actions**. Il
+   workflow è già nel codice (`.github/workflows/deploy.yml`): ricostruisce
+   e pubblica a ogni push su `main`.
+4. Dopo qualche minuto l'app è su
+   `https://albertomusiani1.github.io/giornata/`. Dal telefono la apri con
+   Safari o Chrome e scegli **Aggiungi a schermata Home**: da lì in poi è
+   un'icona come le altre, funziona offline e i dati restano sul telefono.
 
 Finché non succede, l'app vive qui dentro, in `giornata/`, e si guarda
 dall'anteprima o in locale (`npm run dev`).
