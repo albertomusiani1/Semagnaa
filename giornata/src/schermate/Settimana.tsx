@@ -34,14 +34,22 @@ import type { Giorno, Piatto } from '../dominio/tipi.ts';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
 
-export function Settimana() {
+export function Settimana({ giorno: dallaRotta = '' }: { giorno?: string }) {
   // Dopo un giro in cucina i menù sono scartati: si rifanno aprendo la settimana.
   useEffect(() => {
     void assicuraMenu();
   }, [stagione.value, dati.menu.value[stagione.value] === undefined]);
 
   const oggi = giornoOggi.value;
-  const [aperto, setAperto] = useState<Giorno>(oggi);
+  // Il giorno scelto nella striscia in cima arriva dall'indirizzo
+  // (#/settimana/giovedi): così da Oggi si salta dritti a quel giorno.
+  const dallIndirizzo = GIORNI.find((g) => g === dallaRotta);
+  const [aperto, setAperto] = useState<Giorno>(dallIndirizzo ?? oggi);
+  const [vistoDallaRotta, setVistoDallaRotta] = useState(dallaRotta);
+  if (vistoDallaRotta !== dallaRotta) {
+    setVistoDallaRotta(dallaRotta);
+    if (dallIndirizzo !== undefined) setAperto(dallIndirizzo);
+  }
   const [daCambiare, setDaCambiare] = useState<Giorno | null>(null);
 
   const menu = menuDi(stagione.value);
@@ -77,6 +85,7 @@ export function Settimana() {
   return (
     <>
       <Fascia
+        giorni={{ oggi, scelto: aperto }}
         titolo={T.settimana.titolo}
         sotto={
           menu === undefined

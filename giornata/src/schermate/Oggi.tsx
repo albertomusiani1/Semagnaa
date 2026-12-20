@@ -323,6 +323,7 @@ export function Oggi() {
       <Fascia
         titolo={dataLunga(oggi.value, FORMATO)}
         momento={momentoDi(ora)}
+        giorni={{ oggi: giornoOggi.value }}
         sotto={`${interpola(T.oggi.stagioneIn, { stagione: T.stagioni[stagione.value].toLowerCase() })} · ${
           voci.length === 0
             ? T.oggi.niente

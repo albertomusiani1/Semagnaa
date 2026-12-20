@@ -1,12 +1,13 @@
 /* ==========================================================================
    Giornata — foglio di stile unico.
 
-   Tre scelte che fanno l'aspetto di quest'app, e che la distinguono:
-   1. nessun font scaricato: si usa quello di sistema (San Francisco su
-      iPhone, Roboto su Android). Si carica in zero millisecondi, è già
-      familiare e l'app sembra nata sul telefono invece che sul web;
-   2. il colore lo porta il momento della giornata — mattina, giorno, sera —
-      non il marchio: la fascia in cima cambia con l'ora;
+   L'aspetto segue le app di alimentazione (tipo Yazio): fondo chiaro e
+   freddo, carte bianche molto arrotondate, numeri grossi, un anello di
+   avanzamento al posto delle tabelle, un colore per ogni macronutriente.
+   Tre scelte restano nostre:
+   1. nessun font scaricato: quello di sistema (San Francisco, Roboto). Si
+      carica in zero millisecondi e l'app sembra nata sul telefono;
+   2. il momento della giornata colora l'intestazione, non il marchio;
    3. la giornata si legge come un filo verticale, non come una pila di
       schede tutte uguali.
    ========================================================================== */
@@ -14,49 +15,59 @@
 :root {
   color-scheme: light dark;
 
-  /* Inchiostro e carta. */
-  --carta: #f7f5f2;
-  --carta-2: #efece7;
+  /* Inchiostro e carta: grigi freddi, carte bianche. */
+  --carta: #f3f5f9;
+  --carta-2: #e9edf4;
   --superficie: #ffffff;
-  --bordo: #e2ddd5;
-  --bordo-forte: #cfc8bd;
-  --inchiostro: #16181d;
-  --inchiostro-tenue: #5f6672;
+  --bordo: #e6eaf1;
+  --bordo-forte: #cdd4e0;
+  --inchiostro: #141a24;
+  --inchiostro-tenue: #6b7687;
   --inchiostro-inverso: #ffffff;
 
-  /* Un solo verde, e solo per dire «fatto». */
-  --fatto: #1f7a4d;
-  --allarme: #a8291d;
+  /* Il colore dell'app: un verde acqua pieno, come i contatori. */
+  --primario: #11a898;
+  --primario-scuro: #0b8678;
+  --primario-velo: #e4f6f3;
 
-  /* I tre momenti: li usa la fascia in cima e il puntino del filo. */
-  --mattina-1: #ffbe73;
-  --mattina-2: #ff8f5e;
-  --giorno-1: #74b9ff;
-  --giorno-2: #3b82d6;
-  --sera-1: #9b8cf2;
-  --sera-2: #5a4fd6;
+  --fatto: #11a898;
+  --allarme: #e0523f;
 
-  /* Le tre famiglie della giornata: cibo, movimento, testa. Servono a
-     distinguere a colpo d'occhio che cosa è ogni nodo del filo. */
-  --cibo-1: #e8a33d;
-  --cibo-2: #b86b14;
-  --cibo-velo: #fdf3e2;
-  --moto-1: #2f9e8f;
-  --moto-2: #15776a;
-  --moto-velo: #e6f4f1;
-  --mente-1: #8b7ff0;
-  --mente-2: #5a4fd6;
-  --mente-velo: #eeebfd;
+  /* I macronutrienti hanno un colore fisso, sempre lo stesso ovunque. */
+  --proteine: #5b8def;
+  --carboidrati: #f2a33c;
+  --grassi: #ef6c7f;
+  --fibra: #58b368;
+
+  /* I tre momenti: li usa l'intestazione e il puntino del filo. */
+  --mattina-1: #ffc46b;
+  --mattina-2: #f28b4b;
+  --giorno-1: #5ab4f0;
+  --giorno-2: #2f7fd4;
+  --sera-1: #8f86f0;
+  --sera-2: #5244d2;
+
+  /* Le tre famiglie della giornata: cibo, movimento, testa. */
+  --cibo-1: #f2a33c;
+  --cibo-2: #b2700f;
+  --cibo-velo: #fdf1df;
+  --moto-1: #11a898;
+  --moto-2: #0b7a6e;
+  --moto-velo: #e2f5f2;
+  --mente-1: #8f86f0;
+  --mente-2: #5244d2;
+  --mente-velo: #eeecfd;
 
   /* Colore del momento corrente: lo imposta l'app su <html>. */
   --momento-1: var(--giorno-1);
   --momento-2: var(--giorno-2);
 
-  --raggio: 14px;
-  --raggio-grande: 22px;
-  --ombra: 0 1px 2px rgb(22 24 29 / 4%), 0 8px 24px -12px rgb(22 24 29 / 18%);
-  --tocco: 44px;
-  --barra: 64px;
+  --raggio: 18px;
+  --raggio-grande: 28px;
+  --ombra: 0 1px 2px rgb(16 24 40 / 4%), 0 10px 30px -16px rgb(16 24 40 / 22%);
+  --ombra-alta: 0 2px 6px rgb(16 24 40 / 6%), 0 18px 40px -20px rgb(16 24 40 / 30%);
+  --tocco: 46px;
+  --barra: 68px;
   --tempo: 140ms ease-out;
 
   --s1: 0.25rem;
@@ -83,34 +94,43 @@ html:not([data-tema='chiaro']) {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='chiaro']) {
-    --carta: #14161a;
-    --carta-2: #1b1e24;
-    --superficie: #1f232a;
-    --bordo: #2d323b;
-    --bordo-forte: #3d444f;
-    --inchiostro: #f2f4f7;
-    --inchiostro-tenue: #a9b2bf;
-    --inchiostro-inverso: #14161a;
+    --carta: #0f1318;
+    --carta-2: #171c23;
+    --superficie: #1b2129;
+    --bordo: #262d37;
+    --bordo-forte: #39424f;
+    --inchiostro: #eef2f7;
+    --inchiostro-tenue: #9aa6b5;
+    --inchiostro-inverso: #0f1318;
 
+    --primario: #2ec6b4;
+    --primario-scuro: #1ba695;
+    --primario-velo: #10322e;
     --cibo-velo: #2a2114;
-    --moto-velo: #122725;
+    --moto-velo: #10312d;
     --mente-velo: #1e1b33;
-    --fatto: #5fcb95;
+    --fatto: #2ec6b4;
     --allarme: #ff9a90;
     --ombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 60%);
   }
 }
 
 :root[data-tema='scuro'] {
-  --carta: #14161a;
-  --carta-2: #1b1e24;
-  --superficie: #1f232a;
-  --bordo: #2d323b;
-  --bordo-forte: #3d444f;
-  --inchiostro: #f2f4f7;
-  --inchiostro-tenue: #a9b2bf;
-  --inchiostro-inverso: #14161a;
-  --fatto: #5fcb95;
+  --carta: #0f1318;
+  --carta-2: #171c23;
+  --superficie: #1b2129;
+  --bordo: #262d37;
+  --bordo-forte: #39424f;
+  --inchiostro: #eef2f7;
+  --inchiostro-tenue: #9aa6b5;
+  --inchiostro-inverso: #0f1318;
+  --primario: #2ec6b4;
+  --primario-scuro: #1ba695;
+  --primario-velo: #10322e;
+  --cibo-velo: #2a2114;
+  --moto-velo: #10312d;
+  --mente-velo: #1e1b33;
+  --fatto: #2ec6b4;
   --allarme: #ff9a90;
   --ombra: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 60%);
 }
@@ -211,18 +231,28 @@ textarea {
   padding: var(--s4) var(--s4) var(--s6);
 }
 
-/* La fascia del momento: è il marchio dell'app. */
+/* L'intestazione: bianca, compatta, con un filo del momento in cima. */
 .fascia {
-  background: linear-gradient(135deg, var(--momento-1), var(--momento-2));
-  color: #fff;
-  padding: calc(env(safe-area-inset-top) + var(--s5)) var(--s4) var(--s6);
+  background: var(--superficie);
+  color: var(--inchiostro);
+  padding: calc(env(safe-area-inset-top) + var(--s4)) var(--s4) var(--s3);
+  border-bottom: 1px solid var(--bordo);
+  position: relative;
+}
+
+.fascia::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--momento-1), var(--momento-2));
 }
 
 .fascia__dentro {
   max-width: 44rem;
   margin: 0 auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s3);
 }
@@ -231,16 +261,17 @@ textarea {
   font-size: var(--testo-xs);
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  opacity: 0.85;
+  color: var(--inchiostro-tenue);
   margin: 0;
+  font-weight: 700;
 }
 
 .fascia__data {
-  font-size: var(--testo-xxl);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  margin: var(--s1) 0 0;
-  font-weight: 700;
+  font-size: var(--testo-l);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 2px 0 0;
+  font-weight: 750;
 }
 
 .fascia__data::first-letter {
@@ -248,33 +279,78 @@ textarea {
 }
 
 .fascia__sotto {
-  margin: var(--s2) 0 0;
-  opacity: 0.9;
+  margin: 2px 0 0;
+  color: var(--inchiostro-tenue);
   font-size: var(--testo-s);
 }
 
 .fascia__azione {
-  background: rgb(255 255 255 / 18%);
+  background: var(--carta-2);
   border: 0;
-  color: #fff;
+  color: var(--inchiostro);
   border-radius: 999px;
   min-width: var(--tocco);
   min-height: var(--tocco);
   display: grid;
   place-items: center;
   cursor: pointer;
+  flex: 0 0 auto;
 }
 
 .fascia__azione:hover {
-  background: rgb(255 255 255 / 28%);
+  background: var(--bordo);
 }
 
-/* La schermata sale sulla fascia: dà profondità senza ombre finte. */
+/* La striscia dei sette giorni: un tocco e si va a quel giorno. */
+.striscia {
+  max-width: 44rem;
+  margin: var(--s3) auto 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s1);
+}
+
+.striscia a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--s2) 0;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--inchiostro-tenue);
+  font-size: var(--testo-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.striscia a[aria-current='date'] {
+  background: var(--primario);
+  color: #fff;
+}
+
+.striscia__punto {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.striscia a[data-oggi='si'] .striscia__punto {
+  background: var(--primario);
+}
+
+.striscia a[aria-current='date'] .striscia__punto {
+  background: #fff;
+}
+
+/* La schermata sotto l'intestazione: niente più sovrapposizione. */
 .sale {
-  margin-top: calc(var(--s5) * -1);
-  border-radius: var(--raggio-grande) var(--raggio-grande) 0 0;
   background: var(--carta);
-  padding-top: var(--s5);
+  padding-top: var(--s4);
 }
 
 /* --- Il filo della giornata ---------------------------------------------- */
@@ -334,35 +410,94 @@ textarea {
   border-left: 3px solid var(--tinta-1);
 }
 
-/* --- Bilancio: calorie e macronutrienti --------------------------------- */
+/* --- Bilancio: anello delle calorie e barre dei macro -------------------- */
 
 .bilancio {
   background: var(--superficie);
   border: 1px solid var(--bordo);
-  border-left: 3px solid var(--cibo-1);
-  border-radius: var(--raggio);
+  border-radius: var(--raggio-grande);
   box-shadow: var(--ombra);
-  padding: var(--s3) var(--s4);
-  margin-bottom: var(--s4);
+  padding: var(--s4);
+  margin: var(--s4) 0;
 }
 
-.bilancio__testa {
+.bilancio__anello {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s3);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s3) 0 var(--s4);
+}
+
+.anello {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.anello svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.anello__fondo {
+  fill: none;
+  stroke: var(--carta-2);
+  stroke-width: 12;
+}
+
+.anello__tratto {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--tempo);
+}
+
+.anello__centro {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.anello__centro strong {
+  font-size: var(--testo-xl);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.anello__centro span {
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
 }
 
 .bilancio__kcal {
   margin: 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--testo-s);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--inchiostro-tenue);
+}
+
+.bilancio__kcal[data-stato='sotto'] {
+  color: var(--carboidrati);
+}
+
+.bilancio__kcal[data-stato='ok'] {
+  color: var(--primario);
+}
+
+.bilancio__kcal[data-stato='sopra'] {
+  color: var(--allarme);
 }
 
 .bilancio__macro {
   display: grid;
-  gap: var(--s2);
-  margin-top: var(--s3);
+  gap: var(--s3);
 }
 
 .macro__riga {
@@ -370,41 +505,31 @@ textarea {
   justify-content: space-between;
   gap: var(--s2);
   font-size: var(--testo-s);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.macro__riga .micro {
+  font-variant-numeric: tabular-nums;
 }
 
 .macro__barra {
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
   background: var(--carta-2);
   overflow: hidden;
-  margin-top: 2px;
 }
 
-.macro__barra div {
+.macro__barra > div {
   height: 100%;
   border-radius: 999px;
-  background: var(--inchiostro-tenue);
+  transition: width var(--tempo);
 }
 
-.macro[data-stato='ok'] .macro__barra div,
-.bilancio__kcal[data-stato='ok'] {
-  background: var(--fatto);
+.bilancio__consiglio {
+  margin-top: var(--s3);
 }
 
-.bilancio__kcal[data-stato='ok'] {
-  background: none;
-  color: var(--fatto);
-}
-
-.macro[data-stato='sopra'] .macro__barra div {
-  background: var(--allarme);
-}
-
-.bilancio__kcal[data-stato='sopra'] {
-  color: var(--allarme);
-}
-
-/* I valori sotto il nome del piatto, e il bollino del meal prep. */
 .valori {
   font-size: var(--testo-xs);
   color: var(--inchiostro-tenue);
@@ -513,6 +638,13 @@ textarea {
   box-shadow: var(--ombra);
 }
 
+/* Numeri sempre tabellari: le colonne non ballano. */
+.valori,
+.crono,
+.anello__centro strong {
+  font-variant-numeric: tabular-nums;
+}
+
 .nodo .carta {
   padding: var(--s3) var(--s4);
 }
@@ -612,9 +744,9 @@ textarea {
   padding: 0 var(--s4);
   border-radius: 999px;
   border: 1px solid transparent;
-  background: var(--inchiostro);
-  color: var(--inchiostro-inverso);
-  font-weight: 600;
+  background: var(--primario);
+  color: #fff;
+  font-weight: 700;
   font-size: var(--testo-s);
   cursor: pointer;
   text-decoration: none;
@@ -626,9 +758,10 @@ textarea {
 }
 
 .btn--vuoto {
-  background: transparent;
-  border-color: var(--bordo-forte);
+  background: var(--superficie);
+  border-color: var(--bordo);
   color: var(--inchiostro);
+  box-shadow: var(--ombra);
 }
 
 .btn--vuoto:hover {
@@ -663,10 +796,12 @@ textarea {
   padding: var(--s2) var(--s3);
   text-align: left;
   white-space: normal;
-  background: var(--carta-2);
+  background: var(--superficie);
   color: var(--inchiostro);
   border-color: var(--bordo);
-  font-weight: 500;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: var(--testo-s);
 }
 
 .btn--scelta > span:first-child {
@@ -678,9 +813,18 @@ textarea {
 }
 
 .btn--scelta[aria-pressed='true'] {
-  background: var(--inchiostro);
-  color: var(--inchiostro-inverso);
-  border-color: var(--inchiostro);
+  background: var(--primario);
+  color: #fff;
+  border-color: var(--primario);
+}
+
+/* Un pasto che non si può spegnere resta acceso: in tinta tenue, non
+   sbiadito, se no sembra spento. */
+.btn--scelta:disabled[aria-pressed='true'] {
+  opacity: 1;
+  background: var(--primario-velo);
+  color: var(--primario);
+  border-color: var(--primario-velo);
 }
 
 .btn:disabled {
@@ -702,8 +846,8 @@ textarea {
   right: 0;
   bottom: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--carta) 86%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--superficie) 92%, transparent);
+  backdrop-filter: blur(14px);
   border-top: 1px solid var(--bordo);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -737,8 +881,8 @@ textarea {
 }
 
 .barra__voce a[aria-current='page'] {
-  color: var(--inchiostro);
-  background: var(--carta-2);
+  color: var(--primario);
+  background: var(--primario-velo);
 }
 
 /* --- Elementi ricorrenti ------------------------------------------------- */
@@ -764,10 +908,12 @@ textarea {
   font-size: var(--testo-s);
 }
 
+/* Testo di servizio: piccolo e grigio, non tutto maiuscolo. Le maiuscole
+   restano agli occhielli veri (la fascia di un pasto, il titolo del
+   bilancio), se no ogni spiegazione sembra urlata. */
 .micro {
   font-size: var(--testo-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  line-height: 1.45;
   color: var(--inchiostro-tenue);
 }
 
@@ -959,16 +1105,31 @@ input[type='radio'] {
 
 /* --- Catalogo ingredienti ------------------------------------------------ */
 
+/* I gruppi sono righe bianche, come le liste delle app di cibo. */
 .gruppo {
-  margin-bottom: var(--s5);
+  margin-bottom: var(--s3);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  box-shadow: var(--ombra);
+  padding: var(--s2) var(--s4);
 }
 
 .gruppo__testa {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  margin-bottom: var(--s2);
+}
+
+.gruppo__testa h2,
+.gruppo__testa h3 {
+  font-size: var(--testo-m);
+  margin: 0;
+}
+
+.gruppo .voci {
+  margin-top: var(--s3);
 }
 
  /* Testata di gruppo che si apre: nome a sinistra, conteggio a destra. */
@@ -1106,19 +1267,129 @@ input[type='radio'] {
 
 .sessione__avanzamento div {
   height: 100%;
-  background: linear-gradient(90deg, var(--momento-1), var(--momento-2));
+  background: var(--primario);
   transition: width var(--tempo);
+}
+
+/* La fine: un segno grande e due numeri, come dopo una corsa. */
+.finita {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s2);
+  padding: var(--s5) 0 var(--s4);
+}
+
+.finita__segno {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--primario-velo);
+  color: var(--primario);
+}
+
+.finita h1 {
+  margin: 0;
+}
+
+/* L'anteprima della sessione: cosa succede, prima di partire. */
+.anteprima {
+  margin: var(--s4) 0;
+}
+
+.anteprima__lista {
+  list-style: none;
+  margin: var(--s2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.anteprima__lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s3);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+}
+
+.anteprima__lista li > span:nth-child(2) {
+  flex: 1;
+  font-weight: 600;
+  font-size: var(--testo-s);
+}
+
+.anteprima__numero {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--primario-velo);
+  color: var(--primario);
+  font-size: var(--testo-xs);
+  font-weight: 800;
+}
+
+/* Il «pronti?»: schermo pieno, un numero solo. */
+.sessione--pronti {
+  background: var(--primario);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sessione--pronti .micro,
+.sessione--pronti .sessione__nome,
+.sessione--pronti .sessione__occhiello {
+  color: rgb(255 255 255 / 85%);
+}
+
+.conto {
+  font-size: clamp(6rem, 40vw, 11rem);
+  line-height: 1;
+  font-weight: 800;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sessione__occhiello {
+  margin: 0;
+  font-size: var(--testo-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: var(--inchiostro-tenue);
+}
+
+.sessione__anello {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
 .sessione__corpo {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   gap: var(--s3);
-  padding: var(--s5) var(--s4);
+  padding: var(--s4);
+}
+
+/* Col video aperto l'anello si fa più piccolo: i comandi restano sotto. */
+.sessione__corpo:has(.video__cornice) .anello {
+  width: 128px !important;
+  height: 128px !important;
 }
 
 .sessione__nome {
@@ -1142,10 +1413,11 @@ input[type='radio'] {
 }
 
 .sessione[data-fase='riposo'] .crono {
-  color: var(--momento-2);
+  color: var(--proteine);
 }
 
 .sessione__piede {
+  flex: 0 0 auto;
   display: flex;
   gap: var(--s2);
   padding: var(--s3) var(--s4) calc(env(safe-area-inset-bottom) + var(--s4));
@@ -1220,6 +1492,12 @@ input[type='radio'] {
   border-top: 1px solid var(--bordo);
 }
 
+/* La prima voce segue già la barretta di avanzamento: una seconda riga
+   grigia subito sotto sembrerebbe un errore. */
+.riga-voce:first-of-type {
+  border-top: 0;
+}
+
 .riga-voce label {
   flex: 1;
   display: flex;
@@ -1234,17 +1512,21 @@ input[type='radio'] {
   color: var(--inchiostro-tenue);
 }
 
+/* La barretta di avanzamento di un pensiero: sta dentro la carta, non
+   attaccata ai bordi, se no sembra una riga grigia vuota. */
 .avanzamento {
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  border-radius: 999px;
   background: var(--carta-2);
   overflow: hidden;
-  margin-bottom: var(--s3);
+  margin: 0 var(--s4) var(--s3);
 }
 
 .avanzamento div {
   height: 100%;
-  background: var(--fatto);
+  border-radius: 999px;
+  background: var(--primario);
+  transition: width var(--tempo);
 }
 
 /* --- Pannelli (al posto delle finestre di dialogo native) ---------------- */
@@ -1336,8 +1618,8 @@ input[type='radio'] {
 
 /* Nella sessione il video deve stare sopra i comandi, non al posto loro. */
 .sessione .video__cornice {
-  max-width: 190px;
-  max-height: 32vh;
+  max-width: 150px;
+  max-height: 26vh;
 }
 
 .video__cornice iframe {

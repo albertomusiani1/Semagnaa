@@ -202,6 +202,14 @@ export function quantiEsercizi(passi: readonly Passo[]): number {
   return passi.filter((passo) => passo.tipo === 'esercizio').length;
 }
 
+/**
+ * Quanti esercizi diversi contiene la scheda: i giri ripetono gli stessi
+ * movimenti, e contarli tutti gonfierebbe il numero senza dire niente.
+ */
+export function quantiEserciziDistinti(passi: readonly Passo[]): number {
+  return new Set(passi.filter((passo) => passo.tipo === 'esercizio').map((passo) => passo.nome)).size;
+}
+
 /* --- Storico -------------------------------------------------------------- */
 
 /** Le sessioni di una data, dalla più recente in cima. */

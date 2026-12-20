@@ -55,6 +55,10 @@ export const INGREDIENTI_SEED: readonly Ingrediente[] = [
   ing('feta', 'Feta', 'proteina', TUTTO),
   ing('parmigiano', 'Parmigiano', 'proteina', TUTTO),
   ing('yogurt-greco', 'Yogurt greco / skyr', 'proteina', TUTTO),
+  ing('latte', 'Latte', 'proteina', TUTTO),
+  ing('pecorino', 'Pecorino', 'proteina', TUTTO),
+  ing('formaggio-spalmabile', 'Formaggio spalmabile', 'proteina', TUTTO),
+  ing('lupini', 'Lupini', 'proteina', TUTTO),
 
   /* --- Carboidrati -------------------------------------------------------- */
   ing('pasta', 'Pasta', 'carboidrato', TUTTO),
@@ -73,6 +77,7 @@ export const INGREDIENTI_SEED: readonly Ingrediente[] = [
   ing('polenta', 'Polenta', 'carboidrato', s(A, I)),
   ing('avena', 'Fiocchi d’avena', 'carboidrato', TUTTO),
   ing('fette-biscottate', 'Fette biscottate', 'carboidrato', TUTTO),
+  ing('corn-flakes', 'Corn flakes', 'carboidrato', TUTTO),
 
   /* --- Verdure ------------------------------------------------------------ */
   ing('insalata', 'Insalata', 'verdura', TUTTO),
@@ -144,6 +149,7 @@ export const INGREDIENTI_SEED: readonly Ingrediente[] = [
   ing('semi-girasole', 'Semi di girasole', 'grasso', TUTTO),
   ing('tahina', 'Tahina', 'grasso', TUTTO),
   ing('olive', 'Olive', 'grasso', TUTTO),
+  ing('latte-cocco', 'Latte di cocco', 'grasso', TUTTO),
   ing('pinoli', 'Pinoli', 'grasso', TUTTO),
   ing('cioccolato-fondente', 'Cioccolato fondente', 'grasso', TUTTO),
 

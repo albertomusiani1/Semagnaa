@@ -55,11 +55,15 @@ ridistribuiscono sui pasti rimasti):
 
 | Pasto | Quota | Con 3010 kcal |
 | --- | --- | --- |
-| Colazione | 20% | ~600 kcal |
-| Spuntino del mattino | 10% | ~300 kcal |
-| Pranzo | 30% | ~900 kcal |
-| Merenda | 10% | ~300 kcal |
-| Cena | 30% | ~900 kcal |
+| Colazione | 15% | ~450 kcal |
+| Spuntino del mattino | 7,5% | ~225 kcal |
+| Pranzo | 35% | ~1050 kcal |
+| Merenda | 7,5% | ~225 kcal |
+| Cena | 35% | ~1050 kcal |
+
+Questa ripartizione viene dallo schema di dieta che mi hai passato
+(colazione 15%, spuntini 7-8% ciascuno, pranzo e cena 35%): pasti principali
+pieni e spuntini piccoli, che è anche come mangi tu.
 
 In home la card **Il piatto di oggi** somma i piatti scelti e li confronta
 con l'obiettivo, con tolleranza ±15% (sotto / in linea / sopra). Aprendo un
@@ -74,7 +78,16 @@ principale, pane, frutta secca, uno yogurt in più) invece di fingere che
 torni. Se il fabbisogno reale è più basso, basta correggere attività o peso
 nel profilo.
 
-## 4. Quali alimenti, con che valori, e come combinarli
+## 4. Più buono che preciso
+
+Dove una combinazione era giusta ma triste (lenticchie e uovo sodo, ceci
+lessi, tofu in padella) il piatto è scritto come lo cucineresti davvero:
+*lenticchie al curry con latte di cocco*, *ceci al curry e latte di cocco*,
+*tempeh scottato con pecorino e carciofi*. Le kcal si spostano di poco e
+restano comunque delle stime: meglio un piatto che hai voglia di preparare
+che un numero esatto su un piatto che salti.
+
+## 5. Quali alimenti, con che valori, e come combinarli
 
 ### I tuoi soliti, già dentro
 pasta con i sughi, svizzere vegane, tonno, prosciutto crudo, wasa, pesce
@@ -149,7 +162,7 @@ zuppe, polpette, teglie di verdure, muffin-frittata…). In *Settimana* c'è la
 sezione **Da preparare in anticipo** con i giorni in cui tornano: è la lista
 della domenica.
 
-## 5. Stagionalità di frutta e verdura
+## 6. Stagionalità di frutta e verdura
 
 Le stagioni degli ingredienti seguono il calendario italiano (quello che
 pubblica anche Altroconsumo mese per mese), riportato sulle quattro stagioni
@@ -169,7 +182,7 @@ attivi in quella stagione**: è il percorso che avevi chiesto (prima il
 catalogo, poi tu togli, poi nascono i menù). Da *Dieta → Ingredienti* puoi
 spegnere un ingrediente in una stagione o del tutto, e i menù si rigenerano.
 
-## 6. Sostituzioni
+## 7. Sostituzioni
 
 Resta tutto com'era chiesto: ogni pasto propone un piatto e fino a **4
 alternative** già pronte (con le kcal accanto), e in *Cucina* puoi escludere

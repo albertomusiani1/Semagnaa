@@ -28,9 +28,13 @@ import {
   durataStimataMinuti,
   inStagione,
   quantiEsercizi,
+  quantiEserciziDistinti,
 } from '../dominio/allenamenti.ts';
-import { ultimiGiorni } from '../dominio/calendario.ts';
+import { dataLunga, ultimiGiorni } from '../dominio/calendario.ts';
 import { pulisci } from '../dominio/testo.ts';
+
+/** Le date dello storico in italiano: `20 dicembre`, non `2026-12-20`. */
+const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
 import type { Allenamento as Scheda, Blocco, Esercizio } from '../dominio/tipi.ts';
 
 export function Allenamento({ tipo }: { tipo: string }) {
@@ -65,12 +69,12 @@ function Elenco() {
                   </div>
                 </div>
                 <p class="micro">
-                  {interpola(T.allenamenti.esercizi, { n: quantiEsercizi(passi) })} ·{' '}
+                  {interpola(T.allenamenti.esercizi, { n: quantiEserciziDistinti(passi) })} ·{' '}
                   {interpola(T.allenamenti.minuti, { n: durataStimataMinuti(passi) })}
                   {!disponibile ? ` · ${T.allenamenti.fuoriStagione}` : ''}
                 </p>
                 <div class="bottoni">
-                  <a class="btn" href={indirizzo('allenamento', scheda.id)}>
+                  <a class="btn btn--vuoto" href={indirizzo('allenamento', scheda.id)}>
                     <Icona nome="matita" dimensione={16} />
                     {T.allenamenti.modifica}
                   </a>
@@ -102,7 +106,7 @@ function Elenco() {
                     <div class="voce__testo">
                       <p class="voce__nome">{T.impegni[sessione.impegno]}</p>
                       <p class="voce__sotto">
-                        {sessione.data}
+                        {dataLunga(sessione.data, FORMATO_DATA)}
                         {sessione.minuti !== undefined ? ` · ${sessione.minuti}′` : ''}
                       </p>
                     </div>

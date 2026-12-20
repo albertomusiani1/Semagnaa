@@ -217,7 +217,18 @@
     "segna": "Segna come fatta",
     "segnata": "Segnata nello storico.",
     "ripetizioniPronto": "Quando hai finito, tocca Avanti.",
-    "tieniSchermo": "Lo schermo resta acceso durante la sessione."
+    "tieniSchermo": "Lo schermo resta acceso durante la sessione.",
+    "pronti": "Pronti?",
+    "prontiAiuto": "Si parte fra poco. Tocca per saltare l’attesa.",
+    "saltaRiposo": "Salta il riposo",
+    "fatto": "Fatto",
+    "avantiAiuto": "Quando hai finito, tocca Fatto.",
+    "anteprima": "Com’è fatta",
+    "quantiEsercizi": "{n} esercizi",
+    "esercizioSu": "Esercizio {indice} di {totale}",
+    "riepilogo": "{esercizi} esercizi · {minuti} minuti",
+    "inPausa": "In pausa",
+    "riprendiTocca": "Tocca per riprendere"
   },
   "impostazioni": {
     "titolo": "Impostazioni",
@@ -361,6 +372,7 @@
     "daPrepararePochi": "Questa settimana non c’è niente da preparare prima.",
     "soloAnticipo": "Solo quelli da preparare in anticipo",
     "consiglioSotto": "Sotto l’obiettivo di {n} kcal: porzioni più generose del piatto principale, oppure pane, frutta secca o uno yogurt in più.",
-    "consiglioSopra": "Sopra l’obiettivo di {n} kcal: alleggerisci il condimento o riduci la porzione del piatto principale."
+    "consiglioSopra": "Sopra l’obiettivo di {n} kcal: alleggerisci il condimento o riduci la porzione del piatto principale.",
+    "suKcal": "di {obiettivo} kcal"
   }
 }

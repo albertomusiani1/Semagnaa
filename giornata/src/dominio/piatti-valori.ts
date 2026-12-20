@@ -145,6 +145,26 @@ export const VALORI: Readonly<Record<string, Triade>> = {
   'teglia-verdure-feta': [20, 30, 22],
   'zuppa-ceci-rosmarino': [27, 62, 16],
   'insalata-pollo-avocado': [38, 20, 24],
+
+  /* Dalla dieta tipo */
+  'latte-avena': [15, 40, 9],
+  'latte-cornflakes': [13, 48, 7],
+  'kiwi-yogurt': [7, 22, 1],
+  'mela-yogurt': [7, 20, 1],
+  'clementine-yogurt': [7, 19, 1],
+  'pera-yogurt': [7, 22, 1],
+  'risotto-funghi': [12, 70, 12],
+  'risotto-spinaci': [13, 70, 12],
+  'pasta-peperoni': [15, 64, 13],
+  'polenta-formaggio': [13, 68, 20],
+  'ceci-curry-cocco': [17, 44, 17],
+  'lenticchie-curry-cocco': [18, 42, 16],
+  'ceci-uovo-finocchi': [21, 42, 18],
+  'fagioli-pecorino-carciofi': [24, 38, 20],
+  'piselli-ricotta': [22, 29, 13],
+  'lupini-uovo': [30, 12, 15],
+  'tempeh-pecorino-carciofi': [37, 13, 23],
+  'lenticchie-frittata': [31, 44, 4],
 };
 
 /**
@@ -153,6 +173,9 @@ export const VALORI: Readonly<Record<string, Triade>> = {
  * preparare la domenica per non ritrovarsi a cucinare ogni sera.
  */
 export const ANTICIPO: ReadonlySet<string> = new Set([
+  'ceci-curry-cocco',
+  'lenticchie-curry-cocco',
+  'lenticchie-frittata',
   'overnight-oats',
   'pancake-avena',
   'budino-semi',

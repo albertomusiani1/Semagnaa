@@ -38,6 +38,14 @@ saranno apribili, si correggono in due file soli:
 - **Ricette tue**: quando me le dai, le aggiungo al catalogo (da *Cucina →
   Piatti → Aggiungi* puoi già farlo tu: ingredienti, pasti, valori e la
   spunta «si prepara in anticipo»; la fibra la calcolo io dagli ingredienti).
+- **Aspetto e sessione**: l'app adesso è rifatta sul modo di Yazio (anelli,
+  carte bianche, barre colorate per i macro) e la sessione di allenamento sul
+  modo della Nike (anteprima, conto alla rovescia, timer ad anello, avanzamento
+  automatico, riepilogo). Provale sul telefono e dimmi cosa stona.
+- **Le kcal della giornata restano sotto l'obiettivo** (circa 2000-2400 su
+  3010) perché l'app non decide le porzioni. Se vuoi che ci arrivi, le strade
+  sono due: scrivere le quantità nei piatti, oppure lasciare che sia il
+  consiglio del bilancio a dirti quanto caricare. Per ora ho tenuto la seconda.
 - **Ingredienti per stagione**: il catalogo è una proposta. Tocca a te
   spegnere quello che non mangi, stagione per stagione. I menù si rifanno da
   soli dopo.

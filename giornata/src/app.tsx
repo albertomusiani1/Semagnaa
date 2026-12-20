@@ -43,7 +43,7 @@ export function App() {
       </a>
 
       {pagina === 'oggi' && <Oggi />}
-      {pagina === 'settimana' && <Settimana />}
+      {pagina === 'settimana' && <Settimana giorno={parametro} />}
       {pagina === 'cucina' && <Cucina />}
       {pagina === 'allenamento' && <Allenamento tipo={parametro} />}
       {pagina === 'pensieri' && <Pensieri />}

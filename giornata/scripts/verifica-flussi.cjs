@@ -216,10 +216,12 @@ async function prova(nome, lavoro) {
     await pagina.waitForSelector('.giorni .giorno');
     const chiuso = pagina.locator(".giorno[data-oggi='no'] .giorno__testa").first();
     await chiuso.click();
-    await pagina.waitForSelector('.bilancio__kcal');
-    const testo = await pagina.locator('.bilancio__kcal').first().innerText();
-    if (!/\d+ di \d+ kcal/.test(testo)) throw new Error(`bilancio illeggibile: ${testo}`);
-    if ((await pagina.locator('.bilancio .macro').first().count()) !== 1) throw new Error('mancano le barre dei macro');
+    await pagina.waitForSelector('.bilancio .anello');
+    const testo = await pagina.locator('.bilancio .anello__centro').first().innerText();
+    if (!/\d+\s+di \d+ kcal/.test(testo.replace(/\n/g, ' '))) {
+      throw new Error(`anello illeggibile: ${testo}`);
+    }
+    if ((await pagina.locator('.bilancio .macro').count()) !== 4) throw new Error('mancano le barre dei macro');
   });
 
   await prova('la settimana elenca cosa preparare in anticipo', async () => {
@@ -275,12 +277,18 @@ async function prova(nome, lavoro) {
     await pagina.waitForSelector('text=Affondi (provato)');
   });
 
-  await prova('la sessione parte e avanza', async () => {
+  await prova('la sessione parte col conto alla rovescia e avanza', async () => {
     await pagina.goto(`${base}#/sessione/hiit`);
+    await pagina.waitForSelector('.anteprima__lista li');
     await pagina.locator('button', { hasText: 'Parti' }).first().click();
+    // «Pronti?»: tre secondi, e si può saltare toccando lo schermo.
+    await pagina.waitForSelector('.conto');
+    await pagina.locator('.sessione--pronti').click();
+    await pagina.waitForSelector('.sessione__piede');
+    // Un passo a tempo mostra l'anello, uno a ripetizioni il contatore.
+    await pagina.waitForSelector('.sessione__anello, .crono');
+    await pagina.locator('.sessione__piede .btn--grande').click();
     await pagina.waitForSelector('.sessione__nome');
-    await pagina.locator('button', { hasText: 'Avanti' }).first().click();
-    await pagina.waitForSelector('.crono');
     await scatta('sessione');
   });
 

@@ -96,13 +96,17 @@ export function obiettivi(profilo: Profilo): Obiettivi {
   return { kcal, proteine, carboidrati, grassi, fibra: FIBRA_AL_GIORNO };
 }
 
-/** Come si spartisce la giornata fra i pasti, a pasti tutti accesi. */
+/**
+ * Come si spartisce la giornata fra i pasti, a pasti tutti accesi.
+ * È lo schema della dieta tipo portata dal proprietario (15% colazione,
+ * 7,5% per spuntino e merenda, 35% pranzo e cena).
+ */
 export const QUOTE: Readonly<Record<Pasto, number>> = {
-  colazione: 0.2,
-  spuntino: 0.1,
-  pranzo: 0.3,
-  merenda: 0.1,
-  cena: 0.3,
+  colazione: 0.15,
+  spuntino: 0.075,
+  pranzo: 0.35,
+  merenda: 0.075,
+  cena: 0.35,
 };
 
 /** Le quote dei soli pasti accesi, riportate a somma 1. */

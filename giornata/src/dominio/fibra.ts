@@ -26,6 +26,7 @@ export const FIBRA_INGREDIENTE: Readonly<Record<string, number>> = {
   polenta: 2,
   avena: 6,
   'fette-biscottate': 1,
+  'corn-flakes': 1,
 
   /* Legumi e derivati */
   lenticchie: 7,
@@ -33,6 +34,7 @@ export const FIBRA_INGREDIENTE: Readonly<Record<string, number>> = {
   fagioli: 7,
   piselli: 6,
   hummus: 4,
+  lupini: 7,
   tofu: 2,
   tempeh: 3,
   seitan: 1,
