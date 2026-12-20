@@ -175,7 +175,7 @@
     "perLato": "per lato",
     "ripetizioni": "{n} ripetizioni",
     "video": "Video",
-    "videoAiuto": "Il video si apre qui dentro, senza uscire dall’app.",
+    "videoAiuto": "Il video si apre qui dentro, senza uscire dall’app. Nell’anteprima del browser YouTube è bloccato: lì serve il link.",
     "senzaMobilita": "Salta la mobilità",
     "conMobilita": "Con la mobilità",
     "ripristina": "Rimetti la scheda com’era",
@@ -191,7 +191,9 @@
     "notaCampo": "Nota",
     "aTempo": "A tempo",
     "aRipetizioni": "A ripetizioni",
-    "chiudiVideo": "Chiudi il video"
+    "chiudiVideo": "Chiudi il video",
+    "apriFuori": "Aprilo su YouTube",
+    "videoNonSiVede": "Se resta bianco, il video è bloccato qui: aprilo su YouTube."
   },
   "impegni": {
     "classico": "Allenamento classico",

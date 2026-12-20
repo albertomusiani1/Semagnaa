@@ -49,14 +49,21 @@ export function Video({ indirizzo, nome, apertoDiPartenza = false, compatto = fa
       </button>
 
       {aperto && (
-        <div class="video__cornice">
-          <iframe
-            src={incorporato}
-            title={`${T.allenamenti.video}: ${nome}`}
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
+        <div class="video__aperto">
+          <div class="video__cornice">
+            <iframe
+              src={incorporato}
+              title={`${T.allenamenti.video}: ${nome}`}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
+          {/* Dentro un'anteprima incorporata YouTube non si lascia mostrare e
+              resta un rettangolo bianco: il link di scorta c'è sempre. */}
+          <a class="video__fuori" href={indirizzo} target="_blank" rel="noreferrer noopener">
+            {T.allenamenti.apriFuori}
+          </a>
         </div>
       )}
     </div>

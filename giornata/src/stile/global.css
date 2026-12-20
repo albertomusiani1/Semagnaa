@@ -638,6 +638,33 @@ textarea {
   box-shadow: var(--ombra);
 }
 
+/* La carta di una scheda d'allenamento: `.carta` da sola non ha margini
+   interni, e testo e bottoni finivano attaccati ai bordi. */
+.carta-scheda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4);
+}
+
+.carta-scheda > h3 {
+  margin: 0;
+}
+
+.carta-scheda > p {
+  margin: 0;
+}
+
+.carta-scheda .bottoni {
+  margin-top: var(--s2);
+}
+
+/* Su schermo largo il bottone principale non deve diventare una striscia:
+   i due bottoni restano della stessa misura. */
+.carta-scheda .bottoni--affiancati .btn--pieno {
+  max-width: 18rem;
+}
+
 /* Numeri sempre tabellari: le colonne non ballano. */
 .valori,
 .crono,
@@ -1403,9 +1430,25 @@ input[type='radio'] {
 }
 
 /* Col video aperto l'anello si fa più piccolo: i comandi restano sotto. */
-.sessione__corpo:has(.video__cornice) .anello {
-  width: 128px !important;
-  height: 128px !important;
+/* Col video aperto lo spazio è poco: l'anello e il nome si fanno da parte,
+   il bottone che chiude non prende tutta la riga. */
+.sessione__corpo:has(.video__aperto) .anello {
+  width: 104px !important;
+  height: 104px !important;
+}
+
+.sessione__corpo:has(.video__aperto) .sessione__nome {
+  font-size: var(--testo-l);
+}
+
+.sessione__corpo:has(.video__aperto) {
+  gap: var(--s2);
+  justify-content: flex-start;
+}
+
+.sessione .video > .btn {
+  width: auto;
+  align-self: center;
 }
 
 .sessione__nome {
@@ -1634,8 +1677,22 @@ input[type='radio'] {
 
 /* Nella sessione il video deve stare sopra i comandi, non al posto loro. */
 .sessione .video__cornice {
-  max-width: 150px;
-  max-height: 26vh;
+  max-width: 180px;
+  max-height: 34vh;
+}
+
+/* Il player con sotto il link di scorta. */
+.video__aperto {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.video__fuori {
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
 }
 
 .video__cornice iframe {
@@ -1665,4 +1722,8 @@ input[type='radio'] {
 
 .esercizio .video--aperto .video__cornice {
   max-width: 220px;
+}
+
+.esercizio .video--aperto .video__aperto {
+  margin-top: var(--s2);
 }

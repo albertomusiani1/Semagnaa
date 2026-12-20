@@ -60,13 +60,9 @@ function Elenco() {
             const passi = costruisciSessione(scheda);
             const disponibile = inStagione(scheda, stagione.value);
             return (
-              <article class="carta" key={scheda.id}>
-                <div class="scheda-pensiero__testa">
-                  <div>
-                    <h3 class="scheda-pensiero__titolo">{scheda.nome}</h3>
-                    <p class="piccolo tenue">{scheda.sottotitolo}</p>
-                  </div>
-                </div>
+              <article class="carta carta-scheda" key={scheda.id}>
+                <h3 class="scheda-pensiero__titolo">{scheda.nome}</h3>
+                <p class="piccolo tenue">{scheda.sottotitolo}</p>
                 <p class="micro">
                   {interpola(T.allenamenti.esercizi, { n: quantiEserciziDistinti(passi) })} ·{' '}
                   {interpola(T.allenamenti.minuti, { n: durataStimataMinuti(passi) })}
