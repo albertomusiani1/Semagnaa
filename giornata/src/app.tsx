@@ -10,6 +10,7 @@ import { aggiornamentoPronto, ricarica } from './aggiornamento.ts';
 import { erroreSalvataggio, pronto } from './stato/negozio.ts';
 import { Allenamento } from './schermate/Allenamento.tsx';
 import { Cucina } from './schermate/Cucina.tsx';
+import { Libreria } from './schermate/Libreria.tsx';
 import { Impostazioni } from './schermate/Impostazioni.tsx';
 import { Oggi } from './schermate/Oggi.tsx';
 import { Pensieri } from './schermate/Pensieri.tsx';
@@ -47,6 +48,7 @@ export function App() {
       {pagina === 'cucina' && <Cucina />}
       {pagina === 'allenamento' && <Allenamento tipo={parametro} />}
       {pagina === 'pensieri' && <Pensieri />}
+      {pagina === 'libreria' && <Libreria />}
       {pagina === 'impostazioni' && <Impostazioni />}
 
       <Barra />

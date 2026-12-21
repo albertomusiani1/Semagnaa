@@ -14,6 +14,7 @@ const VOCI: readonly { pagina: Pagina; etichetta: string; icona: NomeIcona }[] =
   { pagina: 'settimana', etichetta: T.nav.settimana, icona: 'settimana' },
   { pagina: 'allenamento', etichetta: T.nav.allenamenti, icona: 'manubrio' },
   { pagina: 'pensieri', etichetta: T.nav.pensieri, icona: 'pensieri' },
+  { pagina: 'libreria', etichetta: T.nav.libreria, icona: 'libri' },
 ];
 
 export function Barra() {

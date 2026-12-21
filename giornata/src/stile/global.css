@@ -1968,3 +1968,246 @@ input[type='radio'] {
 .esercizio .video--aperto .video__aperto {
   margin-top: var(--s2);
 }
+
+/* --- Libri e film ---------------------------------------------------------
+   L'invito del consigliere è la prima cosa della schermata: una carta calda
+   che si legge come una domanda, non come un bottone di sistema. */
+.invito {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s4);
+  border: 0;
+  border-radius: var(--raggio-grande);
+  background: var(--mente-sfumatura);
+  color: var(--inchiostro);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -20px color-mix(in srgb, var(--mente-2) 70%, transparent);
+}
+
+.invito__testo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invito__titolo {
+  font-size: var(--testo-m);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.invito__sotto {
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+}
+
+.invito__azione {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--mente-2);
+}
+
+/* I segmenti: tutto / carta / schermo. */
+.segmenti {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--carta-2);
+}
+
+.segmenti .btn--scelta {
+  flex: 1;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  padding: var(--s2) var(--s3);
+  font-size: var(--testo-s);
+}
+
+.segmenti .btn--scelta[aria-pressed='true'] {
+  background: var(--superficie);
+  color: var(--inchiostro);
+  border-color: transparent;
+  box-shadow: 0 2px 8px -4px rgb(0 0 0 / 0.25);
+  font-weight: 650;
+}
+
+/* I chip dei generi: si scelgono a più d'uno, quindi devono stare larghi. */
+.chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.btn--chip {
+  border: 1px solid var(--bordo-forte);
+  border-radius: 999px;
+  padding: 6px var(--s3);
+  background: var(--superficie);
+  color: var(--inchiostro);
+  font-weight: 500;
+  font-size: var(--testo-xs);
+  min-height: 0;
+}
+
+.btn--chip[aria-pressed='true'] {
+  border-color: var(--primario);
+  background: var(--primario-velo);
+  color: var(--primario);
+  font-weight: 650;
+}
+
+/* Una riga dell'elenco: titolo, caratteristiche, stato in colonna a destra. */
+.voci--opere .voce {
+  align-items: flex-start;
+}
+
+.voce--opera .voce__apri {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.voce--opera .voce__nome {
+  font-size: var(--testo-m);
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+.voce--opera .voce__sotto {
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+}
+
+.voce--opera .voce__generi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.bollino--genere {
+  display: inline-block;
+  margin: 0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--carta-2);
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+}
+
+/* Ventitré generi in fila coprirebbero la schermata: stanno chiusi finché
+   non servono. */
+.piega {
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  padding: var(--s3);
+}
+
+.piega > summary {
+  cursor: pointer;
+  font-size: var(--testo-xs);
+  font-weight: 650;
+  color: var(--inchiostro-tenue);
+  list-style: none;
+}
+
+.piega > summary::-webkit-details-marker { display: none; }
+
+.piega > summary::after {
+  content: '';
+  float: right;
+  width: 7px;
+  height: 7px;
+  margin-top: 3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.piega[open] > summary::after { transform: rotate(225deg); margin-top: 6px; }
+
+.piega > .chip { margin-top: var(--s3); }
+
+.voce--opera .voce__stato {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+}
+
+.voce--opera[data-stato='finito'] .voce__stato {
+  color: var(--cibo-1);
+  letter-spacing: 1px;
+}
+
+/* La dettatura: si vede che sta ascoltando, e si legge quello che ha capito. */
+.ascolto {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--s2) 0 0;
+  font-size: var(--testo-xs);
+  color: var(--inchiostro-tenue);
+}
+
+.ascolto__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mente-1);
+  animation: pulsa 1.2s ease-in-out infinite;
+}
+
+@keyframes pulsa {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascolto__punto { animation: none; }
+}
+
+.consigliere {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.stelle {
+  display: flex;
+  gap: var(--s2);
+}
+
+.stella {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--bordo-forte);
+}
+
+.stella[aria-pressed='true'] {
+  color: var(--cibo-1);
+}

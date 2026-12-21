@@ -54,3 +54,15 @@ saranno apribili, si correggono in due file soli:
 - **Ingredienti per stagione**: il catalogo è una proposta. Tocca a te
   spegnere quello che non mangi, stagione per stagione. I menù si rifanno da
   soli dopo.
+
+## Libri e film
+
+- La dettatura usa il riconoscimento vocale del telefono (Web Speech API). Su
+  iPhone, Safari lo ha solo dalla 14.5 in poi e chiede il permesso al microfono
+  ogni volta: se non c'è, l'app lo dice e si scrive a mano.
+- Le caratteristiche le capisce dalle parole che dici dopo il titolo («Dune
+  romanzo fantascienza»): non cerca su internet, perché l'app non chiama
+  nessun servizio esterno. Se un giorno vuoi che riconosca il titolo da solo
+  serve un catalogo online, e va deciso quale.
+- Le soglie di «corto / medio / lungo» (100 e 135 minuti, 250 e 450 pagine) le
+  ho messe io: dimmi se le senti diverse.

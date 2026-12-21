@@ -18,6 +18,7 @@ import type {
   Sessione,
   Stagione,
 } from '../dominio/tipi.ts';
+import type { Opera } from '../dominio/opere.ts';
 import type { Piano } from '../dominio/allenamenti.ts';
 import type { Profilo } from '../dominio/nutrizione.ts';
 import type { Spegnimenti } from '../dominio/menu.ts';
@@ -48,6 +49,8 @@ export interface Dati {
   /** Allenamenti ritoccati dal proprietario, per id. */
   allenamenti: Record<string, Allenamento>;
   progetti: readonly Progetto[];
+  /** Libri, fumetti, film e serie: da leggere, da vedere, già finiti. */
+  opere: readonly Opera[];
   /** Quale giro del pensiero del giorno si sta guardando, e di che giorno. */
   pensiero: { data: string; giro: number };
   /** Peso, altezza, età e attività: da qui escono calorie e macronutrienti. */

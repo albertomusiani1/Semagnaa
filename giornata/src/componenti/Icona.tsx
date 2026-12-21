@@ -22,6 +22,8 @@ export type NomeIcona =
   | 'manubrio'
   | 'archivio'
   | 'lista'
+  | 'microfono'
+  | 'libri'
   | 'forchetta';
 
 const TRACCIATI: Record<NomeIcona, string> = {
@@ -44,6 +46,8 @@ const TRACCIATI: Record<NomeIcona, string> = {
   manubrio: '<path d="M3 9v6M6.5 7v10M17.5 7v10M21 9v6M6.5 12h11"/>',
   archivio: '<path d="M3 7h18v3H3zM5 10v9h14v-9M10 14h4"/>',
   lista: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  microfono: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  libri: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
   forchetta: '<path d="M7 3v6a2.5 2.5 0 0 0 5 0V3M9.5 11v10M17 3c-1.5 1.5-2 3-2 5s.6 2.5 2 2.5V3zM17 10.5V21"/>',
 };
 

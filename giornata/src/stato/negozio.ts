@@ -17,6 +17,7 @@ import { ALLENAMENTI_SEED } from '../dominio/allenamenti-seed.ts';
 import { PIANO_PREDEFINITO, commutaSessione as commuta, pianoDiStagione } from '../dominio/allenamenti.ts';
 import { generaMenu, semeNuovo, vociDelGiorno } from '../dominio/menu.ts';
 import type { MiraPasto } from '../dominio/menu.ts';
+import type { Opera } from '../dominio/opere.ts';
 import { dataISO, giornoDi, lunediDi, stagioneDi } from '../dominio/calendario.ts';
 import {
   PROFILO_PREDEFINITO,
@@ -57,6 +58,7 @@ const PREDEFINITI: Dati = {
   sessioni: [],
   allenamenti: {},
   progetti: [],
+  opere: [],
   pensiero: { data: '', giro: 0 },
   profilo: PROFILO_PREDEFINITO,
 };
@@ -372,6 +374,30 @@ export async function eliminaProgetto(id: string): Promise<void> {
     dati.progetti.value.filter((p) => p.id !== id),
   );
 }
+
+/* --- Azioni: libri e film ------------------------------------------------- */
+
+/** Le opere in ordine: prima le più recenti, a parità di data per titolo. */
+export const opere = computed(() =>
+  [...dati.opere.value].sort(
+    (a, b) => b.aggiuntoIl.localeCompare(a.aggiuntoIl) || a.titolo.localeCompare(b.titolo, 'it'),
+  ),
+);
+
+export async function salvaOpera(opera: Opera): Promise<void> {
+  const altre = dati.opere.value.filter((o) => o.id !== opera.id);
+  await salva('opere', [...altre, opera]);
+}
+
+export async function eliminaOpera(id: string): Promise<void> {
+  await salva(
+    'opere',
+    dati.opere.value.filter((o) => o.id !== id),
+  );
+}
+
+/** Il giro del consiglio: toccando «un'altra» cambia il seme e cambiano i titoli. */
+export const giroConsiglio = signal(0);
 
 export async function cambiaPensiero(): Promise<void> {
   const corrente = dati.pensiero.value;

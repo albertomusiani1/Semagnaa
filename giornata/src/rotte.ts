@@ -14,6 +14,7 @@ export type Pagina =
   | 'allenamento'
   | 'sessione'
   | 'pensieri'
+  | 'libreria'
   | 'impostazioni';
 
 export interface Rotta {
@@ -28,6 +29,7 @@ const PAGINE: readonly Pagina[] = [
   'allenamento',
   'sessione',
   'pensieri',
+  'libreria',
   'impostazioni',
 ];
 

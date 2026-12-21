@@ -416,6 +416,72 @@ async function prova(nome, lavoro) {
     await scatta('scuro');
   });
 
+  await prova('un titolo si aggiunge a libri e film', async () => {
+    await pagina.goto(`${base}#/libreria`);
+    await pagina.waitForSelector('.invito');
+    await pagina.locator('button', { hasText: 'Nuovo titolo' }).click();
+    await pagina.fill('.pannello input[type=text]', 'Il nome della rosa');
+    await pagina.locator('.pannello .chip button', { hasText: 'Romanzo' }).first().click();
+    await pagina.locator('.pannello .chip button', { hasText: 'Giallo' }).first().click();
+    await pagina.locator('.pannello button', { hasText: 'Salva' }).click();
+    await pagina.waitForSelector('.voce--opera');
+    const riga = await pagina.locator('.voce--opera').first().innerText();
+    if (!/Il nome della rosa/.test(riga)) throw new Error(`riga: ${riga}`);
+    await scatta('libreria');
+  });
+
+  await prova('i titoli si cercano e si filtrano per mondo', async () => {
+    await pagina.goto(`${base}#/libreria`);
+    await pagina.locator('button', { hasText: 'Nuovo titolo' }).click();
+    await pagina.fill('.pannello input[type=text]', 'Dune');
+    await pagina.locator('.pannello .chip button', { hasText: 'Film' }).first().click();
+    await pagina.locator('.pannello .chip button', { hasText: 'Fantascienza' }).first().click();
+    await pagina.locator('.pannello button', { hasText: 'Salva' }).click();
+    await pagina.waitForSelector('.voce--opera');
+    // La ricerca tiene solo quello che corrisponde.
+    await pagina.fill('input[type=search]', 'dune');
+    await pagina.waitForFunction(() => document.querySelectorAll('.voce--opera').length === 1);
+    await pagina.fill('input[type=search]', '');
+    // Il segmento «Da leggere» lascia fuori i film.
+    await pagina.locator('.segmenti button', { hasText: 'Da leggere' }).click();
+    await pagina.waitForFunction(
+      () => !/Dune/.test(document.querySelector('.voci--opere')?.textContent ?? ''),
+    );
+  });
+
+  await prova('il consigliere propone un titolo', async () => {
+    await pagina.goto(`${base}#/libreria`);
+    await pagina.waitForSelector('.voce--opera');
+    await pagina.click('.invito');
+    await pagina.waitForSelector('.pannello');
+    await pagina.locator('.pannello .chip button', { hasText: 'Guardare' }).click();
+    await pagina.locator('.pannello button', { hasText: 'Scegli tu per me' }).click();
+    await pagina.waitForSelector('.pannello .voce');
+    const proposta = await pagina.locator('.pannello .voce').first().innerText();
+    if (!/Dune/.test(proposta)) throw new Error(`proposta: ${proposta}`);
+    await scatta('libreria-consigliere');
+  });
+
+  await prova('un titolo si modifica e si elimina', async () => {
+    await pagina.goto(`${base}#/libreria`);
+    await pagina.reload();
+    await pagina.waitForSelector('.voce--opera');
+    const quanti = await pagina.locator('.voce--opera').count();
+    await pagina.locator('.voce--opera .voce__apri', { hasText: 'Dune' }).click();
+    await pagina.locator('.pannello .chip button', { hasText: 'Finito' }).click();
+    await pagina.locator('.pannello .stella').nth(3).click();
+    await pagina.locator('.pannello button', { hasText: 'Salva' }).click();
+    await pagina.waitForFunction(
+      () => /★/.test(document.querySelector('.voci--opere')?.textContent ?? ''),
+    );
+    await pagina.locator('.voce--opera .voce__apri', { hasText: 'Dune' }).click();
+    await pagina.locator('.pannello button[aria-label="Elimina"]').click();
+    await pagina.waitForFunction(
+      (atteso) => document.querySelectorAll('.voce--opera').length === atteso,
+      quanti - 1,
+    );
+  });
+
   await browser.close();
   server.close();
 
