@@ -133,7 +133,7 @@ try {
 
   // --- 8. convivenza con il resto --------------------------------------
   await p.goto(BASE, { waitUntil: 'networkidle' });
-  await p.waitForSelector('#conteggio');
+  await p.waitForSelector('[data-conteggio="ricette"]');
   const archivio = await p.evaluate(() => ({
     ricette: JSON.parse(localStorage.getItem('semagnaa:ricette') ?? '[]').length,
     idee: JSON.parse(localStorage.getItem('semagnaa:idee') ?? '[]').length,

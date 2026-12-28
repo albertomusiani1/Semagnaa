@@ -87,6 +87,28 @@ export function filtriVinoAttivi(filtri: FiltriVino): number {
   return attivi;
 }
 
+/**
+ * Qualche bottiglia a caso, per l'ingresso in cantina: si entra e si vede
+ * subito del vino, non un modulo vuoto.
+ *
+ * Il generatore arriva da fuori per poter essere fissato nei test: in
+ * pagina è `Math.random`.
+ */
+export function viniACaso(vini: readonly Vino[], quanti: number, casuale: () => number = Math.random): Vino[] {
+  const quantiEstratti = Math.max(0, Math.min(Math.floor(quanti), vini.length));
+  const mazzo = [...vini];
+  // Fisher-Yates parziale: estrae elementi distinti senza rimescolare tutto.
+  for (let i = 0; i < quantiEstratti; i += 1) {
+    const sorteggiato = Math.min(mazzo.length - 1, i + Math.floor(casuale() * (mazzo.length - i)));
+    const scelto = mazzo[sorteggiato];
+    const corrente = mazzo[i];
+    if (scelto === undefined || corrente === undefined) continue;
+    mazzo[i] = scelto;
+    mazzo[sorteggiato] = corrente;
+  }
+  return mazzo.slice(0, quantiEstratti);
+}
+
 /** In cantina si cerca per produttore: prima la cantina, poi l'annata recente. */
 export function ordinaVini(vini: readonly Vino[]): Vino[] {
   return [...vini].sort(

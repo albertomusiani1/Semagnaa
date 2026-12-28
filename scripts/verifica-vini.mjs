@@ -2,8 +2,10 @@
  * Verifica 20 della Definizione di Fatto: la cantina, dal vino vuoto alla
  * ricerca con i filtri.
  *
- * Controlla il percorso richiesto: si entra e si vedono **solo i filtri**,
- * si sceglie, si tocca Cerca e solo allora compaiono le bottiglie. Più: la
+ * Controlla il percorso richiesto: si entra e si vede subito **l'elenco**
+ * (qualche bottiglia a caso), i filtri stanno in un **pop-up** che si apre
+ * da "Cerca un vino" o dall'imbuto, e i vini si filtrano **solo** dopo aver
+ * toccato Cerca. Più: la
  * foto scattata viene rimpicciolita e salvata sul dispositivo, la
  * descrizione lunga si vede **solo** aprendo il singolo vino, e cancellando
  * un vino sparisce anche la sua foto.
@@ -61,7 +63,7 @@ try {
   await p.goto(`${BASE}vini/`, { waitUntil: 'networkidle' });
   await p.waitForSelector('#quanti');
   ok('cantina vuota: compare l invito', await p.locator('#vuota').isVisible());
-  ok('cantina vuota: nessun modulo di ricerca', !(await p.locator('#ricerca').isVisible()));
+  ok('cantina vuota: niente azioni di ricerca', !(await p.locator('#azioni').isVisible()));
 
   // --- 2. primo vino, con foto ------------------------------------------
   const descrizioneLunga = 'Aperto per il compleanno di mia madre, con l arrosto. Da ricomprare.';
@@ -140,12 +142,18 @@ try {
     gusto: 'Asciutto, vivace.',
   });
 
-  // --- 4. la cantina si apre sui filtri, non sui risultati --------------
+  // --- 4. la cantina si apre sulle bottiglie, non su un modulo ---------
   await p.goto(`${BASE}vini/`, { waitUntil: 'networkidle' });
-  await p.waitForSelector('#ricerca');
-  ok('entrando si vedono i filtri', await p.locator('#ricerca').isVisible());
-  ok('entrando NON si vedono i vini', !(await p.locator('#risultati').isVisible()));
+  await p.waitForSelector('.bottiglia');
+  ok('entrando si vedono subito delle bottiglie', (await p.locator('.bottiglia').count()) > 0);
+  ok('entrando i filtri sono chiusi', !(await p.locator('#ricerca').isVisible()));
+  ok('ci sono le due CTA', await p.locator('#apri-ricerca').isVisible());
+  ok('c e il pulsante dei filtri', await p.locator('#apri-filtri').isVisible());
   ok('il conteggio dice quanti vini ci sono', /4 vini in cantina/.test((await p.locator('#quanti').textContent()) ?? ''));
+
+  // Qualche bottiglia a caso: mai più di quante ne chiede la pagina.
+  const quanteSuggerite = await p.locator('.bottiglia').count();
+  ok('entrando si vede una manciata di bottiglie', quanteSuggerite <= 4, `${quanteSuggerite} bottiglie`);
 
   // --- 5. i filtri nascono dai vini inseriti ---------------------------
   const paesi = await p.locator('#paese option').allTextContents();
@@ -153,21 +161,24 @@ try {
   const cantine = await p.locator('#cantina option').allTextContents();
   ok('le cantine vengono dai vini inseriti', cantine.includes('Paltrinieri'), cantine.join(' | '));
 
-  // --- 6. cerca: colore bianco ------------------------------------------
+  // --- 6. il pop-up: si apre dall imbuto, si cerca, si filtra ----------
+  await p.click('#apri-filtri');
+  ok('l imbuto apre il pop-up dei filtri', await p.locator('#ricerca').isVisible());
   await p.locator('.filtri[data-gruppo="colore"] label:has-text("Bianco")').click();
+  ok('finché non si tocca Cerca i vini non sono filtrati', (await p.locator('.bottiglia').count()) === quanteSuggerite);
   await p.click('#cerca');
-  await p.waitForSelector('#risultati:not([hidden])');
-  ok('dopo Cerca compaiono le bottiglie', (await p.locator('.bottiglia').count()) === 2);
-  ok('dopo Cerca i filtri si chiudono', !(await p.locator('#ricerca').isVisible()));
+  await p.waitForTimeout(250);
+  ok('dopo Cerca il pop-up si chiude', !(await p.locator('#ricerca').isVisible()));
+  ok('dopo Cerca restano i vini filtrati', (await p.locator('.bottiglia').count()) === 2);
   ok('il riepilogo dice cosa è stato cercato', /Bianco/.test((await p.locator('#riepilogo-testo').textContent()) ?? ''));
 
   // --- 7. la descrizione lunga NON si vede nell'elenco ------------------
   const testoElenco = (await p.locator('#vetrina').textContent()) ?? '';
   ok('le note lunghe non compaiono nell elenco', !testoElenco.includes('arrosto'));
 
-  // --- 8. torna ai filtri e cerca per stato ----------------------------
+  // --- 8. riapri i filtri e cerca per stato ----------------------------
   await p.click('#cambia-filtri');
-  ok('si torna ai filtri', await p.locator('#ricerca').isVisible());
+  ok('da sopra i risultati si riaprono i filtri', await p.locator('#ricerca').isVisible());
   await p.locator('.filtri[data-gruppo="colore"] label:has-text("Bianco")').click();
   await p.selectOption('#paese', 'Francia');
   await p.waitForTimeout(150);
@@ -217,7 +228,7 @@ try {
   // La home carica (e al primo avvio semina) le ricette: le pagine della
   // cantina non le toccano, ed è giusto così.
   await p.goto(BASE, { waitUntil: 'networkidle' });
-  await p.waitForSelector('#conteggio');
+  await p.waitForSelector('[data-conteggio="ricette"]');
   const esportato = await p.evaluate(() => ({
     ricette: JSON.parse(localStorage.getItem('semagnaa:ricette') ?? '[]').length,
     vini: JSON.parse(localStorage.getItem('semagnaa:vini') ?? '[]').length,

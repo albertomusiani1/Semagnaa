@@ -1,4 +1,10 @@
 ---
+/**
+ * Cantina: si entra e si vedono subito delle bottiglie (qualcuna a caso).
+ * Sopra, due azioni: aggiungi un vino, cerca un vino. La ricerca vive in un
+ * pop-up con tutti i filtri: si scelgono, si tocca Cerca, e solo allora
+ * l'elenco si filtra. Il pulsante con l'imbuto apre lo stesso pop-up.
+ */
 import Base from '../../layouts/Base.astro';
 import Icona from '../../components/Icona.astro';
 import { T } from '../../i18n';
@@ -7,125 +13,170 @@ import { urlModificaVino } from '../../lib/percorsi';
 ---
 
 <Base titolo={T.vini.titolo}>
-  <div class="sezione__intestazione">
-    <h1>{T.vini.titolo}</h1>
-    <a class="bottone bottone--secondario" href={urlModificaVino()}>
+  <header class="testa-sezione">
+    <div>
+      <h1>{T.vini.titolo}</h1>
+      <p class="tenue piccolo" id="quanti"></p>
+    </div>
+  </header>
+
+  <!-- Le due CTA, più l'imbuto che apre i filtri senza passare da Cerca. -->
+  <div class="barra-azioni" id="azioni" hidden>
+    <a class="bottone bottone--accento" href={urlModificaVino()}>
       <Icona nome="piu" dimensione={20} />
       {T.vini.aggiungi}
     </a>
+    <button class="bottone" type="button" id="apri-ricerca">
+      <Icona nome="lente" dimensione={20} />
+      {T.vini.cercaUnVino}
+    </button>
+    <button
+      class="bottone bottone--secondario bottone--icona"
+      type="button"
+      id="apri-filtri"
+      aria-label={T.vini.apriFiltri}
+      title={T.vini.apriFiltri}
+    >
+      <Icona nome="filtro" dimensione={20} />
+      <span class="pallino-filtri" id="pallino-filtri" hidden></span>
+    </button>
   </div>
 
-  <p class="tenue piccolo" id="quanti"></p>
-
-  <!-- Cantina vuota: niente filtri da mostrare, solo l'invito. -->
+  <!-- Cantina vuota: niente da elencare, solo l'invito. -->
   <div id="vuota" hidden>
     <div class="vuoto">
       <p>{T.vini.cantinaVuota}</p>
       <p class="piccolo">{T.vini.cantinaVuotaAiuto}</p>
-      <a class="bottone bottone--grande" href={urlModificaVino()}>
+      <a class="bottone bottone--grande bottone--accento" href={urlModificaVino()}>
         <Icona nome="piu" dimensione={22} />
         {T.vini.aggiungi}
       </a>
     </div>
   </div>
 
-  <!-- Passo 1: solo i filtri. I risultati compaiono dopo "Cerca". -->
-  <form class="ricerca-vini" id="ricerca" hidden>
-    <p class="tenue">{T.vini.aiuto}</p>
-
-    <div class="campo">
-      <label for="testo">{T.vini.campoTesto}</label>
-      <input type="search" id="testo" name="testo" autocomplete="off" />
-    </div>
-
-    <div class="riga-campi">
-      <div class="campo">
-        <label for="paese">{T.vini.campoPaese}</label>
-        <select id="paese" name="paese"><option value="">{T.vini.tutti}</option></select>
-      </div>
-      <div class="campo">
-        <label for="regione">{T.vini.campoRegione}</label>
-        <select id="regione" name="regione"><option value="">{T.vini.tutte}</option></select>
-      </div>
-      <div class="campo">
-        <label for="cantina">{T.vini.campoCantina}</label>
-        <select id="cantina" name="cantina"><option value="">{T.vini.tutte}</option></select>
-      </div>
-    </div>
-
-    <fieldset>
-      <legend>{T.vini.colore}</legend>
-      <ul class="filtri" data-gruppo="colore">
-        {
-          COLORI_VINO.map((colore) => (
-            <li>
-              <label class="filtri__voce">
-                <input type="checkbox" name="colore[]" value={colore} />
-                <span class="pastiglia-colore" data-colore={colore}>
-                  {T.colori[colore]}
-                </span>
-              </label>
-            </li>
-          ))
-        }
-      </ul>
-    </fieldset>
-
-    <fieldset>
-      <legend>{T.vini.bollicine}</legend>
-      <ul class="filtri" data-gruppo="bollicine">
-        {
-          BOLLICINE.map((tipo) => (
-            <li>
-              <label class="filtri__voce">
-                <input type="checkbox" name="bollicine[]" value={tipo} />
-                <span>{T.bollicine[tipo]}</span>
-              </label>
-            </li>
-          ))
-        }
-      </ul>
-    </fieldset>
-
-    <fieldset>
-      <legend>{T.vini.annata}</legend>
-      <div class="riga-campi">
-        <div class="campo">
-          <label for="annata-da">{T.vini.annataDa}</label>
-          <input type="number" id="annata-da" name="annata-da" min="1900" max="2100" step="1" />
-        </div>
-        <div class="campo">
-          <label for="annata-a">{T.vini.annataA}</label>
-          <input type="number" id="annata-a" name="annata-a" min="1900" max="2100" step="1" />
-        </div>
-      </div>
-    </fieldset>
-
-    <div class="interruttore">
-      <input type="checkbox" id="preferiti" name="preferiti" />
-      <label for="preferiti">{T.vini.soloPreferiti}</label>
-    </div>
-
-    <div class="gruppo-bottoni">
-      <button class="bottone bottone--grande bottone--accento" type="submit" id="cerca">
-        <Icona nome="filtro" dimensione={22} />
-        {T.vini.cerca}
-      </button>
-      <button class="bottone bottone--secondario bottone--grande" type="button" id="azzera">{T.vini.azzera}</button>
-    </div>
-  </form>
-
-  <!-- Passo 2: i risultati, come in un negozio. -->
+  <!-- L'elenco: all'ingresso qualche bottiglia a caso, dopo Cerca i risultati. -->
   <section id="risultati" hidden aria-labelledby="riepilogo-testo">
     <div class="riepilogo-ricerca">
       <p class="riepilogo-ricerca__testo" id="riepilogo-testo" aria-live="polite"></p>
-      <button class="bottone bottone--secondario" type="button" id="cambia-filtri">
-        <Icona nome="filtro" dimensione={20} />
-        {T.vini.cambiaFiltri}
-      </button>
+      <div class="riepilogo-ricerca__azioni">
+        <button class="bottone bottone--secondario bottone--piccolo" type="button" id="cambia-filtri" hidden>
+          <Icona nome="filtro" dimensione={18} />
+          {T.vini.cambiaFiltri}
+        </button>
+        <button class="bottone bottone--secondario bottone--piccolo" type="button" id="altri-suggeriti" hidden>
+          {T.vini.cambiaSuggeriti}
+        </button>
+      </div>
     </div>
     <div id="vetrina"></div>
+    <div class="gruppo-bottoni" id="piede-elenco" hidden>
+      <button class="bottone bottone--secondario bottone--largo" type="button" id="vedi-tutti">
+        {T.vini.vediTutti}
+      </button>
+    </div>
   </section>
+
+  <!-- Il pop-up dei filtri: la ricerca non parte prima di toccare Cerca. -->
+  <dialog class="dialogo-filtri" id="dialogo-ricerca" aria-labelledby="dialogo-titolo">
+    <form class="ricerca-vini" id="ricerca" method="dialog">
+      <div class="dialogo-filtri__testa">
+        <h2 id="dialogo-titolo">{T.vini.dialogoTitolo}</h2>
+        <button
+          class="bottone bottone--secondario bottone--icona"
+          type="button"
+          id="chiudi-ricerca"
+          aria-label={T.vini.chiudi}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <div class="dialogo-filtri__corpo">
+        <p class="tenue piccolo">{T.vini.aiuto}</p>
+
+        <div class="campo">
+          <label for="testo">{T.vini.campoTesto}</label>
+          <input type="search" id="testo" name="testo" autocomplete="off" />
+        </div>
+
+        <div class="riga-campi">
+          <div class="campo">
+            <label for="paese">{T.vini.campoPaese}</label>
+            <select id="paese" name="paese"><option value="">{T.vini.tutti}</option></select>
+          </div>
+          <div class="campo">
+            <label for="regione">{T.vini.campoRegione}</label>
+            <select id="regione" name="regione"><option value="">{T.vini.tutte}</option></select>
+          </div>
+          <div class="campo">
+            <label for="cantina">{T.vini.campoCantina}</label>
+            <select id="cantina" name="cantina"><option value="">{T.vini.tutte}</option></select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>{T.vini.colore}</legend>
+          <ul class="filtri" data-gruppo="colore">
+            {
+              COLORI_VINO.map((colore) => (
+                <li>
+                  <label class="filtri__voce">
+                    <input type="checkbox" name="colore[]" value={colore} />
+                    <span class="pastiglia-colore" data-colore={colore}>
+                      {T.colori[colore]}
+                    </span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+        </fieldset>
+
+        <fieldset>
+          <legend>{T.vini.bollicine}</legend>
+          <ul class="filtri" data-gruppo="bollicine">
+            {
+              BOLLICINE.map((tipo) => (
+                <li>
+                  <label class="filtri__voce">
+                    <input type="checkbox" name="bollicine[]" value={tipo} />
+                    <span>{T.bollicine[tipo]}</span>
+                  </label>
+                </li>
+              ))
+            }
+          </ul>
+        </fieldset>
+
+        <fieldset>
+          <legend>{T.vini.annata}</legend>
+          <div class="riga-campi">
+            <div class="campo">
+              <label for="annata-da">{T.vini.annataDa}</label>
+              <input type="number" id="annata-da" name="annata-da" min="1900" max="2100" step="1" />
+            </div>
+            <div class="campo">
+              <label for="annata-a">{T.vini.annataA}</label>
+              <input type="number" id="annata-a" name="annata-a" min="1900" max="2100" step="1" />
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="interruttore">
+          <input type="checkbox" id="preferiti" name="preferiti" />
+          <label for="preferiti">{T.vini.soloPreferiti}</label>
+        </div>
+      </div>
+
+      <div class="dialogo-filtri__piede">
+        <button class="bottone bottone--grande bottone--accento bottone--largo" type="submit" id="cerca">
+          <Icona nome="lente" dimensione={22} />
+          {T.vini.cerca}
+        </button>
+        <button class="bottone bottone--secondario" type="button" id="azzera">{T.vini.azzera}</button>
+      </div>
+    </form>
+  </dialog>
 </Base>
 
 <script>
@@ -133,7 +184,7 @@ import { urlModificaVino } from '../../lib/percorsi';
   import { archivio } from '../../lib/archivio';
   import { el, svuota, trova, tutti } from '../../lib/dom';
   import { messaggioVuoto } from '../../lib/viste';
-  import { vetrinaVini } from '../../lib/viste-vino';
+  import { elencoVini, liberaFoto } from '../../lib/viste-vino';
   import { normalizzaNome } from '../../lib/testo';
   import {
     FILTRI_VINO_VUOTI,
@@ -142,18 +193,27 @@ import { urlModificaVino } from '../../lib/percorsi';
     ordinaVini,
     regioniDi,
     valoriDistinti,
+    viniACaso,
     type FiltriVino,
   } from '../../lib/vini';
-  import type { Bollicine, ColoreVino } from '../../lib/tipi';
+  import type { Bollicine, ColoreVino, Vino } from '../../lib/tipi';
+
+  /** Quante bottiglie si vedono entrando, prima di cercare qualcosa. */
+  const QUANTI_SUGGERITI = 4;
 
   const esitoVini = await archivio.leggiVini();
   const vini = ordinaVini(esitoVini.ok ? esitoVini.dato : []);
 
   const quanti = trova('#quanti');
   const modulo = trova<HTMLFormElement>('#ricerca');
+  const dialogo = trova<HTMLDialogElement>('#dialogo-ricerca');
   const risultati = trova('#risultati');
   const contenitore = trova('#vetrina');
   const riepilogo = trova('#riepilogo-testo');
+  const piede = trova('#piede-elenco');
+  const bottoneAltri = trova('#altri-suggeriti');
+  const bottoneCambiaFiltri = trova('#cambia-filtri');
+  const pallino = trova('#pallino-filtri');
 
   quanti.textContent =
     vini.length === 1 ? T.vini.unoInCantina : interpola(T.vini.inCantina, { n: vini.length });
@@ -161,7 +221,7 @@ import { urlModificaVino } from '../../lib/percorsi';
   if (vini.length === 0) {
     trova('#vuota').hidden = false;
   } else {
-    modulo.hidden = false;
+    trova('#azioni').hidden = false;
   }
 
   // --- elenchi dei filtri, costruiti da quello che c'è in cantina --------
@@ -245,45 +305,86 @@ import { urlModificaVino } from '../../lib/percorsi';
     return pezzi.length === 0 ? T.vini.nessunFiltro : pezzi.join(' · ');
   }
 
-  // I filtri dell'ultima ricerca restano pronti, ma la pagina si apre
-  // sempre dai filtri: i risultati arrivano solo dopo "Cerca".
+  // I filtri dell'ultima ricerca restano pronti nel pop-up, ma la pagina si
+  // apre sempre sulle bottiglie: si filtra solo toccando Cerca.
   const salvati = await archivio.leggiStato<FiltriVino | null>('vini-filtri', null);
   if (salvati.ok && salvati.dato !== null) scriviFiltri({ ...FILTRI_VINO_VUOTI, ...salvati.dato });
+  aggiornaPallino();
 
-  function mostraRisultati(filtri: FiltriVino): void {
-    const trovati = applicaFiltriVino(vini, filtri, normalizzaNome);
-    modulo.hidden = true;
+  function aggiornaPallino(): void {
+    pallino.hidden = filtriVinoAttivi(leggiFiltri()) === 0;
+  }
+
+  /** Disegna l'elenco e la riga di riepilogo sopra di esso. */
+  function mostraElenco(elenco: readonly Vino[], testo: string, suggeriti: boolean): void {
     risultati.hidden = false;
-
-    const quantiTrovati =
-      trovati.length === 1 ? T.vini.unRisultato : interpola(T.vini.risultati, { n: trovati.length });
-    const descrizione = filtriVinoAttivi(filtri) === 0 ? T.vini.nessunFiltro : descriviFiltri(filtri);
-    riepilogo.textContent = `${quantiTrovati} — ${interpola(T.vini.riepilogoFiltri, { filtri: descrizione })}`;
+    riepilogo.textContent = testo;
+    bottoneAltri.hidden = !suggeriti || vini.length <= QUANTI_SUGGERITI;
+    piede.hidden = !suggeriti || vini.length <= QUANTI_SUGGERITI;
+    bottoneCambiaFiltri.hidden = suggeriti;
 
     svuota(contenitore);
     contenitore.append(
-      trovati.length === 0
+      elenco.length === 0
         ? messaggioVuoto(T.vini.nessunRisultato, T.vini.nessunRisultatoAiuto)
-        : vetrinaVini(trovati),
+        : elencoVini(elenco),
     );
+    // Le foto dell'elenco precedente non servono più: via gli indirizzi.
+    liberaFoto();
+  }
+
+  /** Ingresso in cantina: qualche bottiglia a caso, per cominciare. */
+  function mostraSuggeriti(): void {
+    const scelti = viniACaso(vini, QUANTI_SUGGERITI);
+    mostraElenco(ordinaVini(scelti), `${T.vini.suggeriti} — ${T.vini.suggeritiAiuto}`, true);
+  }
+
+  function mostraRisultati(filtri: FiltriVino): void {
+    const trovati = applicaFiltriVino(vini, filtri, normalizzaNome);
+    const quantiTrovati =
+      trovati.length === 1 ? T.vini.unRisultato : interpola(T.vini.risultati, { n: trovati.length });
+    const descrizione = filtriVinoAttivi(filtri) === 0 ? T.vini.nessunFiltro : descriviFiltri(filtri);
+    mostraElenco(trovati, `${quantiTrovati} — ${interpola(T.vini.riepilogoFiltri, { filtri: descrizione })}`, false);
     risultati.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
-  modulo.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-    const filtri = leggiFiltri();
-    await archivio.scriviStato('vini-filtri', filtri);
-    mostraRisultati(filtri);
+  if (vini.length > 0) mostraSuggeriti();
+
+  // --- apertura e chiusura del pop-up ------------------------------------
+  function apriRicerca(mettiFuocoSulTesto: boolean): void {
+    dialogo.showModal();
+    if (mettiFuocoSulTesto) trova<HTMLInputElement>('#testo').focus();
+  }
+
+  trova('#apri-ricerca').addEventListener('click', () => apriRicerca(true));
+  trova('#apri-filtri').addEventListener('click', () => apriRicerca(false));
+  bottoneCambiaFiltri.addEventListener('click', () => apriRicerca(false));
+  trova('#chiudi-ricerca').addEventListener('click', () => dialogo.close());
+
+  // Clic sullo sfondo: si chiude, come ci si aspetta da un pop-up.
+  dialogo.addEventListener('click', (evento) => {
+    if (evento.target === dialogo) dialogo.close();
   });
 
-  trova('#cambia-filtri').addEventListener('click', () => {
-    risultati.hidden = true;
-    modulo.hidden = false;
-    modulo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  // `method="dialog"`: l'invio chiude già il pop-up, qui si filtra.
+  modulo.addEventListener('submit', async () => {
+    const filtri = leggiFiltri();
+    await archivio.scriviStato('vini-filtri', filtri);
+    aggiornaPallino();
+    mostraRisultati(filtri);
   });
 
   trova('#azzera').addEventListener('click', async () => {
     scriviFiltri(FILTRI_VINO_VUOTI);
     await archivio.rimuoviStato('vini-filtri');
+    aggiornaPallino();
+  });
+
+  bottoneAltri.addEventListener('click', () => mostraSuggeriti());
+
+  trova('#vedi-tutti').addEventListener('click', () => {
+    const quantiInCantina =
+      vini.length === 1 ? T.vini.unoInCantina : interpola(T.vini.inCantina, { n: vini.length });
+    mostraElenco(vini, `${T.vini.tuttiIVini} — ${quantiInCantina}`, false);
   });
 </script>

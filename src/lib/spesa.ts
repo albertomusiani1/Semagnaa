@@ -94,14 +94,6 @@ export function raggruppaPerReparto(voci: readonly VoceSpesa[]): GruppoSpesa[] {
   return gruppi;
 }
 
-/** Voci ancora da comprare, secondo la checklist dispensa. */
-export function vociMancanti(
-  voci: readonly VoceSpesa[],
-  dispensa: Readonly<Record<string, boolean>>,
-): VoceSpesa[] {
-  return voci.filter((v) => dispensa[v.chiave] !== true);
-}
-
 /** Lista in testo semplice, per "copia" e "condividi". */
 export function comeTesto(
   gruppi: readonly GruppoSpesa[],

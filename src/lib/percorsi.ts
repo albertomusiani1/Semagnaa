@@ -32,7 +32,6 @@ export const PERCORSI = {
   vino: percorso('vino'),
   modificaVino: percorso('vino/modifica'),
   spesa: percorso('spesa'),
-  dispensa: percorso('spesa/dispensa'),
   lista: percorso('spesa/lista'),
   impostazioni: percorso('impostazioni'),
   info: percorso('info'),

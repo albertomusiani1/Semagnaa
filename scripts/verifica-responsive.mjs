@@ -20,8 +20,16 @@ const PAGINE = [
   ['idea', 'idea/?id=pranzo-messicano'],
   ['idea-modifica', 'idea/modifica/?id=pranzo-messicano'],
   ['vini', 'vini/'],
+  // Il pop-up dei filtri: va fotografato aperto, è una schermata a sé.
+  ['vini-filtri', 'vini/', async (pagina) => {
+    await pagina.waitForSelector('#apri-ricerca');
+    await pagina.click('#apri-ricerca');
+    await pagina.waitForSelector('#ricerca', { state: 'visible', timeout: 5000 });
+  }],
   ['vini-risultati', 'vini/', async (pagina) => {
-    await pagina.waitForSelector('#ricerca');
+    await pagina.waitForSelector('#apri-ricerca');
+    await pagina.click('#apri-ricerca');
+    await pagina.waitForSelector('#ricerca', { state: 'visible', timeout: 5000 });
     await pagina.click('#cerca');
     await pagina.waitForSelector('.bottiglia', { timeout: 5000 });
   }],
@@ -31,7 +39,6 @@ const PAGINE = [
   ['cucina', 'cucina/?id=ragu-alla-bolognese-della-domenica'],
   ['modifica', 'modifica/?id=tiramisu-classico'],
   ['spesa', 'spesa/'],
-  ['spesa-dispensa', 'spesa/dispensa/'],
   ['spesa-lista', 'spesa/lista/'],
   ['impostazioni', 'impostazioni/'],
   ['info', 'info/'],

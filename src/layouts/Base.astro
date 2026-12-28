@@ -7,6 +7,7 @@ import '../styles/global.css';
 import { T } from '../i18n';
 import { PERCORSI, percorso } from '../lib/percorsi';
 import BarraNav from '../components/BarraNav.astro';
+import Icona from '../components/Icona.astro';
 import Marchio from '../components/Marchio.astro';
 import Avvio from '../components/Avvio.astro';
 
@@ -56,14 +57,23 @@ const canonico = new URL(Astro.url.pathname, Astro.site).href;
     {
       !senzaGuscio && (
         <header class="intestazione">
-          <a class="intestazione__marchio" href={PERCORSI.home}>
-            <Marchio dimensione={28} />
-            <span>{T.app.nome}</span>
-          </a>
-          <div class="intestazione__azioni">
-            <a class="bottone bottone--secondario bottone--icona" href={PERCORSI.info} aria-label={T.info.titolo}>
-              <span aria-hidden="true">?</span>
+          <div class="intestazione__interno">
+            <a class="intestazione__marchio" href={PERCORSI.home}>
+              <Marchio dimensione={28} />
+              <span>{T.app.nome}</span>
             </a>
+            <div class="intestazione__azioni">
+              <a
+                class="bottone bottone--secondario bottone--icona"
+                href={PERCORSI.impostazioni}
+                aria-label={T.impostazioni.titolo}
+              >
+                <Icona nome="ingranaggio" dimensione={20} />
+              </a>
+              <a class="bottone bottone--secondario bottone--icona" href={PERCORSI.info} aria-label={T.info.titolo}>
+                <span aria-hidden="true">?</span>
+              </a>
+            </div>
           </div>
         </header>
       )

@@ -13,11 +13,22 @@ const NS = 'http://www.w3.org/2000/svg';
 /** Indirizzi temporanei delle foto: vanno restituiti, o la memoria cresce. */
 const indirizziAperti: string[] = [];
 
-export function liberaFoto(): void {
-  for (const indirizzo of indirizziAperti.splice(0)) URL.revokeObjectURL(indirizzo);
+/**
+ * Restituisce gli indirizzi che non servono più. Va chiamata **dopo** aver
+ * rimpiazzato l'elenco: quelli ancora appesi a un'immagine in pagina
+ * restano, gli altri vengono liberati. `tutti` svuota tutto (uscita).
+ */
+export function liberaFoto(tutti = false): void {
+  const inUso = tutti ? new Set<string>() : new Set([...document.images].map((immagine) => immagine.src));
+  for (let i = indirizziAperti.length - 1; i >= 0; i -= 1) {
+    const indirizzo = indirizziAperti[i];
+    if (indirizzo === undefined || inUso.has(indirizzo)) continue;
+    URL.revokeObjectURL(indirizzo);
+    indirizziAperti.splice(i, 1);
+  }
 }
 
-if (typeof window !== 'undefined') window.addEventListener('pagehide', liberaFoto);
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => liberaFoto(true));
 
 /**
  * Disegno di una bottiglia al posto della foto mancante. Non finge di essere
@@ -90,22 +101,41 @@ export function etichetteVino(vino: Vino): HTMLElement[] {
   return etichette;
 }
 
-export function schedaVino(vino: Vino): HTMLLIElement {
+/**
+ * Una riga dell'elenco: foto piccola, nome, cantina e qualche dettaglio.
+ * Tutta la riga è un collegamento: un tocco e si apre il vino.
+ */
+export function rigaVino(vino: Vino): HTMLLIElement {
   const figura = el('figure', { class: 'bottiglia__figura' }, [segnapostoBottiglia(vino.colore)]);
-  if (vino.preferito) figura.append(el('span', { class: 'bottiglia__stella', 'aria-hidden': 'true' }, ['★']));
   void mostraFoto(vino, figura, `${vino.nome} — ${vino.cantina}`);
-
-  const corpo = el('div', { class: 'bottiglia__corpo' }, [
-    el('h2', { class: 'bottiglia__nome' }, [el('a', { href: urlVino(vino.id) }, [vino.nome])]),
-    el('p', { class: 'bottiglia__cantina' }, [vino.cantina]),
-    // La descrizione lunga non compare qui: si legge aprendo il vino.
-    vino.gusto === '' ? null : el('p', { class: 'bottiglia__gusto' }, [vino.gusto]),
-    el('p', { class: 'bottiglia__etichette' }, etichetteVino(vino)),
+  const involucro = el('span', { class: 'bottiglia__media' }, [
+    figura,
+    vino.preferito ? el('span', { class: 'bottiglia__stella', 'aria-hidden': 'true' }, ['★']) : null,
   ]);
 
-  return el('li', { class: 'bottiglia' }, [figura, corpo]) as HTMLLIElement;
+  const sottotitolo = [vino.cantina, vino.annata === undefined ? null : String(vino.annata)]
+    .filter((pezzo): pezzo is string => pezzo !== null && pezzo !== '')
+    .join(' · ');
+
+  const corpo = el('span', { class: 'bottiglia__corpo' }, [
+    el('span', { class: 'bottiglia__nome' }, [vino.nome]),
+    el('span', { class: 'bottiglia__cantina' }, [sottotitolo]),
+    // La descrizione lunga non compare qui: si legge aprendo il vino.
+    vino.gusto === '' ? null : el('span', { class: 'bottiglia__gusto' }, [vino.gusto]),
+    el('span', { class: 'bottiglia__etichette' }, etichetteVino(vino)),
+  ]);
+
+  const collegamento = el('a', { class: 'bottiglia__link', href: urlVino(vino.id) }, [
+    involucro,
+    corpo,
+    el('span', { class: 'bottiglia__freccia', 'aria-hidden': 'true' }, ['\u203a']),
+  ]);
+
+  const riga = el('li', { class: 'bottiglia' }, [collegamento]);
+  if (vino.preferito) riga.classList.add('bottiglia--preferito');
+  return riga as HTMLLIElement;
 }
 
-export function vetrinaVini(vini: readonly Vino[]): HTMLUListElement {
-  return el('ul', { class: 'vetrina' }, vini.map((v) => schedaVino(v))) as HTMLUListElement;
+export function elencoVini(vini: readonly Vino[]): HTMLUListElement {
+  return el('ul', { class: 'elenco-vini' }, vini.map((v) => rigaVino(v))) as HTMLUListElement;
 }

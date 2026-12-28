@@ -9,10 +9,9 @@ import { PERCORSI } from '../lib/percorsi';
 const voci = [
   { href: PERCORSI.home, etichetta: T.nav.home, icona: 'casa' as const },
   { href: PERCORSI.ricette, etichetta: T.nav.ricette, icona: 'libro' as const },
-  { href: PERCORSI.idee, etichetta: T.nav.idee, icona: 'lampadina' as const },
   { href: PERCORSI.vini, etichetta: T.nav.vini, icona: 'bottiglia' as const },
+  { href: PERCORSI.idee, etichetta: T.nav.idee, icona: 'lampadina' as const },
   { href: PERCORSI.spesa, etichetta: T.nav.spesa, icona: 'carrello' as const },
-  { href: PERCORSI.impostazioni, etichetta: T.nav.impostazioni, icona: 'ingranaggio' as const },
 ];
 
 const attuale = Astro.url.pathname;
