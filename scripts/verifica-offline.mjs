@@ -11,7 +11,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
 const BASE = process.env.URL_APP ?? `http://localhost:4321${process.env.BASE_PATH ?? '/Semagnaa/'}`;
 const PAGINE = [
   ['home', '', '.quadrante'],
-  ['ricette', 'ricette/', '.scheda'],
+  ['ricette', 'ricette/', '.riquadro'],
+  ['ricette-elenco', 'ricette/?categoria=tutte', '.scheda'],
   ['ricetta', 'ricetta/?id=brodo-vegetale', '.elenco-ingredienti li'],
   ['idee', 'idee/', '#elenco'],
   ['idea-modifica', 'idea/modifica/', '#titolo'],

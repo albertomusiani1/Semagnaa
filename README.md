@@ -14,10 +14,12 @@ dispositivo.
 
 | | | |
 |---|---|---|
-| ![Home](docs/immagini/home.png) | ![Dettaglio ricetta](docs/immagini/ricetta.png) | ![Modalità Cucina](docs/immagini/cucina.png) |
-| Home a quadranti | Dettaglio con porzioni scalabili | Modalità Cucina con timer |
-| ![Scelta delle ricette](docs/immagini/spesa.png) | ![Lista della spesa](docs/immagini/lista.png) | ![Filtri](docs/immagini/filtri.png) |
-| Spesa: cerca e scegli | Lista per reparto | Filtri richiudibili |
+| ![Home](docs/immagini/home.png) | ![Ricette per categoria](docs/immagini/ricette.png) | ![Tipo di piatto](docs/immagini/ricette-tipi.png) |
+| Home a quadranti | Ricette: le categorie | dentro, il tipo di piatto |
+| ![Dettaglio ricetta](docs/immagini/ricetta.png) | ![Modalità Cucina](docs/immagini/cucina.png) | ![Filtri](docs/immagini/filtri.png) |
+| Dettaglio con porzioni scalabili | Modalità Cucina con timer | Filtri richiudibili |
+| ![Scelta delle ricette](docs/immagini/spesa.png) | ![Lista della spesa](docs/immagini/lista.png) | |
+| Spesa: cerca e scegli | Lista per reparto | |
 | ![Cantina](docs/immagini/cantina-elenco.png) | ![Cantina, filtri](docs/immagini/cantina-filtri.png) | |
 | Cantina: l'elenco | i filtri nel pop-up | |
 
@@ -59,7 +61,7 @@ Altri comandi:
 | `npm test` | test della logica (timer, unità, spesa, validazione) |
 | `npm run verifica:pagine` | tutte le pagine costruite rispondono 200 |
 | `npm run verifica:dipendenze` | nessuna dipendenza runtime estranea, nessun dominio terzo |
-| `npm run verifica:flussi` | flussi funzionali in un browser vero (home → ricetta → cucina → spesa → lista) |
+| `npm run verifica:flussi` | flussi funzionali in un browser vero (home → categorie → ricetta → cucina → spesa → lista) |
 | `npm run verifica:responsive` | screenshot a 360/768/1280 px con controllo di overflow |
 | `npm run verifica:offline` | apre ogni schermata a rete staccata |
 | `npm run verifica:aggiornamento` | simula una pubblicazione e controlla che l'aggiornamento arrivi |
@@ -93,8 +95,30 @@ Nel codice **nessun percorso assoluto è scritto a mano**: tutto passa da
 scelte per la spesa) e si apre con un tocco. Se una ricetta è rimasta a metà in modalità
 Cucina, sopra i quadranti compare la fascia per riprenderla da dove eri.
 
-**Ricette** (`/ricette/`) — ricerca per nome, tag o ingrediente, più un pannello di **filtri
-richiudibile** (parte chiuso e dice quanti filtri sono attivi):
+**Ricette** (`/ricette/`) — si entra **sfogliando**, non su un muro di schede: prima i
+riquadri delle categorie (Primi, Secondi, Contorni, Dolci, Lievitati, Basi; quelle vuote
+non compaiono), poi, dentro una categoria, il **tipo di piatto** — *Di carne*, *Di pesce*,
+*Uova e formaggi*, *Di verdure* — e infine l'elenco delle ricette. Si risale un gradino
+alla volta con **Indietro**, e il tasto indietro del telefono fa lo stesso, perché ogni
+livello ha il suo indirizzo (`/ricette/?categoria=secondi&tipo=carne`): un livello si può
+anche mandare a qualcuno.
+
+Due scorciatoie evitano i tocchi inutili: una categoria con un tipo solo salta il livello
+di mezzo e apre direttamente le ricette, e in fondo a ogni schermata c'è *Tutte le
+ricette* / *Tutte: Secondi*.
+
+Il **tipo di piatto si legge dai tag** della ricetta: `carne`, `pollo`, `manzo`... portano
+a *Di carne*, `pesce`, `tonno`, `mare`... a *Di pesce*, `uova` e `formaggi` al loro gruppo,
+`verdure`, `vegetariano` e `vegano` a *Di verdure* (l'elenco completo dei sinonimi è in
+`src/lib/famiglie.ts`). Una ricetta senza nessuno di questi tag finisce in **Altro**, che
+lo dice e spiega come spostarla: basta aggiungere il tag. L'editor propone i quattro tag di
+famiglia in cima ai suggerimenti, così classificare una ricetta è un tocco.
+
+**Ricerca, filtri e *Nuova ricetta* restano in cima a ogni livello.** Appena cerchi
+qualcosa o accendi un filtro si va dritti ai risultati, saltando i riquadri: cercare per
+nome, tag o ingrediente e poi dover ancora scegliere una categoria sarebbe un giro a vuoto.
+
+Il pannello dei **filtri** è richiudibile (parte chiuso e dice quanti filtri sono attivi):
 
 - **categoria** e **difficoltà**;
 - **durata totale**: fino a 30 min, 30-60 min, 1-2 ore, più di 2 ore;
@@ -390,6 +414,7 @@ telefono, *Impostazioni → Ricarica le ricette di esempio*).
     │   ├── scala.ts            scalatura porzioni
     │   ├── validazione.ts      validazione editor e importazione
     │   ├── idee.ts             ordinamento e ricerca delle idee (puri)
+    │   ├── famiglie.ts         tipo di piatto letto dai tag (puro)
 │   ├── vini.ts             filtri, ricerca e scelta a caso della cantina (puri)
 │   ├── immagini.ts         interfaccia dell'archivio foto (astratta)
 │   ├── immagini-indexeddb.ts unica implementazione, unico file che usa IndexedDB
@@ -417,6 +442,7 @@ telefono, *Impostazioni → Ricarica le ricette di esempio*).
 | Dimensione a cui vengono ridotte le foto | `LATO_MASSIMO` e `QUALITA` in `src/lib/foto.ts` |
 | Reparti del supermercato e loro ordine | `REPARTI` in `src/lib/tipi.ts` + etichette in `it.json` → `reparti` |
 | Soglie dei filtri (cosa è "attesa lunga", "tanti passaggi") | `SOGLIE` in `src/lib/filtri.ts` |
+| Tipi di piatto e i tag che ci portano | `FAMIGLIE` / `TAG_FAMIGLIA` in `src/lib/famiglie.ts` + etichette in `it.json` → `famiglie` |
 | Ordine con cui gli ingredienti vengono elencati | `GRUPPI` e le liste di parole in `src/lib/ordine.ts` |
 | Tag proposti quando l'archivio è ancora vuoto | `TAG_BASE` in `src/pages/modifica/index.astro` |
 | Categorie e unità di misura | `CATEGORIE` / `UNITA` in `src/lib/tipi.ts` + etichette in `it.json` |
@@ -547,3 +573,10 @@ BASE_PATH=/ node scripts/check-pages.mjs --base http://localhost:4321/
   filtrano solo toccando Cerca. È voluto, ed è il comportamento chiesto.
 - **Le bottiglie suggerite sono davvero a caso**: cambiano a ogni apertura della cantina.
   Se cerchi un vino preciso, usa Cerca o Vedi tutti i vini.
+- **Il tipo di piatto si legge dai tag, e nient'altro**: non viene indovinato dagli
+  ingredienti né dal titolo. Una ricetta senza un tag di famiglia sta in *Altro* finché non
+  gliene aggiungi uno. È voluto: così è sempre chiaro perché una ricetta sta dove sta, e si
+  sposta cambiando il tag invece di combattere con un indovino.
+- **`vegetariano` e `vegano` valgono come *Di verdure***, perché sono i tag che la maggior
+  parte delle ricette ha già. Se una ricetta vegetariana è in realtà di uova o formaggi,
+  aggiungile il tag `uova` o `formaggi`: è più specifico e vince.
