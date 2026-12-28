@@ -16,6 +16,8 @@ await mkdir(OUT, { recursive: true });
 const PAGINE = [
   ['home', ''],
   ['ricette', 'ricette/'],
+  ['ricette-tipi', 'ricette/?categoria=secondi'],
+  ['ricette-elenco', 'ricette/?categoria=tutte'],
   ['idee', 'idee/'],
   ['idea', 'idea/?id=pranzo-messicano'],
   ['idea-modifica', 'idea/modifica/?id=pranzo-messicano'],

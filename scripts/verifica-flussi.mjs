@@ -42,24 +42,59 @@ await p.locator('.quadrante[data-sezione="vini"] a').click();
 await p.waitForURL(/vini\//, { timeout: 10_000 });
 ok('dal quadrante si entra nella sezione', /vini\//.test(p.url()), p.url());
 
-// 2. elenco ricette
+// 2. ricette: si entra dalle categorie, non da un muro di schede
 await p.goto(`${BASE}ricette/`, { waitUntil: 'networkidle' });
-await p.waitForSelector('.scheda');
-const quante = await p.locator('.scheda').count();
-ok('elenco mostra 9 ricette', quante === 9, `trovate ${quante}`);
+await p.waitForSelector('.riquadro');
+ok('ricette si apre sulle categorie', (await p.locator('.scheda').count()) === 0);
+const categorie = await p.locator('#livello-riquadri:not([hidden]) .riquadro__titolo').allTextContents();
+ok('ci sono le categorie con ricette', categorie.includes('Primi') && categorie.includes('Secondi'), categorie.join(' | '));
+ok('le categorie vuote non compaiono', !categorie.includes('Antipasti'), categorie.join(' | '));
+ok('in fondo si apre tutto l elenco', categorie.at(-1) === 'Tutte le ricette', categorie.join(' | '));
+ok('cerca e nuova ricetta restano sopra', (await p.locator('#cerca').isVisible()) && (await p.locator('#pannello-filtri').isVisible()));
 
-// 3. ricerca
+// 3. secondo livello: il tipo di piatto, letto dai tag
+await p.locator('.riquadro:has-text("Secondi")').click();
+await p.waitForTimeout(200);
+const tipi = await p.locator('#livello-riquadri:not([hidden]) .riquadro__titolo').allTextContents();
+ok('dentro Secondi ci sono i tipi di piatto', tipi.includes('Di carne') && tipi.includes('Uova e formaggi'), tipi.join(' | '));
+ok('la posizione è scritta nelle briciole', (await p.locator('#dove').textContent()) === 'Secondi');
+
+await p.locator('.riquadro:has-text("Di carne")').click();
+await p.waitForTimeout(200);
+ok('dal tipo si arriva alle ricette', (await p.locator('#elenco .scheda').count()) === 1);
+ok('le briciole dicono dove siamo', (await p.locator('#dove').textContent()) === 'Secondi · Di carne');
+ok('l indirizzo è condivisibile', /categoria=secondi&tipo=carne/.test(p.url()), p.url());
+
+// 4. si torna indietro un gradino alla volta
+await p.click('#indietro');
+await p.waitForTimeout(200);
+ok('indietro torna ai tipi', (await p.locator('#livello-riquadri').isVisible()) && (await p.locator('#dove').textContent()) === 'Secondi');
+await p.click('#indietro');
+await p.waitForTimeout(200);
+ok('ancora indietro torna alle categorie', (await p.locator('#briciole').isVisible()) === false);
+
+// 5. una categoria con un tipo solo salta il livello di mezzo
+await p.goto(`${BASE}ricette/?categoria=primi`, { waitUntil: 'networkidle' });
+await p.waitForSelector('#elenco .scheda');
+ok('un tipo solo: dritti alle ricette', (await p.locator('#elenco .scheda').count()) === 2);
+
+// 6. ricerca e filtri scavalcano i livelli, a ogni livello
+await p.goto(`${BASE}ricette/`, { waitUntil: 'networkidle' });
 await p.fill('#cerca', 'focaccia');
 await p.waitForTimeout(200);
-ok('ricerca filtra', (await p.locator('.scheda').count()) === 1);
+ok('la ricerca porta subito ai risultati', (await p.locator('#elenco .scheda').count()) === 1);
+await p.fill('#cerca', 'mascarpone');
+await p.waitForTimeout(200);
+ok('si cerca anche per ingrediente', (await p.locator('#elenco .scheda').count()) === 1);
 await p.fill('#cerca', '');
+await p.waitForTimeout(200);
+ok('svuotata la ricerca si torna alle categorie', (await p.locator('#livello-riquadri').isVisible()));
 
-// 4. filtro categoria
 await p.goto(`${BASE}ricette/?categoria=dolci`, { waitUntil: 'networkidle' });
-await p.waitForSelector('.scheda');
-ok('filtro categoria dolci', (await p.locator('.scheda').count()) === 1);
+await p.waitForSelector('#elenco .scheda');
+ok('link con categoria dolci', (await p.locator('#elenco .scheda').count()) === 1);
 
-// 5. crea ricetta: una voce alla volta, come in un ricettario
+// 7. crea ricetta: una voce alla volta, come in un ricettario
 await p.goto(`${BASE}modifica/`, { waitUntil: 'networkidle' });
 await p.fill('#titolo', 'Pane e pomodoro di prova');
 await p.selectOption('#categoria', 'antipasti');
@@ -128,7 +163,7 @@ await p.click('button[type="submit"]');
 await p.waitForURL(/ricetta\/\?id=pane-e-pomodoro-di-prova/, { timeout: 5000 });
 ok('salvataggio porta al dettaglio', p.url().includes('pane-e-pomodoro-di-prova'));
 
-// 6. dettaglio: titolo, ingredienti ordinati, tempi in ore
+// 8. dettaglio: titolo, ingredienti ordinati, tempi in ore
 await p.waitForSelector('#ricetta:not([hidden])');
 ok('dettaglio mostra il titolo', (await p.locator('#titolo').textContent()) === 'Pane e pomodoro di prova');
 ok('dettaglio mostra 3 ingredienti', (await p.locator('.elenco-ingredienti li').count()) === 3);
@@ -140,15 +175,15 @@ const dati = await p.locator('#dati li').allTextContents();
 ok('cottura mostrata in ore e minuti', dati.some((t) => /Cottura: 1 h 30 min/.test(t)), dati.join(' | '));
 ok('niente descrizione nel dettaglio', (await p.locator('#descrizione').count()) === 0);
 
-// 7. scala porzioni 2 -> 4
+// 9. scala porzioni 2 -> 4
 await p.click('#porzioni-piu');
 await p.click('#porzioni-piu');
 ok('porzioni scalate a 4', (await p.locator('#porzioni-valore').textContent()) === '4');
 const quantitaScalate = await p.locator('.elenco-ingredienti__quantita').allTextContents();
 ok('quantità raddoppiate', quantitaScalate.includes('400 g') && quantitaScalate.includes('600 g'), quantitaScalate.join(' | '));
 
-// 8. la ricetta creata è nell'elenco, e i filtri funzionano
-await p.goto(`${BASE}ricette/`, { waitUntil: 'networkidle' });
+// 10. la ricetta creata è nell'elenco, e i filtri funzionano
+await p.goto(`${BASE}ricette/?categoria=tutte`, { waitUntil: 'networkidle' });
 await p.waitForSelector('.scheda');
 ok('la nuova ricetta è in elenco', (await p.locator('.scheda').count()) === 10);
 ok('le schede non hanno immagine di anteprima', (await p.locator('.scheda__figura').count()) === 0);
@@ -166,8 +201,11 @@ ok('filtro per difficoltà', impegnative === 1, `${impegnative} ricette`);
 ok('conteggio dei filtri attivi', /1 attivo/.test((await p.locator('#filtri-attivi').textContent()) ?? ''));
 await p.click('#azzera-filtri');
 await p.waitForTimeout(150);
-ok('azzera i filtri', (await p.locator('.scheda').count()) === 10);
+ok('azzera i filtri riporta alle categorie', (await p.locator('#livello-riquadri').isVisible()));
 
+await p.goto(`${BASE}ricette/?categoria=tutte`, { waitUntil: 'networkidle' });
+await p.waitForSelector('.scheda');
+await p.locator('#pannello-filtri summary').click();
 await p.locator('.filtri[data-gruppo="attesa"] label:has-text("Da lasciar cuocere")').click();
 await p.waitForTimeout(150);
 const conAttese = await p.locator('.scheda__titolo').allTextContents();
@@ -186,7 +224,7 @@ const tanti = await p.locator('.scheda__titolo').allTextContents();
 ok('filtro per numero di passaggi', tanti.length > 0 && tanti.some((t) => /Focaccia|Ragù/.test(t)), tanti.join(' | '));
 await p.click('#azzera-filtri');
 
-// 9. modalità Cucina + timer
+// 11. modalità Cucina + timer
 await p.goto(`${BASE}cucina/?id=pasta-al-pomodoro-e-basilico`, { waitUntil: 'networkidle' });
 await p.waitForSelector('#passaggio');
 ok('cucina: contatore passaggi', /Passaggio 1 di 6/.test((await p.locator('#contatore').textContent()) ?? ''));
@@ -214,7 +252,7 @@ await p.click('#esci');
 await p.click('#esci-si');
 await p.waitForURL(/ricetta\//);
 
-// 10. spesa: si cercano le ricette, si scelgono, si va alla lista
+// 12. spesa: si cercano le ricette, si scelgono, si va alla lista
 await p.goto(`${BASE}spesa/`, { waitUntil: 'networkidle' });
 await p.waitForSelector('.voce');
 await p.fill('#cerca', 'focaccia');

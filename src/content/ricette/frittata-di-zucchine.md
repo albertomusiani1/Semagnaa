@@ -5,7 +5,7 @@ porzioni: 2
 tempoPreparazioneMin: 10
 tempoCotturaMin: 12
 difficolta: facile
-tags: [veloce, cena, vegetariano]
+tags: [veloce, cena, uova, vegetariano]
 preferita: false
 data: 2026-03-01
 ingredienti:

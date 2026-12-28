@@ -28,15 +28,20 @@ const etichettaPassaggi = {
 ---
 
 <Base titolo={T.ricette.titolo}>
-  <div class="sezione__intestazione">
+  <header class="testa-sezione">
     <h1>{T.ricette.titolo}</h1>
-    <a class="bottone bottone--secondario" href={urlModifica()}>
+    <p class="tenue piccolo" id="conteggio" aria-live="polite"></p>
+  </header>
+
+  {/* Ricerca, filtri e nuova ricetta restano sopra a ogni livello. */}
+  <div class="barra-azioni barra-azioni--una">
+    <a class="bottone bottone--accento" href={urlModifica()}>
       <Icona nome="piu" dimensione={20} />
       {T.azioni.nuovaRicetta}
     </a>
   </div>
 
-  <div class="campo">
+  <div class="campo campo--ricerca">
     <label for="cerca">{T.ricette.cerca}</label>
     <input type="search" id="cerca" name="cerca" autocomplete="off" />
   </div>
@@ -139,18 +144,33 @@ const etichettaPassaggi = {
     </div>
   </details>
 
-  <p class="tenue piccolo" id="conteggio" aria-live="polite"></p>
-  <div id="elenco"><p class="tenue">{T.stati.caricamento}</p></div>
+  {/* Dove sono: compare dal secondo livello in giù. */}
+  <nav class="briciole" id="briciole" hidden>
+    <button class="bottone bottone--secondario bottone--piccolo" type="button" id="indietro">
+      <Icona nome="freccia-sinistra" dimensione={18} />
+      <span id="indietro-testo">{T.ricette.indietro}</span>
+    </button>
+    <p class="briciole__dove" id="dove"></p>
+  </nav>
+
+  {/* Un livello alla volta: i riquadri oppure l'elenco. */}
+  <section id="livello-riquadri" hidden aria-labelledby="riquadri-titolo">
+    <h2 class="piccolo tenue" id="riquadri-titolo"></h2>
+    <ul class="riquadri" id="riquadri"></ul>
+  </section>
+
+  <div id="elenco" hidden></div>
 </Base>
 
 <script>
   import { T, interpola } from '../../i18n';
   import { caricaRicette, ordinaRicette } from '../../lib/seed';
   import { contaRicette, grigliaRicette, messaggioVuoto } from '../../lib/viste';
-  import { svuota, trova, tutti } from '../../lib/dom';
+  import { el, svuota, trova, tutti } from '../../lib/dom';
   import { normalizzaNome } from '../../lib/testo';
   import { parametro } from '../../lib/percorsi';
-  import { CATEGORIE, type Categoria, type Difficolta } from '../../lib/tipi';
+  import { CATEGORIE, type Categoria, type Difficolta, type Ricetta } from '../../lib/tipi';
+  import { FAMIGLIE, contaPerFamiglia, famigliaDi, type Famiglia } from '../../lib/famiglie';
   import {
     FILTRI_VUOTI,
     applicaFiltri,
@@ -162,22 +182,67 @@ const etichettaPassaggi = {
   } from '../../lib/filtri';
 
   const ricette = ordinaRicette(await caricaRicette());
+
   const elenco = trova('#elenco');
+  const livelloRiquadri = trova('#livello-riquadri');
+  const titoloRiquadri = trova('#riquadri-titolo');
+  const contenitoreRiquadri = trova('#riquadri');
   const conteggio = trova('#conteggio');
+  const briciole = trova('#briciole');
+  const dove = trova('#dove');
+  const bottoneIndietro = trova<HTMLButtonElement>('#indietro');
+  const indietroTesto = trova('#indietro-testo');
   const riassuntoFiltri = trova('#filtri-attivi');
-  const pannello = trova<HTMLDetailsElement>('#pannello-filtri');
   const campoRicerca = trova<HTMLInputElement>('#cerca');
+
+  /** `tutte` e `tutti` sono le scorciatoie "salta il livello, dammi l'elenco". */
+  type ScelaCategoria = Categoria | 'tutte' | null;
+  type ScelaFamiglia = Famiglia | 'altro' | 'tutti' | null;
+
+  let categoria: ScelaCategoria = null;
+  let famiglia: ScelaFamiglia = null;
 
   const filtri: Filtri = { ...FILTRI_VUOTI, difficolta: [], durata: [] };
 
-  // Un link tipo /ricette/?categoria=dolci arriva da fuori: lo rispettiamo e
-  // apriamo il pannello, così si vede subito che un filtro è attivo.
-  const daUrl = parametro('categoria');
-  if (daUrl !== null && (CATEGORIE as readonly string[]).includes(daUrl)) {
-    filtri.categoria = daUrl as Categoria;
-    const scelta = tutti<HTMLInputElement>('input[name="categoria"]').find((i) => i.value === daUrl);
+  function categoriaValida(valore: string | null): valore is Categoria {
+    return valore !== null && (CATEGORIE as readonly string[]).includes(valore);
+  }
+
+  function famigliaValida(valore: string | null): valore is Famiglia {
+    return valore !== null && (FAMIGLIE as readonly string[]).includes(valore);
+  }
+
+  /** Legge la posizione dall'indirizzo: così i link da fuori e il tasto
+   *  "indietro" del telefono funzionano senza codice in più. */
+  function leggiPosizione(): void {
+    const dallUrl = parametro('categoria');
+    categoria = categoriaValida(dallUrl) ? dallUrl : dallUrl === 'tutte' ? 'tutte' : null;
+    const tipo = parametro('tipo');
+    famiglia = famigliaValida(tipo) ? tipo : tipo === 'altro' || tipo === 'tutti' ? tipo : null;
+    if (categoria === null) famiglia = null;
+    // Il filtro categoria del pannello e la navigazione sono la stessa cosa.
+    const valore = categoriaValida(categoria) ? categoria : '';
+    const scelta = tutti<HTMLInputElement>('input[name="categoria"]').find((i) => i.value === valore);
     if (scelta !== undefined) scelta.checked = true;
-    pannello.open = true;
+  }
+
+  function indirizzo(prossimaCategoria: ScelaCategoria, prossimaFamiglia: ScelaFamiglia): string {
+    const url = new URL(window.location.href);
+    url.search = '';
+    if (prossimaCategoria !== null) url.searchParams.set('categoria', prossimaCategoria);
+    if (prossimaCategoria !== null && prossimaFamiglia !== null) url.searchParams.set('tipo', prossimaFamiglia);
+    return `${url.pathname}${url.search}`;
+  }
+
+  function vai(prossimaCategoria: ScelaCategoria, prossimaFamiglia: ScelaFamiglia): void {
+    categoria = prossimaCategoria;
+    famiglia = prossimaCategoria === null ? null : prossimaFamiglia;
+    window.history.pushState({}, '', indirizzo(categoria, famiglia));
+    const valore = categoriaValida(categoria) ? categoria : '';
+    const scelta = tutti<HTMLInputElement>('input[name="categoria"]').find((i) => i.value === valore);
+    if (scelta !== undefined) scelta.checked = true;
+    disegna();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function valoriSpuntati(nome: string): string[] {
@@ -187,8 +252,7 @@ const etichettaPassaggi = {
   }
 
   function leggiFiltri(): void {
-    const categoria = valoriSpuntati('categoria')[0] ?? '';
-    filtri.categoria = categoria === '' ? null : (categoria as Categoria);
+    filtri.categoria = categoriaValida(categoria) ? categoria : null;
     filtri.difficolta = valoriSpuntati('difficolta[]') as Difficolta[];
     filtri.durata = valoriSpuntati('durata[]') as FasciaDurata[];
     filtri.attesa = (valoriSpuntati('attesa')[0] ?? 'qualsiasi') as SceltaAttesa;
@@ -196,35 +260,141 @@ const etichettaPassaggi = {
     filtri.testo = campoRicerca.value;
   }
 
+  /** Un riquadro: titolo grande, quante ricette ci sono, freccia. */
+  function riquadro(titolo: string, quante: number, aiuto: string | null, apre: () => void): HTMLLIElement {
+    const bottone = el('button', { type: 'button', class: 'riquadro' }, [
+      el('span', { class: 'riquadro__titolo' }, [titolo]),
+      el('span', { class: 'riquadro__conteggio' }, [contaRicette(quante)]),
+    ]);
+    if (aiuto !== null) bottone.append(el('span', { class: 'riquadro__aiuto' }, [aiuto]));
+    bottone.addEventListener('click', apre);
+    return el('li', {}, [bottone]) as HTMLLIElement;
+  }
+
+  function mostraCategorie(selezione: readonly Ricetta[]): void {
+    titoloRiquadri.textContent = T.ricette.sfoglia;
+    svuota(contenitoreRiquadri);
+    for (const voce of CATEGORIE) {
+      const quante = selezione.filter((ricetta) => ricetta.categoria === voce).length;
+      if (quante === 0) continue;
+      contenitoreRiquadri.append(riquadro(T.categorie[voce], quante, null, () => vai(voce, null)));
+    }
+    contenitoreRiquadri.append(
+      riquadro(T.ricette.tutteLeRicette, selezione.length, null, () => vai('tutte', null)),
+    );
+  }
+
+  function mostraFamiglie(selezione: readonly Ricetta[]): void {
+    titoloRiquadri.textContent = T.ricette.scegliTipo;
+    svuota(contenitoreRiquadri);
+    for (const gruppo of contaPerFamiglia(selezione, normalizzaNome)) {
+      const etichetta = gruppo.famiglia === null ? T.famiglie.altro : T.famiglie[gruppo.famiglia];
+      const aiuto = gruppo.famiglia === null ? T.ricette.altroAiuto : null;
+      const scelta = gruppo.famiglia ?? 'altro';
+      contenitoreRiquadri.append(riquadro(etichetta, gruppo.quante, aiuto, () => vai(categoria, scelta)));
+    }
+    const nome = categoriaValida(categoria) ? T.categorie[categoria] : T.ricette.tutteLeRicette;
+    contenitoreRiquadri.append(
+      riquadro(interpola(T.ricette.tutteDi, { categoria: nome }), selezione.length, null, () =>
+        vai(categoria, 'tutti'),
+      ),
+    );
+  }
+
   function disegna(): void {
-    const filtrate = applicaFiltri(ricette, filtri, normalizzaNome);
+    leggiFiltri();
+
     const attivi = filtriAttivi(filtri);
     riassuntoFiltri.textContent =
       attivi === 0 ? T.filtri.nessunoAttivo : attivi === 1 ? T.filtri.unoAttivo : interpola(T.filtri.attivi, { n: attivi });
 
+    // Cerca e filtri valgono a ogni livello: se sono accesi si va dritti
+    // ai risultati, che è quello che uno si aspetta dopo aver cercato.
+    // `filtriAttivi` conta anche la categoria, che qui è navigazione e non filtro.
+    const altriFiltri = attivi - (filtri.categoria === null ? 0 : 1);
+    const cercando = filtri.testo.trim() !== '' || altriFiltri > 0;
+    const selezione = applicaFiltri(ricette, filtri, normalizzaNome);
+
+    const gruppi = categoriaValida(categoria) ? contaPerFamiglia(selezione, normalizzaNome) : [];
+    const livello: 'categorie' | 'famiglie' | 'elenco' =
+      ricette.length === 0 || cercando
+        ? 'elenco'
+        : categoria === null
+          ? 'categorie'
+          : categoria === 'tutte' || famiglia !== null || gruppi.length < 2
+            ? 'elenco'
+            : 'famiglie';
+
+    // Briciole: da dove si torna indietro e dove siamo.
+    const dentro = categoria;
+    briciole.hidden = dentro === null;
+    if (dentro !== null) {
+      const dentroUnaCategoria = categoriaValida(dentro);
+      const nomeCategoria = categoriaValida(dentro) ? T.categorie[dentro] : T.ricette.tutteLeRicette;
+      const nomeFamiglia =
+        famiglia === null || famiglia === 'tutti'
+          ? null
+          : famiglia === 'altro'
+            ? T.famiglie.altro
+            : T.famiglie[famiglia];
+      dove.textContent = nomeFamiglia === null ? nomeCategoria : `${nomeCategoria} · ${nomeFamiglia}`;
+      // Si risale di un gradino: dal tipo alla categoria, dalla categoria a tutto.
+      const risaleAlleFamiglie = livello === 'elenco' && dentroUnaCategoria && famiglia !== null && gruppi.length >= 2;
+      indietroTesto.textContent = risaleAlleFamiglie ? nomeCategoria : T.ricette.tutteLeCategorie;
+      bottoneIndietro.onclick = (): void => {
+        if (risaleAlleFamiglie) vai(dentro, null);
+        else vai(null, null);
+      };
+    }
+
+    livelloRiquadri.hidden = livello === 'elenco';
+    elenco.hidden = livello !== 'elenco';
+
+    if (livello === 'categorie') {
+      conteggio.textContent = contaRicette(selezione.length);
+      mostraCategorie(selezione);
+      return;
+    }
+    if (livello === 'famiglie') {
+      conteggio.textContent = contaRicette(selezione.length);
+      mostraFamiglie(selezione);
+      return;
+    }
+
+    // Elenco: il tipo scelto restringe ancora, "tutti" lascia passare tutto.
+    const finali =
+      famiglia === null || famiglia === 'tutti'
+        ? selezione
+        : selezione.filter((ricetta) => famigliaDi(ricetta, normalizzaNome) === (famiglia === 'altro' ? null : famiglia));
+
+    conteggio.textContent = contaRicette(finali.length);
     svuota(elenco);
-    conteggio.textContent = contaRicette(filtrate.length);
     if (ricette.length === 0) {
       elenco.append(messaggioVuoto(T.home.nessunaRicetta));
       return;
     }
-    if (filtrate.length === 0) {
-      elenco.append(messaggioVuoto(T.ricette.nessunRisultato, T.ricette.nessunRisultatoAiuto));
+    if (finali.length === 0) {
+      elenco.append(
+        cercando
+          ? messaggioVuoto(T.ricette.nessunRisultato, T.ricette.nessunRisultatoAiuto)
+          : messaggioVuoto(T.ricette.vuotaCategoria, T.ricette.vuotaCategoriaAiuto),
+      );
       return;
     }
-    // Titoli h2: la griglia sta subito sotto l'h1 della pagina.
-    elenco.append(grigliaRicette(filtrate, 2));
-  }
-
-  function aggiorna(): void {
-    leggiFiltri();
-    disegna();
+    elenco.append(grigliaRicette(finali, 2));
   }
 
   for (const campo of tutti<HTMLInputElement>('.pannello-filtri input')) {
-    campo.addEventListener('change', aggiorna);
+    campo.addEventListener('change', () => {
+      // Il filtro categoria muove la navigazione, gli altri no.
+      if (campo.name === 'categoria' && campo.checked) {
+        vai(campo.value === '' ? null : (campo.value as Categoria), null);
+        return;
+      }
+      disegna();
+    });
   }
-  campoRicerca.addEventListener('input', aggiorna);
+  campoRicerca.addEventListener('input', disegna);
 
   trova('#azzera-filtri').addEventListener('click', () => {
     for (const campo of tutti<HTMLInputElement>('.pannello-filtri input')) {
@@ -232,8 +402,15 @@ const etichettaPassaggi = {
       else campo.checked = campo.value === '' || campo.value === 'qualsiasi';
     }
     campoRicerca.value = '';
-    aggiorna();
+    vai(null, null);
   });
 
-  aggiorna();
+  // Tasto indietro del telefono e del browser.
+  window.addEventListener('popstate', () => {
+    leggiPosizione();
+    disegna();
+  });
+
+  leggiPosizione();
+  disegna();
 </script>

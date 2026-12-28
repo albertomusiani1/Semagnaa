@@ -1742,6 +1742,12 @@ dialog::backdrop {
   .barra-azioni > .bottone:first-child {
     grid-column: auto;
   }
+
+  /* Con una sola azione il bottone resta della sua misura, a sinistra. */
+  .barra-azioni--una {
+    grid-template-columns: auto;
+    justify-content: start;
+  }
 }
 
 .barra-azioni .bottone--icona {
@@ -1878,6 +1884,108 @@ dialog::backdrop {
 
 .voce--scelta .voce__nome {
   font-weight: 700;
+}
+
+/* --- 13h. Ricette: riquadri delle categorie e briciole ------------------ */
+
+/* I riquadri sono i pulsanti dei due livelli: prima le categorie, poi il
+   tipo di piatto. Stessa famiglia dei quadranti della home, un gradino
+   più piccoli perché qui sopra ci sono già ricerca e filtri. */
+.riquadri {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.riquadri > li {
+  display: flex;
+}
+
+.riquadro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 5.25rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-grande);
+  background: var(--superficie);
+  box-shadow: var(--ombra);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.riquadro:hover {
+  border-color: var(--colore-accento);
+  box-shadow: var(--ombra-alta);
+}
+
+.riquadro:active {
+  transform: translateY(1px);
+}
+
+.riquadro__titolo {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.riquadro__conteggio {
+  font-size: 0.8125rem;
+  color: var(--testo-tenue);
+}
+
+.riquadro__aiuto {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--testo-tenue);
+}
+
+/* Il riquadro con l'aiuto (è "Altro") e l'ultimo, che apre tutto l'elenco,
+   prendono la riga intera: sono i due che hanno più da dire. */
+.riquadri > li:has(.riquadro__aiuto),
+.riquadri > li:last-child {
+  grid-column: 1 / -1;
+}
+
+.riquadri > li:last-child .riquadro {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 0;
+  background: color-mix(in srgb, var(--colore-accento) 7%, var(--superficie));
+}
+
+@media (min-width: 640px) {
+  .riquadri {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Briciole: il tasto per risalire e la riga che dice dove si è. */
+.briciole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.briciole__dove {
+  margin: 0;
+  font-weight: 600;
 }
 
 /* --- 14. Utilità ------------------------------------------------------- */

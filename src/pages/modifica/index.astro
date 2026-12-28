@@ -197,6 +197,7 @@ import { CATEGORIE, DIFFICOLTA, REPARTI, UNITA } from '../../lib/tipi';
   import { ordinaIngredienti } from '../../lib/ordine';
   import { quantitaLeggibile } from '../../lib/viste';
   import type { Ingrediente, Passaggio, Reparto, Ricetta, Unita } from '../../lib/tipi';
+  import { FAMIGLIE, tagCanonico } from '../../lib/famiglie';
 
   /** Tag proposti quando l'archivio è ancora povero di etichette sue. */
   const TAG_BASE = [
@@ -277,7 +278,12 @@ import { CATEGORIE, DIFFICOLTA, REPARTI, UNITA } from '../../lib/tipi';
     const dalleRicette = new Set<string>();
     for (const ricetta of ricette) for (const etichetta of ricetta.tags) dalleRicette.add(etichetta);
     for (const etichetta of TAG_BASE) dalleRicette.add(etichetta);
-    return [...dalleRicette].sort((a, b) => a.localeCompare(b, 'it')).filter((t) => !tag.includes(t));
+    // I tag di famiglia (carne, pesce, verdure, uova) decidono dove finisce la
+    // ricetta nelle Ricette: stanno davanti a tutti, non in mezzo all'alfabeto.
+    const famiglia = FAMIGLIE.map((f) => tagCanonico(f));
+    for (const etichetta of famiglia) dalleRicette.delete(etichetta);
+    const resto = [...dalleRicette].sort((a, b) => a.localeCompare(b, 'it'));
+    return [...famiglia, ...resto].filter((t) => !tag.includes(t));
   }
 
   function disegnaTag(): void {

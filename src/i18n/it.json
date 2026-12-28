@@ -69,7 +69,20 @@
     "nessunRisultato": "Nessuna ricetta trovata.",
     "nessunRisultatoAiuto": "Prova con un altro termine o togli il filtro.",
     "conteggio": "{n} ricette",
-    "conteggioUno": "1 ricetta"
+    "conteggioUno": "1 ricetta",
+    "sfoglia": "Sfoglia per categoria",
+    "sfogliaAiuto": "Scegli una categoria, poi il tipo di piatto.",
+    "scegliTipo": "Che tipo di piatto?",
+    "scegliTipoAiuto": "Il tipo si legge dai tag della ricetta.",
+    "tutteLeRicette": "Tutte le ricette",
+    "tutteDi": "Tutte: {categoria}",
+    "indietro": "Indietro",
+    "tutteLeCategorie": "Tutte le categorie",
+    "risultatiRicerca": "Risultati della ricerca",
+    "inCategoria": "In {categoria}",
+    "altroAiuto": "Senza un tag come carne, pesce, verdure o uova. Aprine una e aggiungi il tag per trovarla qui.",
+    "vuotaCategoria": "Qui non c’è ancora niente.",
+    "vuotaCategoriaAiuto": "Aggiungi una ricetta e scegli questa categoria."
   },
   "ricetta": {
     "nonTrovata": "Ricetta non trovata",
@@ -287,6 +300,13 @@
     "dolci": "Dolci",
     "lievitati": "Lievitati",
     "basi": "Basi"
+  },
+  "famiglie": {
+    "carne": "Di carne",
+    "pesce": "Di pesce",
+    "uova-formaggi": "Uova e formaggi",
+    "verdure": "Di verdure",
+    "altro": "Altro"
   },
   "difficolta": {
     "facile": "Facile",
