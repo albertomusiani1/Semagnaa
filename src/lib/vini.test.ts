@@ -7,6 +7,7 @@ import {
   ordinaVini,
   regioniDi,
   valoriDistinti,
+  viniACaso,
 } from './vini.ts';
 import { normalizzaNome } from './testo.ts';
 import { vinoFinto } from './fixtures-vino-test.ts';
@@ -161,4 +162,23 @@ test('l ordinamento mette insieme i vini della stessa cantina', () => {
   ]);
   // L'array originale non viene toccato.
   assert.equal(CANTINA[0]?.id, 'brunello');
+});
+
+test('viniACaso estrae il numero chiesto, senza doppioni', () => {
+  // Generatore fisso: niente test che fallisce una volta ogni tanto.
+  let passo = 0;
+  const finti = [0.99, 0.01, 0.5, 0.2];
+  const casuale = (): number => finti[passo++ % finti.length] ?? 0;
+
+  const estratti = viniACaso(CANTINA, 2, casuale);
+  assert.equal(estratti.length, 2);
+  assert.equal(new Set(estratti.map((v) => v.id)).size, 2);
+  // L'elenco di partenza non viene toccato.
+  assert.equal(CANTINA[0]?.id, 'brunello');
+});
+
+test('viniACaso non chiede piu vini di quanti ce ne sono', () => {
+  assert.equal(viniACaso(CANTINA, 99, () => 0).length, CANTINA.length);
+  assert.deepEqual(viniACaso(CANTINA, 0, () => 0), []);
+  assert.deepEqual(viniACaso([], 3, () => 0), []);
 });

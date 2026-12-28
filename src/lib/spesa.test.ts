@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aggrega, comeTesto, raggruppaPerReparto, vociMancanti } from './spesa.ts';
+import { aggrega, comeTesto, raggruppaPerReparto } from './spesa.ts';
 import { formatta } from './unita.ts';
 import { ricettaFinta } from './fixtures-test.ts';
 
@@ -123,15 +123,6 @@ test('il raggruppamento segue l ordine dei reparti', () => {
   const voci = aggrega(RICETTE, [{ ricettaId: 'torta', porzioni: 8 }]);
   const gruppi = raggruppaPerReparto(voci);
   assert.deepEqual(gruppi.map((g) => g.reparto), ['frutta-verdura', 'latticini', 'dispensa']);
-});
-
-test('la checklist dispensa toglie dalla lista cio che si ha in casa', () => {
-  const voci = aggrega(RICETTE, [{ ricettaId: 'torta', porzioni: 8 }]);
-  const farina = voci.find((v) => v.nome === 'Farina');
-  assert.ok(farina);
-  const mancanti = vociMancanti(voci, { [farina.chiave]: true });
-  assert.equal(mancanti.length, voci.length - 1);
-  assert.equal(mancanti.some((v) => v.nome === 'Farina'), false);
 });
 
 test('la lista in testo semplice e leggibile e raggruppata', () => {

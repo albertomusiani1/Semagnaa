@@ -98,8 +98,8 @@ try {
     JSON.parse(localStorage.getItem('semagnaa:ricette') ?? '[]').length,
   );
   ok('svuotare la cache non tocca le ricette', ricetteDopoSvuotamento === ricettePrima, String(ricetteDopoSvuotamento));
-  await p.waitForSelector('#conteggio');
-  ok('dopo lo svuotamento l app funziona', (await p.locator('#conteggio').textContent()) !== '');
+  await p.waitForSelector('[data-conteggio="ricette"]');
+  ok('dopo lo svuotamento l app funziona', (await p.locator('[data-conteggio="ricette"]').textContent()) !== '');
 } finally {
   await writeFile(FILE_SW, swOriginale);
   await writeFile(FILE_HOME, homeOriginale);

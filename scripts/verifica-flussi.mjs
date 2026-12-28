@@ -2,7 +2,7 @@
  * Verifica 16 della Definizione di Fatto: i flussi funzionali, in un browser
  * vero. Crea una ricetta, la ritrova in elenco, ne scala le porzioni, entra in
  * modalità Cucina, avvia e mette in pausa un timer, riprende la sessione,
- * la mette nella spesa, passa dalla checklist dispensa e controlla la lista.
+ * la mette nella spesa, la cerca fra le ricette e controlla la lista.
  *
  * Serve Playwright (solo per le verifiche, non è una dipendenza dell'app):
  *   npm i -D playwright && npx playwright install chromium
@@ -30,10 +30,17 @@ p.on('console', (m) => { if (m.type() === 'error') errori.push(`console: ${m.tex
 const passi = [];
 function ok(nome, esito, extra = '') { passi.push({ nome, esito: esito ? 'OK' : 'FALLITO', extra }); if(!esito) console.error('FALLITO:', nome, extra); }
 
-// 1. home + seed
+// 1. home a quadranti + seed
 await p.goto(BASE, { waitUntil: 'networkidle' });
-const conteggio = (await p.locator('#conteggio').textContent()) ?? '';
+await p.waitForSelector('.quadrante');
+ok('home mostra quattro quadranti', (await p.locator('.quadrante').count()) === 4);
+const conteggio = (await p.locator('[data-conteggio="ricette"]').textContent()) ?? '';
 ok('home mostra le ricette seed', /9 ricette/.test(conteggio), conteggio);
+const sezioni = (await p.locator('.quadrante__titolo').allTextContents()).join(' | ');
+ok('i quadranti sono Ricette, Vini, Spesa, Idee', sezioni === 'Ricette | Vini | Spesa | Idee', sezioni);
+await p.locator('.quadrante[data-sezione="vini"] a').click();
+await p.waitForURL(/vini\//, { timeout: 10_000 });
+ok('dal quadrante si entra nella sezione', /vini\//.test(p.url()), p.url());
 
 // 2. elenco ricette
 await p.goto(`${BASE}ricette/`, { waitUntil: 'networkidle' });
@@ -207,34 +214,36 @@ await p.click('#esci');
 await p.click('#esci-si');
 await p.waitForURL(/ricetta\//);
 
-// 10. spesa
+// 10. spesa: si cercano le ricette, si scelgono, si va alla lista
 await p.goto(`${BASE}spesa/`, { waitUntil: 'networkidle' });
 await p.waitForSelector('.voce');
-await p.locator('label:has-text("Focaccia genovese")').first().click();
-await p.locator('label:has-text("Torta")').first().click().catch(() => {});
-await p.locator('#scelta-tiramisu-classico').check();
-await p.waitForTimeout(150);
-ok('spesa: due ricette selezionate', /2 ricette selezionate/.test((await p.locator('#conteggio').textContent()) ?? ''), (await p.locator('#conteggio').textContent()) ?? '');
+await p.fill('#cerca', 'focaccia');
+await p.waitForTimeout(200);
+ok('spesa: la ricerca filtra le ricette', (await p.locator('#elenco .voce').count()) === 1);
+await p.locator('#elenco input[type="checkbox"]').first().check();
+await p.waitForTimeout(200);
+ok('spesa: la scelta resta in cima', await p.locator('#sezione-scelte').isVisible());
+await p.fill('#cerca', 'tiramisu');
+await p.waitForTimeout(200);
+ok('spesa: cercando altro la scelta non si perde', (await p.locator('#scelte .voce').count()) === 1);
+await p.locator('#elenco input[type="checkbox"]').first().check();
+await p.waitForTimeout(200);
+ok(
+  'spesa: due ricette scelte',
+  ((await p.locator('#quante-scelte').textContent()) ?? '') === '2' &&
+    /2 ricette scelte/.test((await p.locator('#quante-scelte').getAttribute('aria-label')) ?? ''),
+  (await p.locator('#quante-scelte').getAttribute('aria-label')) ?? '',
+);
 
-await p.goto(`${BASE}spesa/dispensa/`, { waitUntil: 'networkidle' });
-await p.waitForSelector('.elenco-dispensa .voce');
-const vociDispensa = await p.locator('.elenco-dispensa .voce').count();
-ok('dispensa: voci aggregate', vociDispensa > 0, `${vociDispensa} voci`);
-const testiDispensa = await p.locator('.voce__nome').allTextContents();
-ok('dispensa: farina aggregata in kg', testiDispensa.some((t) => /Farina 0 — 1 kg/.test(t)), testiDispensa.join(' | '));
-// segna la prima voce come "ce l'ho"
-await p.click('#tutto-mancante');
-await p.locator('.elenco-dispensa .voce').first().locator('label:has-text("Ce l\'ho")').click();
-await p.waitForTimeout(150);
-const nomePresente = (await p.locator('.elenco-dispensa .voce').first().locator('.voce__nome').textContent()) ?? '';
-
-await p.goto(`${BASE}spesa/lista/`, { waitUntil: 'networkidle' });
+await p.click('#avanti');
+await p.waitForURL(/spesa\/lista/, { timeout: 10_000 });
 await p.waitForSelector('.elenco-spesa li');
 const vociLista = await p.locator('.elenco-spesa li').count();
-ok('lista: contiene solo cio che manca', vociLista === vociDispensa - 1, `dispensa ${vociDispensa}, lista ${vociLista}`);
+ok('lista: dal passo 1 si arriva diritti alla lista', vociLista > 0, `${vociLista} voci`);
 const testiLista = await p.locator('.elenco-spesa .voce__nome').allTextContents();
-ok('lista: la voce "ce l\'ho" è esclusa', !testiLista.some((t) => t === nomePresente), nomePresente);
+ok('lista: farina aggregata in kg', testiLista.some((t) => /Farina 0 — 1 kg/.test(t)), testiLista.join(' | '));
 ok('lista: raggruppata per reparto', (await p.locator('.gruppo-reparto h2').count()) > 1);
+ok('lista: due soli passi', (await p.locator('.passi li').count()) === 2);
 await p.locator('.elenco-spesa input[type="checkbox"]').first().check();
 await p.waitForTimeout(150);
 ok('lista: contatore spunte', /1 di /.test((await p.locator('#conteggio').textContent()) ?? ''), (await p.locator('#conteggio').textContent()) ?? '');

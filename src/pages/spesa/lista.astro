@@ -9,8 +9,7 @@ import { PERCORSI } from '../../lib/percorsi';
   <h1>{T.lista.titolo}</h1>
   <ol class="passi">
     <li><a href={PERCORSI.spesa}>{T.spesa.passo1}</a></li>
-    <li><a href={PERCORSI.dispensa}>{T.spesa.passo2}</a></li>
-    <li aria-current="step">{T.spesa.passo3}</li>
+    <li aria-current="step">{T.spesa.passo2}</li>
   </ol>
 
   <p class="tenue">{T.lista.aiuto}</p>
@@ -19,17 +18,21 @@ import { PERCORSI } from '../../lib/percorsi';
 
   <div id="elenco"><p class="tenue">{T.stati.caricamento}</p></div>
 
+  <!-- Portarsela via: negli appunti (note, mail) o nel foglio di condivisione. -->
+  <div class="gruppo-bottoni spazio-sopra">
+    <button class="bottone bottone--secondario" type="button" id="azzera">{T.lista.azzeraSpunte}</button>
+    <button class="bottone bottone--pericolo bottone--secondario" type="button" id="svuota">{T.lista.svuota}</button>
+  </div>
+
   <div class="azioni-fisse">
-    <button class="bottone bottone--secondario" type="button" id="copia">
-      <Icona nome="copia" dimensione={20} />
-      {T.azioni.copia}
-    </button>
-    <button class="bottone bottone--secondario" type="button" id="condividi" hidden>
+    <button class="bottone bottone--accento bottone--grande" type="button" id="condividi" hidden>
       <Icona nome="condividi" dimensione={20} />
       {T.azioni.condividi}
     </button>
-    <button class="bottone bottone--secondario" type="button" id="azzera">{T.lista.azzeraSpunte}</button>
-    <button class="bottone bottone--pericolo" type="button" id="svuota">{T.lista.svuota}</button>
+    <button class="bottone bottone--grande" type="button" id="copia">
+      <Icona nome="copia" dimensione={20} />
+      {T.azioni.copia}
+    </button>
   </div>
 </Base>
 
@@ -40,7 +43,7 @@ import { PERCORSI } from '../../lib/percorsi';
   import { annuncia, el, svuota, trova } from '../../lib/dom';
   import { messaggioVuoto, quantitaLeggibile } from '../../lib/viste';
   import { formatta } from '../../lib/unita';
-  import { aggrega, comeTesto, raggruppaPerReparto, vociMancanti, type SelezioneRicetta, type VoceSpesa } from '../../lib/spesa';
+  import { aggrega, comeTesto, raggruppaPerReparto, type SelezioneRicetta, type VoceSpesa } from '../../lib/spesa';
   import { PERCORSI } from '../../lib/percorsi';
 
   const elenco = trova('#elenco');
@@ -49,14 +52,13 @@ import { PERCORSI } from '../../lib/percorsi';
 
   const ricette = await caricaRicette();
   const selezioneSalvata = await archivio.leggiStato<SelezioneRicetta[]>('spesa-selezione', []);
-  const dispensaSalvata = await archivio.leggiStato<Record<string, boolean>>('spesa-dispensa', {});
   const spuntateSalvate = await archivio.leggiStato<Record<string, boolean>>('spesa-spuntate', {});
 
-  const dispensa = dispensaSalvata.ok ? dispensaSalvata.dato : {};
   const spuntate: Record<string, boolean> = spuntateSalvate.ok ? spuntateSalvate.dato : {};
-  const tutte = aggrega(ricette, selezioneSalvata.ok ? selezioneSalvata.dato : []);
-  const mancanti = vociMancanti(tutte, dispensa);
-  const gruppi = raggruppaPerReparto(mancanti);
+  // Tutto quello che serve: la dispensa non si controlla più, si spunta
+  // mentre si compra.
+  const voci = aggrega(ricette, selezioneSalvata.ok ? selezioneSalvata.dato : []);
+  const gruppi = raggruppaPerReparto(voci);
 
   function testoVoce(voce: VoceSpesa): string {
     const quantita = quantitaLeggibile({
@@ -69,8 +71,8 @@ import { PERCORSI } from '../../lib/percorsi';
   }
 
   function aggiornaConteggio(): void {
-    const fatti = mancanti.filter((voce) => spuntate[voce.chiave] === true).length;
-    conteggio.textContent = interpola(T.lista.conteggio, { fatti, totale: mancanti.length });
+    const fatti = voci.filter((voce) => spuntate[voce.chiave] === true).length;
+    conteggio.textContent = interpola(T.lista.conteggio, { fatti, totale: voci.length });
   }
 
   function riga(voce: VoceSpesa): HTMLLIElement {
@@ -83,7 +85,7 @@ import { PERCORSI } from '../../lib/percorsi';
         el('div', { class: 'voce__testo' }, [
           el('label', { class: 'voce__nome', for: idCampo }, [testoVoce(voce)]),
           el('div', { class: 'voce__dettaglio' }, [
-            interpola(T.dispensa.daRicette, { ricette: voce.ricette.join(', ') }),
+            interpola(T.lista.daRicette, { ricette: voce.ricette.join(', ') }),
           ]),
         ]),
       ]),
@@ -100,7 +102,7 @@ import { PERCORSI } from '../../lib/percorsi';
 
   function disegna(): void {
     svuota(elenco);
-    if (mancanti.length === 0) {
+    if (voci.length === 0) {
       elenco.append(messaggioVuoto(T.lista.vuota, T.lista.vuotaAiuto));
       conteggio.textContent = '';
       return;
@@ -150,7 +152,6 @@ import { PERCORSI } from '../../lib/percorsi';
 
   trova('#svuota').addEventListener('click', async () => {
     await archivio.rimuoviStato('spesa-selezione');
-    await archivio.rimuoviStato('spesa-dispensa');
     await archivio.rimuoviStato('spesa-spuntate');
     location.href = PERCORSI.spesa;
   });

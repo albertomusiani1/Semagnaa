@@ -17,7 +17,6 @@ export type ChiaveStato =
   | 'sessione-cucina'
   | 'timer-attivi'
   | 'spesa-selezione'
-  | 'spesa-dispensa'
   | 'spesa-spuntate'
   | 'ultime-aperte'
   | 'vini-filtri';

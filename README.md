@@ -1,9 +1,12 @@
 # Semagnaa
 
-App personale di cucina: archivio ricette, **modalità Cucina** passo a passo con timer,
-**modalità Spesa** con checklist della dispensa, **Idee per la domenica** (combinazioni di
-piatti) e **Cantina**, il catalogo dei vini con foto e ricerca a filtri. Funziona **offline**, si installa sul telefono come app (PWA),
-non ha backend e non manda niente a nessuno: i dati stanno sul dispositivo.
+App personale di cucina. Si apre su una **home a quattro quadranti** — Ricette, Vini,
+Spesa, Idee — e da lì si entra in una delle quattro sezioni: l'archivio delle ricette con
+la **modalità Cucina** passo a passo e i timer, la **Cantina** dei vini con le foto e la
+ricerca a filtri, la **Spesa** che somma gli ingredienti delle ricette scelte, e le
+**Idee per la domenica** (combinazioni di piatti). Funziona **offline**, si installa sul
+telefono come app (PWA), non ha backend e non manda niente a nessuno: i dati stanno sul
+dispositivo.
 
 - Costruita con [Astro](https://astro.build) in output statico, TypeScript `strict`, CSS puro.
 - Nessuna dipendenza runtime oltre ad Astro. Nessun font o script da domini terzi.
@@ -12,11 +15,11 @@ non ha backend e non manda niente a nessuno: i dati stanno sul dispositivo.
 | | | |
 |---|---|---|
 | ![Home](docs/immagini/home.png) | ![Dettaglio ricetta](docs/immagini/ricetta.png) | ![Modalità Cucina](docs/immagini/cucina.png) |
-| Oggi | Dettaglio con porzioni scalabili | Modalità Cucina con timer |
-| ![Checklist dispensa](docs/immagini/dispensa.png) | ![Lista della spesa](docs/immagini/lista.png) | ![Filtri](docs/immagini/filtri.png) |
-| Checklist dispensa | Lista per reparto | Filtri richiudibili |
-| ![Cantina, filtri](docs/immagini/cantina-filtri.png) | ![Cantina, vetrina](docs/immagini/cantina-vetrina.png) | |
-| Cantina: prima i filtri | poi le bottiglie | |
+| Home a quadranti | Dettaglio con porzioni scalabili | Modalità Cucina con timer |
+| ![Scelta delle ricette](docs/immagini/spesa.png) | ![Lista della spesa](docs/immagini/lista.png) | ![Filtri](docs/immagini/filtri.png) |
+| Spesa: cerca e scegli | Lista per reparto | Filtri richiudibili |
+| ![Cantina](docs/immagini/cantina-elenco.png) | ![Cantina, filtri](docs/immagini/cantina-filtri.png) | |
+| Cantina: l'elenco | i filtri nel pop-up | |
 
 ---
 
@@ -56,11 +59,11 @@ Altri comandi:
 | `npm test` | test della logica (timer, unità, spesa, validazione) |
 | `npm run verifica:pagine` | tutte le pagine costruite rispondono 200 |
 | `npm run verifica:dipendenze` | nessuna dipendenza runtime estranea, nessun dominio terzo |
-| `npm run verifica:flussi` | flussi funzionali in un browser vero (crea ricetta → cucina → spesa) |
+| `npm run verifica:flussi` | flussi funzionali in un browser vero (home → ricetta → cucina → spesa → lista) |
 | `npm run verifica:responsive` | screenshot a 360/768/1280 px con controllo di overflow |
 | `npm run verifica:offline` | apre ogni schermata a rete staccata |
 | `npm run verifica:aggiornamento` | simula una pubblicazione e controlla che l'aggiornamento arrivi |
-| `npm run verifica:vini` | crea vini con foto e prova filtri, ricerca e cancellazione |
+| `npm run verifica:vini` | crea vini con foto e prova elenco, pop-up dei filtri, ricerca e cancellazione |
 | `npm run verifica:idee` | crea idee con piatti e note e prova apertura, riordino, ricerca |
 
 Le ultime tre usano Playwright, che **non** è una dipendenza dell'app: installalo solo
@@ -85,8 +88,10 @@ Nel codice **nessun percorso assoluto è scritto a mano**: tutto passa da
 
 ## Come si usa l'app
 
-**Oggi** (`/`) — preferite, ricette aperte di recente, ripresa di una sessione di cucina
-interrotta, scorciatoie a spesa e nuova ricetta.
+**Home** (`/`) — quattro quadranti, uno per sezione: **Ricette**, **Vini**, **Spesa**,
+**Idee**. Ognuno dice quanto c'è dentro (quante ricette, quanti vini, quante ricette già
+scelte per la spesa) e si apre con un tocco. Se una ricetta è rimasta a metà in modalità
+Cucina, sopra i quadranti compare la fascia per riprenderla da dove eri.
 
 **Ricette** (`/ricette/`) — ricerca per nome, tag o ingrediente, più un pannello di **filtri
 richiudibile** (parte chiuso e dice quanti filtri sono attivi):
@@ -115,12 +120,17 @@ grandi come il pollice. Dove serve c'è il timer:
 - lo schermo resta acceso finché un timer è in corso (Screen Wake Lock, dove supportato);
 - la sessione è salvata a ogni tocco: se chiudi l'app, ti propone di riprendere.
 
-**Spesa** in tre passi:
+**Spesa** in due passi:
 
-1. `/spesa/` scegli le ricette e le porzioni;
-2. `/spesa/dispensa/` per ogni ingrediente aggregato dici **"ce l'ho"** o **"manca"**;
-3. `/spesa/lista/` resta solo ciò che manca, raggruppato per reparto nell'ordine in cui si
-   gira il supermercato, spuntabile, con copia e condivisione.
+1. `/spesa/` **cerchi** le ricette per nome, tag o ingrediente e le scegli: non si scorre
+   tutto l'archivio. Le ricette scelte restano in cima, con le porzioni, anche mentre
+   cerchi dell'altro;
+2. `/spesa/lista/` la lista, raggruppata per reparto nell'ordine in cui si gira il
+   supermercato: si spunta mentre si compra, si **copia** (per incollarla nelle note o in
+   una mail), si **condivide** con il foglio di condivisione del telefono, o la si lascia
+   lì e le si fa uno screenshot.
+
+Non c'è nessun controllo della dispensa: dal passo 1 si va diritti alla lista.
 
 Le quantità si sommano solo dove ha senso: `g` con `kg`, `ml` con `l`. Grammi e cucchiai
 restano voci separate, `q.b.` compare una volta sola e senza numero.
@@ -137,10 +147,17 @@ facoltativa sull'insieme (per quante persone, cosa bere) e l'elenco dei piatti.
 - I piatti si aggiungono uno alla volta, si riordinano e si tolgono, come gli ingredienti
   di una ricetta. Le preferite stanno in cima; la ricerca compare dalla quinta idea.
 
-**Cantina** (`/vini/`) — il catalogo dei vini, pensato come uno scaffale: si entra e si
-trovano **solo i filtri**, si sceglie, si tocca **Cerca** e solo allora compaiono le
-bottiglie, in una griglia da negozio.
+**Cantina** (`/vini/`) — il catalogo dei vini. Si entra e si vedono subito delle
+bottiglie: **qualcuna a caso** fra quelle in cantina, in un elenco con la foto piccola e
+due dettagli; un tocco sulla riga apre il vino. *Cambia bottiglie* ne pesca altre,
+*Vedi tutti i vini* apre l'elenco completo.
 
+- Sopra l'elenco ci sono **due CTA** — *Aggiungi un vino* e *Cerca un vino* — e un
+  pulsante con l'**imbuto**. *Cerca un vino* apre un **pop-up con tutti i filtri**;
+  l'imbuto apre lo stesso pop-up senza passare da Cerca, e porta un puntino quando ci
+  sono filtri salvati dall'ultima ricerca.
+- I vini si filtrano **solo dopo aver toccato Cerca**, mai mentre si compilano i campi.
+  Sopra i risultati resta scritto cosa è stato cercato, con il tasto per riaprire i filtri.
 - **Filtri**: testo libero (nome, cantina, zona), **stato**, **regione o zona**,
   **cantina**, **colore** (rosso, bianco, rosato), **bollicine** (fermo, frizzante,
   spumante), intervallo di **annata**, solo i preferiti.
@@ -149,9 +166,9 @@ bottiglie, in una griglia da negozio.
 - Gli elenchi di stato, regione e cantina **nascono dai vini che inserisci**: non c'è
   nessuna lista precompilata da correggere. Scegliendo uno stato, le regioni si
   restringono a quelle di quello stato.
-- Ogni scheda mostra foto (o una sagoma colorata come il vino), nome, cantina, il **gusto**
-  in poche parole e le etichette. Le **note lunghe si vedono solo aprendo il singolo
-  vino**: l'elenco resta scorrevole.
+- Ogni riga mostra la foto piccola (o una sagoma colorata come il vino), nome, cantina e
+  annata, il **gusto** in poche parole e le etichette. Le **note lunghe si vedono solo
+  aprendo il singolo vino**: l'elenco resta scorrevole.
 
 **Aggiungere un vino** (`/vino/modifica/`) — foto scattata sul momento o presa dalla
 galleria, nome, cantina, stato e regione (con i suggerimenti di quello che hai già
@@ -373,7 +390,7 @@ telefono, *Impostazioni → Ricarica le ricette di esempio*).
     │   ├── scala.ts            scalatura porzioni
     │   ├── validazione.ts      validazione editor e importazione
     │   ├── idee.ts             ordinamento e ricerca delle idee (puri)
-│   ├── vini.ts             filtri e ricerca della cantina (puri)
+│   ├── vini.ts             filtri, ricerca e scelta a caso della cantina (puri)
 │   ├── immagini.ts         interfaccia dell'archivio foto (astratta)
 │   ├── immagini-indexeddb.ts unica implementazione, unico file che usa IndexedDB
 │   ├── foto.ts             riduzione delle foto prima del salvataggio
@@ -524,6 +541,9 @@ BASE_PATH=/ node scripts/check-pages.mjs --base http://localhost:4321/
 - **Le note dei piatti di un'idea si vedono solo aprendo il piatto**: è voluto, serve a
   tenere l'elenco corto. Se una nota è importante a colpo d'occhio, mettila nella nota
   generale dell'idea.
-- **La cantina parte sempre dai filtri**, anche tornando indietro da una scheda: i valori
-  dell'ultima ricerca restano compilati, ma i risultati si rivedono toccando Cerca. È
-  voluto, ed è il comportamento chiesto.
+- **La cantina parte sempre dall'elenco, mai da una ricerca già fatta**: anche tornando
+  indietro da una scheda si rivedono qualche bottiglia a caso. I valori dell'ultima
+  ricerca restano compilati nel pop-up (e l'imbuto porta il puntino), ma i vini si
+  filtrano solo toccando Cerca. È voluto, ed è il comportamento chiesto.
+- **Le bottiglie suggerite sono davvero a caso**: cambiano a ogni apertura della cantina.
+  Se cerchi un vino preciso, usa Cerca o Vedi tutti i vini.

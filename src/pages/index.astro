@@ -1,143 +1,116 @@
 ---
+/**
+ * Home: il punto di partenza dell'app. Quattro quadranti, uno per sezione.
+ * Niente elenchi qui dentro: si sceglie dove andare e si va.
+ */
 import Base from '../layouts/Base.astro';
 import Icona from '../components/Icona.astro';
 import { T } from '../i18n';
-import { PERCORSI, urlModifica } from '../lib/percorsi';
+import { PERCORSI } from '../lib/percorsi';
+
+const quadranti = [
+  {
+    chiave: 'ricette',
+    href: PERCORSI.ricette,
+    icona: 'libro' as const,
+    titolo: T.home.ricetteTitolo,
+    dettaglio: T.home.ricetteDettaglio,
+  },
+  {
+    chiave: 'vini',
+    href: PERCORSI.vini,
+    icona: 'bottiglia' as const,
+    titolo: T.home.viniTitolo,
+    dettaglio: T.home.viniDettaglio,
+  },
+  {
+    chiave: 'spesa',
+    href: PERCORSI.spesa,
+    icona: 'carrello' as const,
+    titolo: T.home.spesaTitolo,
+    dettaglio: T.home.spesaDettaglio,
+  },
+  {
+    chiave: 'idee',
+    href: PERCORSI.idee,
+    icona: 'lampadina' as const,
+    titolo: T.home.ideeTitolo,
+    dettaglio: T.home.ideeDettaglio,
+  },
+];
 ---
 
-<Base titolo={T.home.titolo}>
-  <h1>{T.home.sottotitolo}</h1>
+<Base titolo={T.app.nome}>
+  <h1 class="titolo-home">{T.home.sottotitolo}</h1>
 
-  <section class="sezione" id="ripresa" hidden aria-labelledby="ripresa-titolo">
-    <div class="voce">
-      <h2 id="ripresa-titolo" class="scheda__titolo">{T.home.sessioneInCorso}</h2>
+  <section class="ripresa" id="ripresa" hidden aria-labelledby="ripresa-titolo">
+    <div class="ripresa__testo">
+      <h2 id="ripresa-titolo">{T.home.sessioneInCorso}</h2>
       <p class="piccolo tenue" id="ripresa-dettaglio"></p>
-      <div class="gruppo-bottoni">
-        <a class="bottone bottone--accento" id="ripresa-link" href={PERCORSI.cucina}>
-          <Icona nome="play" dimensione={20} />
-          {T.azioni.riprendi}
-        </a>
-      </div>
     </div>
+    <a class="bottone bottone--accento" id="ripresa-link" href={PERCORSI.cucina}>
+      <Icona nome="play" dimensione={20} />
+      {T.azioni.riprendi}
+    </a>
   </section>
 
-  <section class="sezione">
-    <h2 class="solo-lettori-schermo">{T.home.scorciatoie}</h2>
-    <ul class="griglia">
-      <li class="scheda">
-        <div class="scheda__corpo">
-          <h3 class="scheda__titolo">
-            <a href={PERCORSI.spesa}>{T.home.vaiAllaSpesa}</a>
-          </h3>
-          <p class="scheda__descrizione">{T.home.vaiAllaSpesaDettaglio}</p>
-          <p class="scheda__meta">
-            <a class="bottone bottone--secondario" href={PERCORSI.spesa}>
-              <Icona nome="carrello" dimensione={20} />
-              {T.spesa.titolo}
-            </a>
-          </p>
-        </div>
-      </li>
-      <li class="scheda">
-        <div class="scheda__corpo">
-          <h3 class="scheda__titolo">
-            <a href={PERCORSI.idee}>{T.home.vaiAlleIdee}</a>
-          </h3>
-          <p class="scheda__descrizione">{T.home.vaiAlleIdeeDettaglio}</p>
-          <p class="scheda__meta">
-            <a class="bottone bottone--secondario" href={PERCORSI.idee}>
-              <Icona nome="lampadina" dimensione={20} />
-              {T.nav.idee}
-            </a>
-          </p>
-        </div>
-      </li>
-      <li class="scheda">
-        <div class="scheda__corpo">
-          <h3 class="scheda__titolo">
-            <a href={PERCORSI.vini}>{T.home.vaiInCantina}</a>
-          </h3>
-          <p class="scheda__descrizione">{T.home.vaiInCantinaDettaglio}</p>
-          <p class="scheda__meta">
-            <a class="bottone bottone--secondario" href={PERCORSI.vini}>
-              <Icona nome="bottiglia" dimensione={20} />
-              {T.vini.titolo}
-            </a>
-          </p>
-        </div>
-      </li>
-      <li class="scheda">
-        <div class="scheda__corpo">
-          <h3 class="scheda__titolo">
-            <a href={urlModifica()}>{T.home.creaRicetta}</a>
-          </h3>
-          <p class="scheda__descrizione">{T.home.creaRicettaDettaglio}</p>
-          <p class="scheda__meta">
-            <a class="bottone bottone--secondario" href={urlModifica()}>
-              <Icona nome="piu" dimensione={20} />
-              {T.azioni.nuovaRicetta}
-            </a>
-          </p>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <section class="sezione" aria-labelledby="preferite-titolo">
-    <div class="sezione__intestazione">
-      <h2 id="preferite-titolo">{T.home.preferite}</h2>
-      <a class="piccolo" href={PERCORSI.ricette}>{T.azioni.vediTutte}</a>
-    </div>
-    <div id="preferite"><p class="tenue">{T.stati.caricamento}</p></div>
-  </section>
-
-  <section class="sezione" aria-labelledby="recenti-titolo" id="sezione-recenti" hidden>
-    <div class="sezione__intestazione">
-      <h2 id="recenti-titolo">{T.home.ultimeAperte}</h2>
-    </div>
-    <div id="recenti"></div>
-  </section>
-
-  <p class="tenue piccolo" id="conteggio"></p>
+  <h2 class="solo-lettori-schermo">{T.home.sezioni}</h2>
+  <ul class="quadranti">
+    {
+      quadranti.map((q) => (
+        <li class="quadrante" data-sezione={q.chiave}>
+          <a class="quadrante__link" href={q.href}>
+            <span class="quadrante__icona" aria-hidden="true">
+              <Icona nome={q.icona} dimensione={30} />
+            </span>
+            <span class="quadrante__titolo">{q.titolo}</span>
+            <span class="quadrante__dettaglio">{q.dettaglio}</span>
+            <span class="quadrante__conteggio" data-conteggio={q.chiave} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </Base>
 
 <script>
   import { T, interpola } from '../i18n';
-  import { caricaRicette, ordinaRicette } from '../lib/seed';
+  import { caricaRicette } from '../lib/seed';
   import { archivio } from '../lib/archivio';
-  import { grigliaRicette, messaggioVuoto } from '../lib/viste';
-  import { trova, svuota, cerca } from '../lib/dom';
+  import { contaRicette } from '../lib/viste';
+  import { cerca, trova } from '../lib/dom';
   import { urlCucina } from '../lib/percorsi';
+  import type { SelezioneRicetta } from '../lib/spesa';
   import type { SessioneCucina } from '../lib/sessione';
 
-  const ricette = ordinaRicette(await caricaRicette());
+  const ricette = await caricaRicette();
 
-  // --- preferite -----------------------------------------------------------
-  const contenitorePreferite = trova('#preferite');
-  svuota(contenitorePreferite);
-  const preferite = ricette.filter((r) => r.preferita);
-  if (ricette.length === 0) {
-    contenitorePreferite.append(messaggioVuoto(T.home.nessunaRicetta));
-  } else if (preferite.length === 0) {
-    contenitorePreferite.append(messaggioVuoto(T.home.nessunaPreferita));
-  } else {
-    contenitorePreferite.append(grigliaRicette(preferite));
+  function scrivi(sezione: string, testo: string): void {
+    const nodo = cerca(`[data-conteggio="${sezione}"]`);
+    if (nodo !== null) nodo.textContent = testo;
   }
 
-  // --- aperte di recente ---------------------------------------------------
-  const recenti = await archivio.leggiStato<string[]>('ultime-aperte', []);
-  const idRecenti = recenti.ok ? recenti.dato : [];
-  const ricetteRecenti = idRecenti
-    .map((id) => ricette.find((r) => r.id === id))
-    .filter((r): r is NonNullable<typeof r> => r !== undefined)
-    .slice(0, 3);
-  if (ricetteRecenti.length > 0) {
-    const sezione = trova('#sezione-recenti');
-    sezione.hidden = false;
-    const contenitore = trova('#recenti');
-    svuota(contenitore);
-    contenitore.append(grigliaRicette(ricetteRecenti));
-  }
+  // --- quanto c'è dentro ogni sezione --------------------------------------
+  scrivi('ricette', contaRicette(ricette.length));
+
+  const vini = await archivio.leggiVini();
+  const quantiVini = vini.ok ? vini.dato.length : 0;
+  scrivi('vini', quantiVini === 1 ? T.vini.unoInCantina : interpola(T.vini.inCantina, { n: quantiVini }));
+
+  const idee = await archivio.leggiIdee();
+  const quanteIdee = idee.ok ? idee.dato.length : 0;
+  scrivi('idee', quanteIdee === 1 ? T.idee.unaIdea : interpola(T.idee.conteggio, { n: quanteIdee }));
+
+  const selezione = await archivio.leggiStato<SelezioneRicetta[]>('spesa-selezione', []);
+  const quanteScelte = selezione.ok ? selezione.dato.length : 0;
+  scrivi(
+    'spesa',
+    quanteScelte === 0
+      ? T.home.nuovaLista
+      : quanteScelte === 1
+        ? T.spesa.unaSelezionata
+        : interpola(T.spesa.selezionate, { n: quanteScelte }),
+  );
 
   // --- sessione di cucina da riprendere ------------------------------------
   const sessione = await archivio.leggiStato<SessioneCucina | null>('sessione-cucina', null);
@@ -154,6 +127,4 @@ import { PERCORSI, urlModifica } from '../lib/percorsi';
       if (link !== null) link.href = urlCucina(ricetta.id);
     }
   }
-
-  trova('#conteggio').textContent = interpola(T.home.conteggio, { n: ricette.length });
 </script>
