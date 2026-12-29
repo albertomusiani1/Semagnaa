@@ -9,7 +9,7 @@ telefono come app (PWA), non ha backend e non manda niente a nessuno: i dati sta
 dispositivo.
 
 - Costruita con [Astro](https://astro.build) in output statico, TypeScript `strict`, CSS puro.
-- Nessuna dipendenza runtime oltre ad Astro. Nessun font o script da domini terzi.
+- Nessuna dipendenza runtime oltre ad Astro. Font self-hosted, nessuno script da domini terzi.
 - Pubblicata su GitHub Pages da `.github/workflows/deploy.yml`.
 
 | | | |
@@ -29,15 +29,16 @@ dispositivo.
 
 1. [Avvio rapido](#avvio-rapido)
 2. [Come si usa l'app](#come-si-usa-lapp)
-3. [Installarla sul telefono](#installarla-sul-telefono)
-4. [Pubblicazione su GitHub Pages](#pubblicazione-su-github-pages)
-5. [Aggiungere una ricetta](#aggiungere-una-ricetta)
-6. [Struttura del progetto](#struttura-del-progetto)
-7. [Cosa personalizzare](#cosa-personalizzare)
-8. [Cambiare tecnologia di storage](#cambiare-tecnologia-di-storage)
-9. [Aggiungere una lingua](#aggiungere-una-lingua)
-10. [Verifiche](#verifiche)
-11. [Limiti noti](#limiti-noti)
+3. [Aspetto: il fumetto](#aspetto-il-fumetto)
+4. [Installarla sul telefono](#installarla-sul-telefono)
+5. [Pubblicazione su GitHub Pages](#pubblicazione-su-github-pages)
+6. [Aggiungere una ricetta](#aggiungere-una-ricetta)
+7. [Struttura del progetto](#struttura-del-progetto)
+8. [Cosa personalizzare](#cosa-personalizzare)
+9. [Cambiare tecnologia di storage](#cambiare-tecnologia-di-storage)
+10. [Aggiungere una lingua](#aggiungere-una-lingua)
+11. [Verifiche](#verifiche)
+12. [Limiti noti](#limiti-noti)
 
 ---
 
@@ -203,6 +204,40 @@ delle ricette di esempio, azzeramento dei dati, versione in uso e spazio occupat
 foto.
 
 ---
+
+## Aspetto: il fumetto
+
+L'app e disegnata come una tavola a fumetti stampata su carta: contorni a
+pennarello, ombre piene e colori squillanti. Tutto nasce da poche variabili in
+cima a `src/styles/global.css`, quindi si ripensa da li senza toccare i
+componenti.
+
+**Colori.** Carta `#fbf3e4`, inchiostro `#20242e`, rosso pomodoro per le azioni,
+blu oltremare per i link e i numeri, giallo senape per gli accenti (il tasto
+"Nuova ricetta", i timer attivi, la stella dei preferiti). Il rosso delle azioni
+(`#c8202e`) e un gradino piu scuro del rosso decorativo (`#e63946`) perche il
+bianco sopra deve restare leggibile: ogni accoppiata testo/fondo dell'app sta
+sopra 4.5:1. Di notte la carta diventa inchiostro e i colori si schiariscono,
+perche il pomodoro su fondo scuro non si leggerebbe.
+
+**Font.** Due famiglie variabili, self-hosted in `public/fonts/` con le loro
+licenze OFL accanto: **Fredoka** per i titoli (tonda e piena, da lettering) e
+**Space Grotesk** per il testo (geometrica, un po' tecnica). Un file per
+famiglia copre tutti i pesi: 54 kB in due richieste, nessun dominio terzo.
+
+**I tre trucchi del fumetto**, tutti in variabili:
+
+- `--contorno` e `--bordo-spesso`: le superfici (schede, riquadri, bottoni,
+  campi, pop-up) hanno un contorno di 2px color inchiostro invece del filetto
+  grigio.
+- `--ombra` e `--ombra-alta`: ombre **piene e sfalsate** (`3px 3px 0`), senza
+  sfocatura. I bottoni premuti scendono sulla propria ombra (`--ombra-premuta`):
+  e lo stesso movimento di un tasto vero.
+- `--punti`: il retino a pois del fondo pagina, un `radial-gradient` al 7% che
+  imita la stampa. Si spegne mettendo `--punti: transparent`.
+
+Per cambiare tutto il vestito dell'app bastano il blocco `:root` e i due blocchi
+del tema scuro.
 
 ## Installarla sul telefono
 
@@ -437,6 +472,9 @@ telefono, *Impostazioni → Ricarica le ricette di esempio*).
 | Nome, tagline, descrizione dell'app | `src/i18n/it.json` → `app.*` |
 | Ogni testo dell'interfaccia | `src/i18n/it.json` (non ci sono stringhe nei componenti) |
 | Colori, tipografia, spaziature | `src/styles/global.css`, blocco `:root` (e i due blocchi del tema scuro) |
+| Spessore dei contorni e ombre del fumetto | `--bordo-spesso`, `--ombra`, `--ombra-alta`, `--ombra-premuta` in `:root` |
+| Retino a pois del fondo | `--punti` in `:root` (`transparent` per toglierlo) |
+| Font | `public/fonts/` + il blocco `@font-face` e `--font-titoli` / `--font-testo` |
 | Ricette di esempio | `src/content/ricette/*.md` — cancellale tutte se vuoi partire da zero |
 | Colori e tipi di bollicine dei vini | `COLORI_VINO` / `BOLLICINE` in `src/lib/tipi.ts` + etichette in `it.json` |
 | Dimensione a cui vengono ridotte le foto | `LATO_MASSIMO` e `QUALITA` in `src/lib/foto.ts` |
