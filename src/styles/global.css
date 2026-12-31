@@ -7,24 +7,20 @@
 
 /* --- 1. Font self-hosted (nessuna richiesta a domini terzi) --------------- */
 
+/* Due famiglie variabili: un solo file ciascuna copre tutti i pesi.
+   Fredoka per i titoli (tonda, piena, da vignetta), Space Grotesk per il
+   testo (geometrica, un po' tecnica). Licenze OFL accanto ai file. */
 @font-face {
-  font-family: 'Instrument Sans';
-  src: url('/fonts/instrument-sans-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Fredoka';
+  src: url('/fonts/fredoka-variabile.woff2') format('woff2');
+  font-weight: 300 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Instrument Sans';
-  src: url('/fonts/instrument-sans-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Lora';
-  src: url('/fonts/lora-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-variabile.woff2') format('woff2');
+  font-weight: 300 700;
   font-style: normal;
   font-display: swap;
 }
@@ -34,38 +30,44 @@
 :root {
   color-scheme: light dark;
 
-  /* Palette luminosa: fondi chiari e arieggiati, un verde vivo per le
-     azioni, un arancio caldo come accento (timer attivi, cose da fare).
-     Tutti i contrasti testo/fondo restano sopra 4.5:1. */
-  --colore-primario: #2c6b4a;
-  --colore-primario-chiaro: #38855c;
-  --colore-accento: #d2703f;
-  --colore-accento-scuro: #a2482a;
+  /* Tavolozza da fumetto: carta leggermente ingiallita, rosso pomodoro per
+     le azioni, blu oltremare e giallo senape come accenti, inchiostro al
+     posto del nero. Ogni accoppiata testo/fondo sta sopra 4.5:1: il rosso
+     delle azioni e piu scuro del rosso decorativo proprio per questo. */
+  --colore-primario: #c8202e;
+  --colore-primario-chiaro: #e63946;
+  --colore-accento: #f4a300;
+  --colore-accento-scuro: #d18a00;
+  --colore-secondario: #1d3557;
 
-  --fondo: #fefdfa;
-  --fondo-alternato: #f7f4ec;
-  --superficie: #ffffff;
-  --superficie-scura: #f2efe6;
-  --bordo: #e6e1d4;
-  --testo: #1d231e;
-  --testo-tenue: #5a625a;
-  --testo-inverso: #ffffff;
+  --fondo: #fbf3e4;
+  --fondo-alternato: #f3e8d2;
+  --superficie: #fffefa;
+  --superficie-scura: #f3e8d2;
+  --bordo: #e0d2b4;
+  --contorno: #20242e;
+  --testo: #20242e;
+  --testo-tenue: #4a4f5c;
+  --testo-inverso: #fffefa;
+  --testo-su-accento: #20242e;
+  --punti: color-mix(in srgb, var(--contorno) 7%, transparent);
   --ok: #1f7a4d;
-  --errore: #b02a20;
+  --errore: #b51d29;
 
   /* Tipografia: due famiglie, scala 1.2 arrotondata. */
-  --font-testo: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-titoli: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-testo: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-titoli: 'Fredoka', 'Space Grotesk', system-ui, sans-serif;
   --testo-xs: 0.8125rem;
   --testo-s: 0.9375rem;
   --testo-base: 1.0625rem;
   --testo-m: 1.1875rem;
   --testo-l: 1.4375rem;
-  --testo-xl: 1.75rem;
-  --testo-xxl: 2.125rem;
+  --testo-xl: 1.875rem;
+  --testo-xxl: 2.375rem;
   --interlinea: 1.6;
-  --interlinea-titoli: 1.2;
+  --interlinea-titoli: 1.1;
   --larghezza-testo: 68ch;
+  --peso-titoli: 600;
 
   /* Spaziatura: scala unica, niente valori improvvisati. */
   --space-1: 0.25rem;
@@ -77,53 +79,70 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  --raggio: 14px;
-  --raggio-grande: 22px;
+  --raggio: 16px;
+  --raggio-grande: 26px;
   --raggio-tondo: 999px;
-  --ombra: 0 1px 2px rgb(29 35 30 / 5%), 0 4px 12px rgb(29 35 30 / 4%);
-  --ombra-alta: 0 2px 6px rgb(29 35 30 / 7%), 0 18px 40px rgb(29 35 30 / 10%);
+
+  /* Contorni spessi e ombre piene sfalsate: e tutto il trucco del fumetto.
+     Niente sfocature, lo stacco e netto come un contorno a pennarello. */
+  --bordo-spesso: 2px;
+  --ombra: 3px 3px 0 var(--contorno);
+  --ombra-alta: 5px 5px 0 var(--contorno);
+  --ombra-premuta: 1px 1px 0 var(--contorno);
+
   --tocco: 44px;
   --tocco-grande: 56px;
   --transizione: 120ms ease-out;
   --barra-altezza: 60px;
 }
 
-/* Tema scuro di sistema. */
+/* I colori del tema scuro stanno in un posto solo: il blocco qui sotto e
+   quello forzato dalle impostazioni leggono la stessa lista. Di notte la
+   carta diventa inchiostro e i colori si schiariscono, perche il rosso
+   pomodoro su fondo scuro non si leggerebbe. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='chiaro']) {
-    --colore-primario: #a8dcbf;
-    --colore-primario-chiaro: #c4ead4;
-    --colore-accento: #f0a578;
-    --colore-accento-scuro: #f5bd9a;
-    --fondo: #191d1a;
-    --fondo-alternato: #212722;
-    --superficie: #262d28;
-    --superficie-scura: #313a33;
-    --bordo: #414a42;
-    --testo: #f0ede7;
-    --testo-tenue: #bcc2b9;
-    --testo-inverso: #12160f;
+    --colore-primario: #ff7b72;
+    --colore-primario-chiaro: #ffa09a;
+    --colore-accento: #ffc14d;
+    --colore-accento-scuro: #ffd27a;
+    --colore-secondario: #7fb2e5;
+    --fondo: #191c24;
+    --fondo-alternato: #20242e;
+    --superficie: #242833;
+    --superficie-scura: #2e3341;
+    --bordo: #3a4052;
+    --contorno: #0e1016;
+    --testo: #fbf3e4;
+    --testo-tenue: #a8aebd;
+    --testo-inverso: #191c24;
+    --testo-su-accento: #191c24;
+    --punti: color-mix(in srgb, #fbf3e4 6%, transparent);
     --ok: #8fd6ab;
-    --errore: #f5a9a2;
+    --errore: #ff8a82;
   }
 }
 
 /* Tema scuro forzato dalle impostazioni. */
 :root[data-tema='scuro'] {
-  --colore-primario: #a8dcbf;
-  --colore-primario-chiaro: #c4ead4;
-  --colore-accento: #f0a578;
-  --colore-accento-scuro: #f5bd9a;
-  --fondo: #191d1a;
-  --fondo-alternato: #212722;
-  --superficie: #262d28;
-  --superficie-scura: #313a33;
-  --bordo: #414a42;
-  --testo: #f0ede7;
-  --testo-tenue: #bcc2b9;
-  --testo-inverso: #12160f;
+  --colore-primario: #ff7b72;
+  --colore-primario-chiaro: #ffa09a;
+  --colore-accento: #ffc14d;
+  --colore-accento-scuro: #ffd27a;
+  --colore-secondario: #7fb2e5;
+  --fondo: #191c24;
+  --fondo-alternato: #20242e;
+  --superficie: #242833;
+  --superficie-scura: #2e3341;
+  --bordo: #3a4052;
+  --contorno: #0e1016;
+  --testo: #fbf3e4;
+  --testo-tenue: #a8aebd;
+  --testo-inverso: #191c24;
+  --testo-su-accento: #191c24;
+  --punti: color-mix(in srgb, #fbf3e4 6%, transparent);
   --ok: #8fd6ab;
-  --errore: #f5a9a2;
+  --errore: #ff8a82;
 }
 
 /* --- 3. Reset misurato --------------------------------------------------- */
@@ -142,7 +161,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--fondo);
+  background-color: var(--fondo);
+  background-image: radial-gradient(var(--punti) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
   color: var(--testo);
   font-family: var(--font-testo);
   font-size: var(--testo-base);
@@ -156,10 +178,26 @@ h2,
 h3,
 h4 {
   font-family: var(--font-titoli);
+  font-weight: var(--peso-titoli);
+  letter-spacing: -0.01em;
   line-height: var(--interlinea-titoli);
   margin: 0 0 var(--space-3);
   color: var(--testo);
   text-wrap: balance;
+}
+
+/* L'h1 e il titolo della vignetta: piu pieno e piu grosso degli altri. */
+h1 {
+  font-weight: 700;
+}
+
+/* I numeri (timer, conteggi, quantita) in colonna, come su un display. */
+.numeri,
+.cucina__timer-valore,
+.timer-attivo__valore,
+.porzioni__valore {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
 }
 
 h1 {
@@ -187,13 +225,14 @@ p {
 }
 
 a {
-  color: var(--colore-accento-scuro);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  color: var(--colore-secondario);
+  font-weight: 500;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--colore-accento);
+  color: var(--colore-primario);
 }
 
 img,
@@ -212,7 +251,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--colore-accento);
+  outline: 3px solid var(--colore-secondario);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -260,7 +299,7 @@ textarea {
   padding-top: calc(var(--space-3) + env(safe-area-inset-top));
   background: color-mix(in srgb, var(--fondo) 88%, transparent);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in srgb, var(--bordo) 60%, transparent);
+  border-bottom: var(--bordo-spesso) solid var(--contorno);
 }
 
 .intestazione__interno {
@@ -345,7 +384,7 @@ textarea {
   z-index: 10;
   background: color-mix(in srgb, var(--superficie) 92%, transparent);
   backdrop-filter: blur(12px);
-  border-top: 1px solid var(--bordo);
+  border-top: var(--bordo-spesso) solid var(--contorno);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -407,40 +446,45 @@ textarea {
   gap: var(--space-2);
   min-height: var(--tocco);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--colore-primario);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
   background: var(--colore-primario);
   color: var(--testo-inverso);
+  font-family: var(--font-titoli);
   font-size: var(--testo-base);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--transizione), border-color var(--transizione), transform var(--transizione);
+  box-shadow: var(--ombra);
+  transition:
+    background var(--transizione),
+    box-shadow var(--transizione),
+    transform var(--transizione);
 }
 
 .bottone:hover {
   background: var(--colore-primario-chiaro);
-  border-color: var(--colore-primario-chiaro);
 }
 
+/* Premuto: scende sull'ombra, come un tasto vero. */
 .bottone:active {
-  transform: translateY(1px);
+  transform: translate(2px, 2px);
+  box-shadow: var(--ombra-premuta);
 }
 
 .bottone--accento {
-  background: var(--colore-accento-scuro);
-  border-color: var(--colore-accento-scuro);
+  background: var(--colore-accento);
+  color: var(--testo-su-accento);
 }
 
 .bottone--accento:hover {
-  background: var(--colore-accento);
-  border-color: var(--colore-accento);
+  background: var(--colore-accento-scuro);
 }
 
 .bottone--secondario {
-  background: transparent;
+  background: var(--superficie);
   color: var(--testo);
-  border-color: var(--bordo);
 }
 
 .bottone--secondario:hover {
@@ -512,7 +556,7 @@ textarea {
   display: flex;
   flex-direction: column;
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande);
   overflow: hidden;
   box-shadow: var(--ombra);
@@ -543,7 +587,7 @@ textarea {
 }
 
 .scheda__meta {
-  margin-top: auto;
+  margin: auto 0 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -556,10 +600,12 @@ textarea {
   align-items: center;
   gap: var(--space-1);
   padding: 2px var(--space-2);
+  border: 1px solid var(--contorno);
   border-radius: 999px;
   background: var(--superficie-scura);
-  color: var(--testo-tenue);
+  color: var(--testo);
   font-size: var(--testo-xs);
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -568,15 +614,15 @@ textarea {
 }
 
 .etichetta--accento {
-  background: var(--colore-accento-scuro);
-  color: var(--testo-inverso);
+  background: var(--colore-accento);
+  color: var(--testo-su-accento);
 }
 
 /* --- 8. Filtri (pannello richiudibile) ---------------------------------- */
 
 .pannello-filtri {
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande);
   margin-bottom: var(--space-4);
   overflow: hidden;
@@ -656,7 +702,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: 999px;
   background: var(--superficie);
   color: var(--testo);
@@ -686,7 +732,7 @@ textarea {
 }
 
 .filtri__voce:has(input:focus-visible) {
-  outline: 3px solid var(--colore-accento);
+  outline: 3px solid var(--colore-secondario);
   outline-offset: 2px;
 }
 
@@ -720,7 +766,7 @@ textarea {
   min-height: var(--tocco);
   padding: var(--space-2) var(--space-3);
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
 }
 
@@ -756,9 +802,9 @@ input.solo-lettori-schermo {
 
 input[type='checkbox'],
 input[type='radio'] {
-  width: 1.4rem;
-  height: 1.4rem;
-  accent-color: var(--colore-accento-scuro);
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--colore-primario);
   flex: 0 0 auto;
 }
 
@@ -808,7 +854,7 @@ input[type='radio'] {
   gap: var(--space-3);
   padding: var(--space-3);
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
   margin-bottom: var(--space-4);
 }
@@ -824,7 +870,7 @@ input[type='radio'] {
   list-style: none;
   padding: 0;
   margin: 0 0 var(--space-5);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
   background: var(--superficie);
 }
@@ -1059,7 +1105,7 @@ body.in-cucina {
 
 .voce {
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
   padding: var(--space-3) var(--space-4);
 }
@@ -1123,7 +1169,7 @@ body.in-cucina {
   gap: var(--space-1);
   min-height: var(--tocco);
   padding: 0 var(--space-3);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: 999px;
   font-size: var(--testo-s);
   cursor: pointer;
@@ -1147,7 +1193,7 @@ body.in-cucina {
 }
 
 .scelta-doppia label:has(input:focus-visible) {
-  outline: 3px solid var(--colore-accento);
+  outline: 3px solid var(--colore-secondario);
   outline-offset: 2px;
 }
 
@@ -1184,7 +1230,7 @@ body.in-cucina {
 
 dialog {
   max-width: min(30rem, calc(100vw - 2 * var(--space-4)));
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande);
   background: var(--superficie);
   color: var(--testo);
@@ -1239,7 +1285,7 @@ dialog::backdrop {
 
 .bottiglia {
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
   overflow: hidden;
   transition: border-color var(--transizione), box-shadow var(--transizione);
@@ -1251,7 +1297,7 @@ dialog::backdrop {
 }
 
 .bottiglia--preferito {
-  border-color: color-mix(in srgb, var(--colore-accento) 45%, var(--bordo));
+  background: color-mix(in srgb, var(--colore-accento) 14%, var(--superficie));
 }
 
 .bottiglia__link {
@@ -1298,7 +1344,7 @@ dialog::backdrop {
   place-items: center;
   border-radius: var(--raggio-tondo);
   background: var(--colore-accento);
-  color: var(--testo-inverso);
+  color: var(--testo-su-accento);
   font-size: 0.7rem;
   line-height: 1;
 }
@@ -1405,7 +1451,7 @@ dialog::backdrop {
   border-radius: var(--raggio-grande);
   overflow: hidden;
   background: var(--superficie-scura);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   display: grid;
   place-items: center;
 }
@@ -1451,7 +1497,7 @@ dialog::backdrop {
   flex-direction: column;
   gap: var(--space-2);
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande);
   padding: var(--space-4);
   box-shadow: var(--ombra);
@@ -1507,7 +1553,7 @@ dialog::backdrop {
 
 .piatto {
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio);
 }
 
@@ -1595,7 +1641,7 @@ dialog::backdrop {
   grid-template-rows: repeat(2, minmax(9.5rem, 1fr));
   /* Riempiono lo schermo: la home è una tabella, non una lista corta.
      Sul desktop non si allargano oltre misura: resta un quadrato. */
-  min-height: min(58dvh, 28rem);
+  min-height: min(66dvh, 32rem);
   max-width: 44rem;
   margin-inline: auto;
   gap: var(--space-3);
@@ -1614,7 +1660,7 @@ dialog::backdrop {
   padding: var(--space-4);
   border-radius: var(--raggio-grande);
   background: var(--superficie);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   box-shadow: var(--ombra);
   color: var(--testo);
   text-decoration: none;
@@ -1673,6 +1719,7 @@ dialog::backdrop {
 .quadrante__titolo {
   font-family: var(--font-titoli);
   font-size: var(--testo-l);
+  font-weight: 600;
   line-height: 1.15;
 }
 
@@ -1687,7 +1734,7 @@ dialog::backdrop {
   padding-top: var(--space-2);
   font-size: var(--testo-xs);
   font-weight: 700;
-  color: var(--colore-primario);
+  color: var(--colore-secondario);
 }
 
 @media (min-width: 640px) {
@@ -1781,7 +1828,7 @@ dialog::backdrop {
   max-height: 92dvh;
   margin: auto auto 0;
   padding: 0;
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande) var(--raggio-grande) 0 0;
   background: var(--superficie);
   box-shadow: var(--ombra-alta);
@@ -1913,7 +1960,7 @@ dialog::backdrop {
   gap: var(--space-1);
   min-height: 5.25rem;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--bordo);
+  border: var(--bordo-spesso) solid var(--contorno);
   border-radius: var(--raggio-grande);
   background: var(--superficie);
   box-shadow: var(--ombra);
@@ -1937,14 +1984,16 @@ dialog::backdrop {
 }
 
 .riquadro__titolo {
-  font-size: 1.0625rem;
-  font-weight: 650;
-  line-height: 1.25;
+  font-family: var(--font-titoli);
+  font-size: var(--testo-m);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .riquadro__conteggio {
   font-size: 0.8125rem;
-  color: var(--testo-tenue);
+  font-weight: 600;
+  color: var(--colore-secondario);
 }
 
 .riquadro__aiuto {

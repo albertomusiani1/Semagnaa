@@ -21,8 +21,8 @@ export const GET: APIRoute = async () => {
     id: percorso(),
     display: 'standalone',
     orientation: 'portrait',
-    theme_color: '#2f3e36',
-    background_color: '#faf7f2',
+    theme_color: '#c8202e',
+    background_color: '#fbf3e4',
     categories: ['food', 'lifestyle', 'utilities'],
     icons: [
       { src: percorso('icone/icona-192.png'), sizes: '192x192', type: 'image/png', purpose: 'any' },
